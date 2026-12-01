@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#070a14">
 <title>DOPPIA V — L'Ora del Silenzio</title>
 <meta name="description" content="Minigioco 3D: la prof Vera Venturini (Doppia V) deve zittire 27 alunni con il suo SSSSSHHH.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23101627'/><text x='50' y='70' font-size='56' text-anchor='middle'>🤫</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
@@ -22,6 +23,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#070a14;color:var(--in
   -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none}
 #stage{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 30%,#1a2135,#070a14 70%)}
 #stage canvas{display:block}
+#stage::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 42%,transparent 42%,rgba(0,0,0,.42) 100%)}
 button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:3px solid #7dd3fc;outline-offset:2px}
 
@@ -55,7 +58,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .stamina-bar{position:relative;height:9px;border-radius:999px;overflow:hidden;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
 .stamina-grad{position:absolute;inset:0;background:linear-gradient(90deg,#38bdf8,#818cf8 60%,#c084fc)}
 .stamina-mask{position:absolute;top:0;right:0;bottom:0;background:rgba(9,13,24,.86);width:100%;transition:width .08s linear}
-.hint{pointer-events:none;position:absolute;left:50%;bottom:clamp(64px,13vh,120px);transform:translateX(-50%);
+.hint{pointer-events:none;position:absolute;left:50%;top:clamp(62px,10vh,82px);transform:translateX(-50%);
   font-size:.78rem;color:#cbd5e1;background:rgba(9,13,24,.7);border:1px solid var(--line);border-radius:999px;padding:6px 14px;
   backdrop-filter:blur(8px);white-space:nowrap;transition:opacity .5s}
 .toast{position:absolute;left:50%;top:22%;transform:translate(-50%,-8px);opacity:0;transition:opacity .25s,transform .25s;
@@ -112,6 +115,10 @@ button{font:inherit;color:inherit;cursor:pointer}
   .chip strong{font-size:.95rem}
   .noise{max-width:none}
   .hud-top{gap:6px}
+  .hide-sm{display:none}
+  .hud-bottom{bottom:148px}
+  .stamina{width:min(260px,64vw)}
+  .hint{font-size:.7rem;max-width:88vw;white-space:normal;text-align:center}
 }
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
@@ -127,7 +134,7 @@ button{font:inherit;color:inherit;cursor:pointer}
       <div class="chip"><small>Zitti</small><strong><span id="hud-quiet">0</span><i style="font-style:normal;opacity:.5">/27</i></strong></div>
     </div>
     <div class="noise" id="noise-box">
-      <div class="noise-label"><span>🔊 Rumore classe</span><b id="hud-noise-pct">0%</b></div>
+      <div class="noise-label"><span>🔊 Rumore<span class="hide-sm"> classe</span></span><b id="hud-noise-pct">0%</b></div>
       <div class="noise-bar"><div class="noise-grad"></div><div class="noise-mask" id="noise-mask"></div></div>
     </div>
     <div class="chips">
@@ -388,25 +395,31 @@ function textTex(txt, opts) {
 
 /* ---------------------------------------------------------- renderer/scene */
 const stage = $('stage');
-const MOBILE = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && innerWidth < 900);
+const MOBILE = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ||
+  (navigator.maxTouchPoints > 0 && innerWidth < 1024) ||
+  (window.matchMedia && matchMedia('(pointer: coarse)').matches && innerWidth < 1024);
 const renderer = new THREE.WebGLRenderer({ antialias: !MOBILE, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(devicePixelRatio || 1, MOBILE ? 1.5 : 2));
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = MOBILE ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
 if (THREE.sRGBEncoding) renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.92;
 stage.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x0a0f1c);
 scene.fog = new THREE.FogExp2(0x0d1424, 0.013);
 
-const camera = new THREE.PerspectiveCamera(56, innerWidth / innerHeight, 0.1, 160);
-camera.position.set(0, 3.7, -7.3);
-camera.lookAt(0, 1.2, 3.6);
+const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 160);
+if (innerWidth / innerHeight < 1) { camera.fov = 74; }
+camera.updateProjectionMatrix();
+camera.position.set(0, 4.55, -7.35);
+camera.lookAt(0, 0.95, 4.6);
 
 /* -------------------------------------------------------------- the room */
-const ROOM = { minX: -11, maxX: 11, minZ: -8, maxZ: 14, h: 7.4 };
+const ROOM = { minX: -11, maxX: 11, minZ: -8, maxZ: 11.5, h: 7.4 };
 const room = new THREE.Group();
 scene.add(room);
 
@@ -423,7 +436,7 @@ scene.add(room);
   g.strokeStyle = 'rgba(60,55,45,.35)'; g.lineWidth = 4;
   g.strokeRect(0, 0, 256, 256); g.beginPath();
   g.moveTo(128, 0); g.lineTo(128, 256); g.moveTo(0, 128); g.lineTo(256, 128); g.stroke();
-  const m = new THREE.MeshStandardMaterial({ map: tex(c, 16, 16), roughness: 0.92, metalness: 0.02 });
+  const m = new THREE.MeshStandardMaterial({ map: tex(c, 16, 16), color: 0xd6cfbf, roughness: 0.92, metalness: 0.02 });
   const p = new THREE.Mesh(new THREE.PlaneGeometry(22, 22), m);
   p.rotation.x = -Math.PI / 2;
   p.position.set(0, 0, 3);
@@ -439,7 +452,7 @@ scene.add(room);
   p.position.set(0, ROOM.h, 3);
   room.add(p);
   const lm = new THREE.MeshBasicMaterial({ color: 0xfff6df });
-  [[-4.5, 1.2], [4.5, 1.2], [-4.5, 6.6], [4.5, 6.6]].forEach(([x, z]) => {
+  [[-4.5, 3.2], [4.5, 3.2], [-4.5, 8.4], [4.5, 8.4]].forEach(([x, z]) => {
     const panel = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.12, 1.1), lm);
     panel.position.set(x, ROOM.h - 0.08, z);
     room.add(panel);
@@ -456,7 +469,7 @@ scene.add(room);
   }
   g.strokeStyle = 'rgba(120,110,95,.16)'; g.lineWidth = 2;
   g.beginPath(); g.moveTo(0, 190); g.lineTo(256, 190); g.stroke();
-  const wallMat = new THREE.MeshStandardMaterial({ map: tex(c, 6, 2), roughness: 0.96 });
+  const wallMat = new THREE.MeshStandardMaterial({ map: tex(c, 6, 2), color: 0xcfc7b6, roughness: 0.96 });
   const mk = (w, h, x, y, z, ry) => {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), wallMat);
     m.position.set(x, y, z); m.rotation.y = ry; m.receiveShadow = true;
@@ -466,6 +479,17 @@ scene.add(room);
   mk(22, ROOM.h, 0, ROOM.h / 2, ROOM.maxZ, Math.PI);     // fondo
   mk(22, ROOM.h, ROOM.minX, ROOM.h / 2, 3, Math.PI / 2); // sinistra
   mk(22, ROOM.h, ROOM.maxX, ROOM.h / 2, 3, -Math.PI / 2);// destra
+
+  // battiscopa
+  const baseMat = new THREE.MeshStandardMaterial({ color: 0x6d6558, roughness: 0.8 });
+  const strip = (w, x, z, ry) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, 0.22, 0.06), baseMat);
+    m.position.set(x, 0.11, z); m.rotation.y = ry; room.add(m);
+  };
+  strip(22, 0, ROOM.minZ + 0.05, 0);
+  strip(22, 0, ROOM.maxZ - 0.05, 0);
+  strip(19.5, ROOM.minX + 0.05, 3, Math.PI / 2);
+  strip(19.5, ROOM.maxX - 0.05, 3, -Math.PI / 2);
 })();
 
 /* lavagna */
@@ -520,7 +544,7 @@ scene.add(room);
     cross2.position.set(ROOM.maxX - 0.16, 3.5, z); room.add(cross2);
   });
   // luce che entra dalle finestre
-  const sun = new THREE.DirectionalLight(0xfff0d4, 1.15);
+  const sun = new THREE.DirectionalLight(0xfff0d4, 1.75);
   sun.position.set(16, 11, 4);
   sun.target.position.set(-2, 0, 3.5);
   sun.castShadow = true;
@@ -547,18 +571,67 @@ scene.add(room);
     m.rotation.y = Math.PI;
     room.add(m);
   });
-  const clock = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.1, 24),
-    new THREE.MeshStandardMaterial({ color: 0xf8f8f8, roughness: 0.6 }));
-  clock.rotation.x = Math.PI / 2;
-  clock.position.set(0, 4.6, ROOM.maxZ - 0.1);
+  const cc = cv(256, 256), cg = cc.getContext('2d');
+  cg.fillStyle = '#f7f5ef'; cg.beginPath(); cg.arc(128, 128, 120, 0, TAU); cg.fill();
+  cg.strokeStyle = '#2b2f3a'; cg.lineWidth = 10; cg.stroke();
+  cg.strokeStyle = '#4a5060'; cg.lineWidth = 5;
+  for (let i = 0; i < 12; i++) {
+    const a = i / 12 * TAU;
+    cg.beginPath();
+    cg.moveTo(128 + Math.sin(a) * 100, 128 - Math.cos(a) * 100);
+    cg.lineTo(128 + Math.sin(a) * 112, 128 - Math.cos(a) * 112);
+    cg.stroke();
+  }
+  const hand = (ang, len, w, col) => {
+    cg.strokeStyle = col; cg.lineWidth = w; cg.lineCap = 'round';
+    cg.beginPath(); cg.moveTo(128, 128);
+    cg.lineTo(128 + Math.sin(ang) * len, 128 - Math.cos(ang) * len); cg.stroke();
+  };
+  hand(-0.9, 62, 11, '#22262f');
+  hand(0.9, 92, 8, '#22262f');
+  hand(2.4, 96, 4, '#e0524a');
+  cg.fillStyle = '#22262f'; cg.beginPath(); cg.arc(128, 128, 9, 0, TAU); cg.fill();
+  const clock = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 1.15),
+    new THREE.MeshStandardMaterial({ map: new THREE.CanvasTexture(cc), roughness: 0.7, transparent: true }));
+  clock.position.set(0, 4.7, ROOM.maxZ - 0.07);
+  clock.rotation.y = Math.PI;
   room.add(clock);
+
+  // porta sul fondo
+  const door = new THREE.Mesh(new THREE.BoxGeometry(1.9, 3.1, 0.1),
+    new THREE.MeshStandardMaterial({ color: 0x8a6a45, roughness: 0.7 }));
+  door.position.set(8.3, 1.55, ROOM.maxZ - 0.08); room.add(door);
+  const knob = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 8),
+    new THREE.MeshStandardMaterial({ color: 0xd8c48a, metalness: 0.7, roughness: 0.3 }));
+  knob.position.set(7.6, 1.5, ROOM.maxZ - 0.16); room.add(knob);
+
+  // libreria sulla parete sinistra
+  const shelfMat = new THREE.MeshStandardMaterial({ color: 0x6f4f33, roughness: 0.8 });
+  const bookCols = [0xef4444, 0x3b82f6, 0x22c55e, 0xf59e0b, 0xa855f7, 0x14b8a6, 0xec4899];
+  const shelf = new THREE.Group();
+  const back = new THREE.Mesh(new THREE.BoxGeometry(0.12, 3.0, 4.2), shelfMat);
+  back.position.y = 1.7; shelf.add(back);
+  for (let i = 0; i < 4; i++) {
+    const plank = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.08, 4.2), shelfMat);
+    plank.position.set(0.2, 0.35 + i * 0.85, 0); shelf.add(plank);
+    for (let b = 0; b < 9; b++) {
+      const h = rand(0.35, 0.62);
+      const book = new THREE.Mesh(new THREE.BoxGeometry(0.26, h, rand(0.12, 0.22)),
+        new THREE.MeshStandardMaterial({ color: pick(bookCols), roughness: 0.85 }));
+      book.position.set(0.2, 0.39 + i * 0.85 + h / 2, -1.85 + b * 0.44);
+      shelf.add(book);
+    }
+  }
+  shelf.position.set(ROOM.minX + 0.35, 0, 6.4);
+  room.add(shelf);
 })();
 
 /* luci d'ambiente */
-scene.add(new THREE.HemisphereLight(0xcadcff, 0x1b2132, 0.62));
-const lampA = new THREE.PointLight(0xfff2d8, 0.55, 26, 2); lampA.position.set(0, 6.6, 1.2); scene.add(lampA);
-const lampB = new THREE.PointLight(0xfff2d8, 0.5, 26, 2); lampB.position.set(0, 6.6, 7.0); scene.add(lampB);
-const lampC = new THREE.PointLight(0xbcd4ff, 0.35, 24, 2); lampC.position.set(-8, 4.4, 4); scene.add(lampC);
+scene.add(new THREE.HemisphereLight(0xcadcff, 0x1b2132, 0.34));
+scene.add(new THREE.AmbientLight(0xffffff, 0.16));
+const lampA = new THREE.PointLight(0xfff2d8, 0.5, 26, 2); lampA.position.set(0, 6.6, 1.2); scene.add(lampA);
+const lampB = new THREE.PointLight(0xfff2d8, 0.45, 26, 2); lampB.position.set(0, 6.6, 7.0); scene.add(lampB);
+const lampC = new THREE.PointLight(0xbcd4ff, 0.3, 24, 2); lampC.position.set(-8, 4.4, 4); scene.add(lampC);
 
 /* cattedra di lato */
 (function cattedra() {
@@ -625,6 +698,28 @@ const BUBBLE = {
   chat: emojiTex('💬'), loud: emojiTex('🗣️'), shush: emojiTex('🤫'), sleep: emojiTex('💤')
 };
 
+/* ombre di contatto morbide: garantiscono profondità anche senza shadow map */
+const SHADOW_TEX = (function () {
+  const c = cv(128, 128), g = c.getContext('2d');
+  const grd = g.createRadialGradient(64, 64, 4, 64, 64, 62);
+  grd.addColorStop(0, 'rgba(0,0,0,0.62)');
+  grd.addColorStop(0.5, 'rgba(0,0,0,0.3)');
+  grd.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = grd; g.fillRect(0, 0, 128, 128);
+  return new THREE.CanvasTexture(c);
+})();
+const SHADOW_GEO = new THREE.PlaneGeometry(1, 1);
+function contactShadow(w, d) {
+  const m = new THREE.Mesh(SHADOW_GEO, new THREE.MeshBasicMaterial({
+    map: SHADOW_TEX, transparent: true, depthWrite: false, opacity: 0.9
+  }));
+  m.rotation.x = -Math.PI / 2;
+  m.scale.set(w, d, 1);
+  m.position.y = 0.012;
+  m.renderOrder = 1;
+  return m;
+}
+
 function makeStudent() {
   const g = new THREE.Group();
   const mSkin = new THREE.MeshStandardMaterial({ color: pick(SKIN), roughness: 0.9 });
@@ -646,8 +741,10 @@ function makeStudent() {
   head.position.y = 1.26;
   const skull = new THREE.Mesh(new THREE.SphereGeometry(0.16, 20, 16), mSkin);
   skull.castShadow = true; head.add(skull);
-  const cap = new THREE.Mesh(new THREE.SphereGeometry(0.169, 18, 14, 0, TAU, 0, Math.PI * 0.6), mHair);
+  const cap = new THREE.Mesh(new THREE.SphereGeometry(0.17, 18, 14, 0, TAU, 0, Math.PI * 0.72), mHair);
   cap.position.y = 0.012; head.add(cap);
+  const backHair = new THREE.Mesh(new THREE.SphereGeometry(0.163, 16, 12, 0, TAU, Math.PI * 0.3, Math.PI * 0.34), mHair);
+  backHair.position.z = 0.02; head.add(backHair);
   const bang = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.1, 0.22), mHair);
   bang.position.set(0, 0.1, -0.04); head.add(bang);
   const eyeMat = new THREE.MeshBasicMaterial({ color: 0x14161f });
@@ -708,7 +805,7 @@ function makeVera() {
   const mCard = new THREE.MeshStandardMaterial({ color: 0x2f8f7a, roughness: 0.85 });
   const mTop = new THREE.MeshStandardMaterial({ color: 0xf6f2e8, roughness: 0.9 });
   const mSkirt = new THREE.MeshStandardMaterial({ color: 0x2b3454, roughness: 0.9 });
-  const mHair = new THREE.MeshStandardMaterial({ color: 0x9c4522, roughness: 0.95 });
+  const mHair = new THREE.MeshStandardMaterial({ color: 0x77300f, roughness: 0.95 });
   const mDark = new THREE.MeshStandardMaterial({ color: 0x1d2333, roughness: 0.9 });
 
   const legL = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.92, 0.17), mDark);
@@ -735,10 +832,17 @@ function makeVera() {
     new THREE.MeshBasicMaterial({ map: textTex('VV', { color: '#ffe9a8', font: '900 110px "Space Grotesk", sans-serif', w: 256, h: 160 }), transparent: true }));
   badge.position.set(0, 1.42, -0.165); badge.rotation.y = Math.PI; g.add(badge);
 
-  const armL = limb(0.11, 0.62, 0.11, mCard, mSkin);
-  armL.position.set(-0.31, 1.6, 0); armL.rotation.x = 0.1; g.add(armL);
-  const armR = limb(0.11, 0.62, 0.11, mCard, mSkin);
-  armR.position.set(0.31, 1.6, 0); armR.rotation.x = 0.1; g.add(armR);
+  const armL = limb(0.12, 0.64, 0.12, mCard, mSkin);
+  armL.position.set(-0.33, 1.6, 0); armL.rotation.x = 0.1; g.add(armL);
+  const armR = limb(0.12, 0.64, 0.12, mCard, mSkin);
+  armR.position.set(0.33, 1.6, 0); armR.rotation.x = 0.1; g.add(armR);
+
+  // polsini chiari per rendere leggibile il gesto delle mani
+  [-0.33, 0.33].forEach(x => {
+    const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.07, 10), mTop);
+    cuff.position.set(0, -0.58, 0);
+    (x < 0 ? armL : armR).add(cuff);
+  });
 
   const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.13, 10), mSkin);
   neck.position.y = 1.7; g.add(neck);
@@ -747,10 +851,12 @@ function makeVera() {
   head.position.y = 1.88;
   const skull = new THREE.Mesh(new THREE.SphereGeometry(0.175, 22, 18), mSkin);
   skull.castShadow = true; head.add(skull);
-  const hair = new THREE.Mesh(new THREE.SphereGeometry(0.19, 20, 16, 0, TAU, 0, Math.PI * 0.68), mHair);
+  const hair = new THREE.Mesh(new THREE.SphereGeometry(0.192, 20, 16, 0, TAU, 0, Math.PI * 0.82), mHair);
   hair.position.y = 0.012; head.add(hair);
-  const bun = new THREE.Mesh(new THREE.SphereGeometry(0.125, 16, 12), mHair);
-  bun.position.set(0, 0.09, 0.15); head.add(bun);
+  const bun = new THREE.Mesh(new THREE.SphereGeometry(0.13, 16, 12), mHair);
+  bun.position.set(0, 0.075, -0.155); head.add(bun);
+  const tail = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, 0.2, 8), mHair);
+  tail.position.set(0, -0.02, -0.2); tail.rotation.x = 0.35; head.add(tail);
   const gm = new THREE.MeshStandardMaterial({ color: 0x2b2b33, roughness: 0.4 });
   [-0.062, 0.062].forEach(x => {
     const ring = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.011, 6, 16), gm);
@@ -773,9 +879,10 @@ room.add(classGroup);
 const students = [];
 for (let r = 0; r < ROWS; r++) {
   for (let c = 0; c < COLS; c++) {
-    const x = COL_X[c], z = ROW_Z[r];
+    const x = COL_X[c] + rand(-0.1, 0.1), z = ROW_Z[r] + rand(-0.12, 0.12);
     const desk = makeDesk(); desk.position.set(x, 0, z); classGroup.add(desk);
     const chair = makeChair(); chair.position.set(x, 0, z + 0.68); classGroup.add(chair);
+    const sh = contactShadow(2.2, 2.6); sh.position.set(x, 0.012, z + 0.35); classGroup.add(sh);
     const s = makeStudent();
     s.g.position.set(x, 0, z + 0.34);
     s.g.rotation.y = rand(-0.22, 0.22);
@@ -791,10 +898,13 @@ for (let r = 0; r < ROWS; r++) {
 
 /* ---------------------------------------------------------- la prof Vera */
 const vera = makeVera();
-vera.g.position.set(0, 0, -2.6);
+vera.g.position.set(0, 0, -2.0);
 scene.add(vera.g);
-const VP = { x: 0, z: -2.6, vx: 0, vz: 0, facing: 0 };
-const VERA_BOUNDS = { x0: -9.4, x1: 9.4, z0: -5.2, z1: 8.6 };
+const veraShadow = contactShadow(1.5, 1.5);
+veraShadow.position.set(0, 0.013, -2.0);
+scene.add(veraShadow);
+const VP = { x: 0, z: -2.0, vx: 0, vz: 0, facing: 0 };
+const VERA_BOUNDS = { x0: -7.4, x1: 7.4, z0: -5.2, z1: 8.6 };
 
 /* ------------------------------------------------- onde SSSSSHHH + testo */
 const waves = [];
@@ -826,8 +936,8 @@ function spawnShhText(x, z) {
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({
     map: SHH_TEX, transparent: true, depthWrite: false, opacity: 0.95
   }));
-  sp.scale.set(3.2, 0.8, 1);
-  sp.position.set(x, 2.35, z);
+  sp.scale.set(2.2, 0.55, 1);
+  sp.position.set(x, 2.62, z + 0.35);
   scene.add(sp);
   shhTexts.push({ sp, t: 0, life: 1.0 });
 }
@@ -897,12 +1007,12 @@ addEventListener('pointercancel', () => { shhHeld = false; });
 const G = {
   state: 'intro', time: 0, score: 0, level: 1, levelT: 0, combo: 1,
   shushed: 0, best: 0, breath: 100, cooldown: 0, shhAnim: 0,
-  chatRate: 1.0, waveR: 6.6, relap: 0.35, regen: 26,
+  chatRate: 1.0, waveR: 6.6, relap: 0.35, regen: 34,
   pace: 2, blipT: 0, quietAll: false, dangerT: 0, chatAcc: 0, toastT: 0
 };
 try { G.best = parseFloat(localStorage.getItem('ge_doppiav_best') || '0') || 0; } catch (e) { G.best = 0; }
 
-const lookAt = new THREE.Vector3(0, 1.2, 3.6);
+const lookAt = new THREE.Vector3(0, 0.95, 4.6);
 let hintT = 0;
 
 function toggleSound() {
@@ -928,7 +1038,7 @@ function toast(msg) {
 function startGame() {
   G.state = 'play'; G.time = 0; G.score = 0; G.level = 1; G.levelT = 0; G.combo = 1;
   G.shushed = 0; G.breath = 100; G.cooldown = 0; G.shhAnim = 0;
-  G.chatRate = 1.0; G.waveR = 6.6; G.relap = 0.35; G.regen = 26;
+  G.chatRate = 1.0; G.waveR = 6.6; G.relap = 0.35; G.regen = 34;
   G.pace = 2.2; G.blipT = 0; G.quietAll = false; G.dangerT = 0; G.chatAcc = 0;
   students.forEach(s => {
     s.noise = 0; s.mode = 0; s.target = 0; s.shushT = 0; s.everShushed = false;
@@ -936,8 +1046,8 @@ function startGame() {
     s.armL.rotation.set(0.95, 0, 0.12);
     s.armR.rotation.set(0.95, 0, -0.12);
   });
-  VP.x = 0; VP.z = -2.6;
-  vera.g.position.set(0, 0, -2.6); vera.g.rotation.set(0, 0, 0);
+  VP.x = 0; VP.z = -2.0;
+  vera.g.position.set(0, 0, -2.0); vera.g.rotation.set(0, 0, 0);
   for (let i = waves.length - 1; i >= 0; i--) { scene.remove(waves[i].ring); scene.remove(waves[i].dome); }
   waves.length = 0;
   for (let i = shhTexts.length - 1; i >= 0; i--) scene.remove(shhTexts[i].sp);
@@ -947,6 +1057,9 @@ function startGame() {
   $('hud').hidden = false;
   $('touch').hidden = !MOBILE;
   $('btn-pause').textContent = '⏸';
+  $('hint').innerHTML = MOBILE
+    ? 'Trascina lo stick per muoverti — tieni premuto <b>SSSSSHHH</b>'
+    : 'Muoviti con <b>WASD</b> / <b>frecce</b> — <b>Spazio</b> per il SSSSSHHH';
   $('hint').style.opacity = '1';
   hintT = 8;
   Sfx.init(); Sfx.resume();
@@ -1064,6 +1177,11 @@ function updateVera(dt, t) {
   VP.z = clamp(VP.z + mz * speed * dt, VERA_BOUNDS.z0, VERA_BOUNDS.z1);
   vera.g.position.x = damp(vera.g.position.x, VP.x, 16, dt);
   vera.g.position.z = damp(vera.g.position.z, VP.z, 16, dt);
+  veraShadow.position.x = vera.g.position.x;
+  veraShadow.position.z = vera.g.position.z;
+  const shScale = 1.5 * (1 - G.shhAnim * 0.22);
+  veraShadow.scale.set(shScale, shScale, 1);
+  veraShadow.material.opacity = 0.9 * (1 - G.shhAnim * 0.45);
 
   const moving = len > 0.08;
   const walk = moving ? Math.sin(t * 12) : 0;
@@ -1084,14 +1202,14 @@ function updateVera(dt, t) {
 }
 
 function updateCamera(dt, t) {
-  const back = Math.max(0, VP.z + 2.6);
-  const gx = VP.x * 0.5, gy = 3.72 + back * 0.07, gz = -7.25 + back * 0.42;
+  const back = Math.max(0, VP.z + 2.0);
+  const gx = VP.x * 0.92, gy = 4.55 + back * 0.055, gz = -7.35 + back * 0.34;
   camera.position.x = damp(camera.position.x, gx, 5, dt);
   camera.position.y = damp(camera.position.y, gy, 5, dt);
   camera.position.z = damp(camera.position.z, gz, 5, dt);
-  lookAt.x = damp(lookAt.x, VP.x * 0.42, 5, dt);
-  lookAt.y = damp(lookAt.y, 1.18, 5, dt);
-  lookAt.z = damp(lookAt.z, 3.6, 5, dt);
+  lookAt.x = damp(lookAt.x, VP.x * 0.78, 5, dt);
+  lookAt.y = damp(lookAt.y, 0.95 + back * 0.05, 5, dt);
+  lookAt.z = damp(lookAt.z, 4.6, 5, dt);
   camera.lookAt(lookAt);
 }
 
@@ -1127,9 +1245,9 @@ function update(dt, t) {
 
   /* SSSSSHHH */
   if (G.cooldown > 0) G.cooldown -= dt;
-  if (shhHeld && G.cooldown <= 0 && G.breath >= 30 && G.state === 'play') {
+  if (shhHeld && G.cooldown <= 0 && G.breath >= 28 && G.state === 'play') {
     G.cooldown = 0.62;
-    G.breath -= 30;
+    G.breath -= 28;
     fireWave();
     if (hintT > 0) { hintT = 0; $('hint').style.opacity = '0'; }
   }
@@ -1165,9 +1283,9 @@ function update(dt, t) {
     const st = shhTexts[i];
     st.t += dt;
     const p = st.t / st.life;
-    st.sp.position.y = 2.35 + p * 0.9;
+    st.sp.position.y = 2.62 + p * 0.72;
     st.sp.material.opacity = 0.95 * (1 - p * p);
-    const s = 3.2 * (1 + p * 0.35);
+    const s = 2.2 * (1 + p * 0.3);
     st.sp.scale.set(s, s * 0.25, 1);
     if (p >= 1) { scene.remove(st.sp); st.sp.material.dispose(); shhTexts.splice(i, 1); }
   }
@@ -1238,9 +1356,9 @@ function idleScene(dt, t) {
   vera.armR.rotation.z = -0.12 - Math.sin(t * 1.1 + 0.5) * 0.05;
   vera.head.rotation.y = Math.sin(t * 0.5) * 0.22;
   camera.position.x = Math.sin(t * 0.15) * 2.4;
-  camera.position.y = 3.72 + Math.sin(t * 0.21) * 0.26;
-  camera.position.z = -7.25;
-  camera.lookAt(Math.sin(t * 0.15) * 1.4, 1.25, 3.6);
+  camera.position.y = 4.55 + Math.sin(t * 0.21) * 0.22;
+  camera.position.z = -7.35;
+  camera.lookAt(Math.sin(t * 0.15) * 1.4, 1.0, 4.6);
 }
 
 /* -------------------------------------------------------------------- loop */
@@ -1257,6 +1375,7 @@ function loop() {
 
 addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight;
+  camera.fov = camera.aspect < 1 ? 74 : 60;
   camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
 });
