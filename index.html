@@ -695,9 +695,32 @@
 
     #player[hidden] { display: none; }
 
+    #player.is-immersive .player-bar { display: none; }
+    #player.is-immersive .frame-wrap { flex: 1; }
+    #player.is-immersive .pexit { display: inline-flex; }
     #player:fullscreen .player-bar { display: none; }
     #player:fullscreen .frame-wrap { flex: 1; }
     #player:fullscreen iframe { width: 100vw; height: 100vh; }
+    .pexit {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      z-index: 4;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      background: rgba(12, 16, 30, 0.82);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 8px 13px;
+      border-radius: 11px;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+    }
+    .pexit:hover { background: rgba(244, 63, 94, 0.32); }
     .player-bar {
       display: flex;
       align-items: center;
@@ -908,6 +931,7 @@
     <div class="frame-wrap">
       <div class="frame-loader">Caricamento del gioco...</div>
       <iframe id="frame" title="Gioco" allow="fullscreen;autoplay;gamepad" allowfullscreen sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-pointer-lock"></iframe>
+      <button id="pexit" class="pexit" type="button" title="Esci da schermo intero (Esc)">✕ Esci</button>
     </div>
   </div>
 
@@ -1087,6 +1111,7 @@
     }
 
     function closeGame() {
+      $('player').classList.remove('is-immersive');
       $('player').hidden = true;
       $('frame').src = 'about:blank';
       document.body.style.overflow = '';
@@ -1151,26 +1176,33 @@
       if (currentGame) $('frame').src = currentGame.file;
     });
     const syncFullButton = () => {
-      const active = Boolean(document.fullscreenElement || $('frame').contentDocument?.fullscreenElement);
-      $('pfull').title = active ? 'Esci da schermo intero' : 'Schermo intero';
+      const active = $('player').classList.contains('is-immersive') || Boolean(document.fullscreenElement);
+      $('pfull').title = active ? 'Esci da schermo intero (Esc)' : 'Schermo intero';
       $('pfull').innerHTML = active ? '⛶ <span class="hide-sm">Esci da schermo intero</span>' : '⛶ <span class="hide-sm">Schermo intero</span>';
     };
-    $('pfull').addEventListener('click', () => {
-      const doc = $('frame').contentDocument;
-      const target = doc?.documentElement || $('frame');
-      if (!document.fullscreenElement && !doc?.fullscreenElement) {
-        target.requestFullscreen?.().catch(() => {});
-      } else if (doc?.fullscreenElement) {
-        doc.exitFullscreen?.().catch(() => {});
-      } else {
-        document.exitFullscreen?.().catch(() => {});
+    const setImmersive = on => {
+      $('player').classList.toggle('is-immersive', on);
+      syncFullButton();
+      if (on) {
+        const frame = $('frame');
+        if (frame.requestFullscreen) frame.requestFullscreen().catch(() => {});
+      } else if (document.fullscreenElement) {
+        document.exitFullscreen().catch(() => {});
       }
+    };
+    $('pfull').addEventListener('click', () => {
+      setImmersive(!$('player').classList.contains('is-immersive'));
     });
+    $('pexit').addEventListener('click', () => setImmersive(false));
     document.addEventListener('fullscreenchange', syncFullButton);
     $('frame').addEventListener('load', () => $('frame').contentDocument?.addEventListener('fullscreenchange', syncFullButton));
 
     addEventListener('keydown', e => {
       if (e.key === 'Escape' && !$('player').hidden) {
+        if ($('player').classList.contains('is-immersive')) {
+          setImmersive(false);
+          return;
+        }
         closeGame();
       }
     });
