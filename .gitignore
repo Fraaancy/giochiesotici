@@ -1,0 +1,5 @@
+# Roba locale, non va pubblicata
+scratch/
+node_modules/
+.DS_Store
+Thumbs.db

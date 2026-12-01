@@ -429,6 +429,13 @@
       border-radius: 999px;
     }
 
+    .pill-tech {
+      color: #a5b4fc;
+      background: rgba(99, 102, 241, 0.14);
+      border-color: rgba(129, 140, 248, 0.35);
+      font-weight: 700;
+    }
+
     /* Filter Toolbar */
     .toolbar {
       display: flex;
@@ -688,6 +695,9 @@
 
     #player[hidden] { display: none; }
 
+    #player:fullscreen .player-bar { display: none; }
+    #player:fullscreen .frame-wrap { flex: 1; }
+    #player:fullscreen iframe { width: 100vw; height: 100vh; }
     .player-bar {
       display: flex;
       align-items: center;
@@ -1046,6 +1056,7 @@
             <div class="card-foot">
               <div class="meta-pills">
                 ${g.categoria ? `<span class="pill">${esc(g.categoria)}</span>` : ''}
+                ${g.tech ? `<span class="pill pill-tech">${esc(g.tech)}</span>` : ''}
               </div>
               <button class="play-card-btn" type="button" data-open-id="${esc(g.id)}">
                 <span>▶</span> Gioca
@@ -1068,6 +1079,8 @@
       $('plink').href = g.file;
       $('frame').src = g.file;
       $('player').hidden = false;
+      $('pfull').title = 'Schermo intero';
+      $('pfull').innerHTML = '⛶ <span class="hide-sm">Schermo intero</span>';
       document.body.style.overflow = 'hidden';
       history.replaceState(null, '', '#' + encodeURIComponent(g.id));
       $('pclose').focus();
@@ -1137,14 +1150,24 @@
     $('preload').addEventListener('click', () => {
       if (currentGame) $('frame').src = currentGame.file;
     });
+    const syncFullButton = () => {
+      const active = Boolean(document.fullscreenElement || $('frame').contentDocument?.fullscreenElement);
+      $('pfull').title = active ? 'Esci da schermo intero' : 'Schermo intero';
+      $('pfull').innerHTML = active ? '⛶ <span class="hide-sm">Esci da schermo intero</span>' : '⛶ <span class="hide-sm">Schermo intero</span>';
+    };
     $('pfull').addEventListener('click', () => {
-      const el = $('player');
-      if (!document.fullscreenElement) {
-        el.requestFullscreen?.().catch(() => {});
+      const doc = $('frame').contentDocument;
+      const target = doc?.documentElement || $('frame');
+      if (!document.fullscreenElement && !doc?.fullscreenElement) {
+        target.requestFullscreen?.().catch(() => {});
+      } else if (doc?.fullscreenElement) {
+        doc.exitFullscreen?.().catch(() => {});
       } else {
         document.exitFullscreen?.().catch(() => {});
       }
     });
+    document.addEventListener('fullscreenchange', syncFullButton);
+    $('frame').addEventListener('load', () => $('frame').contentDocument?.addEventListener('fullscreenchange', syncFullButton));
 
     addEventListener('keydown', e => {
       if (e.key === 'Escape' && !$('player').hidden) {

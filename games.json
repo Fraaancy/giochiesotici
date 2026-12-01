@@ -1,5 +1,20 @@
 [
   {
+    "id": "doppia-v",
+    "titolo": "Doppia V — L'Ora del Silenzio",
+    "file": "giochi/doppia-v.html",
+    "descrizione": "Minigioco 3D: la prof Vera Venturini deve zittire 27 alunni con il suo SSSSSHHH, agitando le mani come per volare.",
+    "durata": "Potenzialmente infinito.",
+    "icona": "🤫",
+    "categoria": "3D Arcade",
+    "tech": "Three.js / WebGL",
+    "colori": ["#6366f1", "#a855f7", "rgba(99, 102, 241, 0.22)"],
+    "badge": "Nuovo in 3D",
+    "difficolta": "Media",
+    "novita": true,
+    "inEvidenza": true
+  },
+  {
     "id": "clizia",
     "titolo": "Scappa da Clizia",
     "file": "giochi/scappa-da-clizia.html",
@@ -7,8 +22,9 @@
     "durata": "Potenzialmente infinito.",
     "icona": "😡",
     "categoria": "Arcade Runner",
+    "tech": "Canvas 2D",
     "novita": true,
-    "inEvidenza": true
+    "inEvidenza": false
   },
   {
     "id": "chi-remigrare",
@@ -18,7 +34,8 @@
     "durata": "2 min",
     "icona": "🧭",
     "categoria": "Satira",
+    "tech": "Vanilla JS",
     "novita": true,
-    "inEvidenza": true
+    "inEvidenza": false
   }
 ]
