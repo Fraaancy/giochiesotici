@@ -1,154 +1,1181 @@
 <!doctype html>
 <html lang="it">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Giochini Esotici</title>
-<meta name="description" content="Minigiochi da giocare nel browser, uno per francobollo.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23ffd23f'/><text x='50' y='72' font-size='70' text-anchor='middle'>🎲</text></svg>">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Familjen+Grotesk:wght@400;600&display=swap" rel="stylesheet">
-<style>
-:root{--bg:#0e4a56;--ink:#0a2a31;--paper:#fffef9;--sun:#ffd23f;--red:#e63b2e;--blue:#2a5bd7;--disp:"Dela Gothic One",Impact,sans-serif}
-*{box-sizing:border-box}
-html{background:var(--bg)}
-body{margin:0;min-height:100vh;color:#eaf6f3;font:1.05rem/1.55 "Familjen Grotesk",system-ui,sans-serif;
- border:14px solid transparent;
- border-image:repeating-linear-gradient(-45deg,var(--red) 0 14px,var(--paper) 14px 28px,var(--blue) 28px 42px,var(--paper) 42px 56px) 14}
-:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
-header,main{max-width:1200px;margin:0 auto;padding:0 clamp(16px,4vw,56px)}
-header{padding-top:clamp(28px,6vw,72px);padding-bottom:28px}
-.top{display:flex;align-items:center;gap:28px}
-h1{margin:0;font:400 clamp(3rem,11vw,7.5rem)/.9 var(--disp);color:var(--sun);letter-spacing:-.02em;text-shadow:4px 4px 0 var(--ink)}
-h1 span{display:block;margin-left:clamp(0px,6vw,90px)}
-.cancel{flex:1;min-width:0;height:80px;opacity:.45;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cg fill='none' stroke='white' stroke-width='2'%3E%3Cpath d='M0 6q10-6 20 0t20 0M0 16q10-6 20 0t20 0M0 26q10-6 20 0t20 0M0 36q10-6 20 0t20 0'/%3E%3C/g%3E%3C/svg%3E") repeat-x center}
-.sub{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-top:22px}
-.sub p{margin:0;max-width:34ch}
-#count{font:400 1rem var(--disp);color:var(--sun)}
-#msg{margin:0 0 20px;max-width:52ch;font-weight:600}
-#album{list-style:none;margin:0;padding:12px 0 72px;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));grid-auto-flow:dense;gap:26px}
-.slot{filter:drop-shadow(3px 4px 0 var(--ink));transform:rotate(var(--rot,0deg));transition:transform .2s}
-.slot:hover,.slot:focus-within{transform:rotate(0) translateY(-4px)}
-.slot.wide{grid-column:span 2}
-.stamp{--r:5px;--s:14px;
- --m:radial-gradient(circle at 50% 0,#0000 var(--r),#000 calc(var(--r) + .5px)) top left/var(--s) var(--r) repeat-x,
- radial-gradient(circle at 50% 100%,#0000 var(--r),#000 calc(var(--r) + .5px)) bottom left/var(--s) var(--r) repeat-x,
- radial-gradient(circle at 0 50%,#0000 var(--r),#000 calc(var(--r) + .5px)) left top/var(--r) var(--s) repeat-y,
- radial-gradient(circle at 100% 50%,#0000 var(--r),#000 calc(var(--r) + .5px)) right top/var(--r) var(--s) repeat-y,
- linear-gradient(#000,#000) center/calc(100% - 2*var(--r)) calc(100% - 2*var(--r)) no-repeat;
- -webkit-mask:var(--m);mask:var(--m);
- display:block;width:100%;border:0;font:inherit;color:var(--ink);background:var(--paper);padding:14px 14px 12px;text-align:left;cursor:pointer;position:relative}
-.art{display:grid;place-items:center;aspect-ratio:1/1.05;position:relative;background:var(--a)}
-.wide .art{aspect-ratio:2.3/1}
-.p0 .art{background:repeating-radial-gradient(circle at 50% 60%,var(--a) 0 12px,var(--b) 12px 24px)}
-.p1 .art{background:repeating-linear-gradient(45deg,var(--a) 0 14px,var(--b) 14px 28px)}
-.p2 .art{background:radial-gradient(var(--b) 22%,#0000 23%) 0 0/24px 24px,var(--a)}
-.p3 .art{background:repeating-conic-gradient(from 0deg at 50% 70%,var(--a) 0 10deg,var(--b) 10deg 20deg)}
-.p4 .art{background:conic-gradient(var(--a) 25%,var(--b) 0 50%,var(--a) 0 75%,var(--b) 0) 0 0/40px 40px}
-.ico{width:4.2rem;height:4.2rem;border-radius:50%;background:var(--paper);border:3px solid var(--ink);display:grid;place-items:center;font:400 1.8rem/1 var(--disp)}
-.val{position:absolute;right:8px;top:8px;background:var(--ink);color:var(--paper);font:400 .75rem/1 var(--disp);padding:5px 8px;border-radius:99px}
-.name{display:block;margin-top:10px;font:400 1.05rem/1.15 var(--disp)}
-.desc{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:.88rem;line-height:1.35;margin-top:4px;opacity:.75}
-.pm{position:absolute;left:50%;top:38%;width:70%;margin:-35% 0 0 -35%;color:#1a1a1a;mix-blend-mode:multiply;opacity:0;pointer-events:none}
-.stamping .pm{animation:pm .38s cubic-bezier(.2,1.6,.4,1) forwards}
-@keyframes pm{from{opacity:0;transform:scale(2.4) rotate(-30deg)}to{opacity:.85;transform:scale(1) rotate(-14deg)}}
-.empty{aspect-ratio:1/1.3;border:2px dashed #ffffff55;display:grid;place-items:center;text-align:center;padding:12px;color:#ffffffaa;font-size:.9rem}
-#player{position:fixed;inset:0;z-index:10;background:var(--ink);display:flex;flex-direction:column}
-#player[hidden]{display:none}
-.bar{display:flex;align-items:center;gap:10px;padding:8px 14px;background:var(--bg);border-bottom:3px solid var(--sun)}
-.bar strong{flex:1;min-width:0;font:400 1rem var(--disp);color:var(--sun);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.btn{font:inherit;font-weight:600;font-size:.95rem;color:var(--ink);background:var(--sun);border:0;padding:8px 14px;border-radius:99px;cursor:pointer;text-decoration:none}
-iframe{flex:1;border:0;width:100%;background:#fff}
-@media(max-width:720px){.cancel{display:none}#album{gap:18px;grid-template-columns:repeat(2,1fr)}}
-@media(prefers-reduced-motion:reduce){.slot{transition:none}}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Giochini Esotici — Arcade &amp; Minigiochi Web</title>
+  <meta name="description" content="Una raccolta moderna di minigiochi HTML5 da giocare subito nel browser, senza installazioni.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%25' stop-color='%236366f1'/><stop offset='100%25' stop-color='%23ec4899'/></linearGradient></defs><rect width='100' height='100' rx='24' fill='url(%23g)'/><text x='50' y='69' font-size='58' text-anchor='middle'>🕹️</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #070913;
+      --surface: rgba(15, 20, 38, 0.72);
+      --surface-solid: #10162b;
+      --surface-hover: rgba(24, 32, 58, 0.9);
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #6366f1;
+      --accent-2: #ec4899;
+      --accent-3: #10b981;
+      --warn: #f59e0b;
+      --disp: 'Space Grotesk', system-ui, sans-serif;
+      --body: 'Plus Jakarta Sans', system-ui, sans-serif;
+      --radius: 22px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; background: var(--bg); color-scheme: dark; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--body);
+      color: var(--text);
+      background:
+        radial-gradient(900px 500px at 12% -8%, rgba(99, 102, 241, 0.22), transparent 60%),
+        radial-gradient(750px 480px at 90% 4%, rgba(236, 72, 153, 0.16), transparent 60%),
+        radial-gradient(600px 420px at 50% 100%, rgba(16, 185, 129, 0.10), transparent 65%),
+        var(--bg);
+      overflow-x: hidden;
+      line-height: 1.5;
+    }
+
+    /* Subtle dot grid texture */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.055) 1px, transparent 1px);
+      background-size: 26px 26px;
+      mask-image: linear-gradient(to bottom, rgba(0,0,0,0.8), rgba(0,0,0,0.15));
+      z-index: 0;
+    }
+
+    :focus-visible {
+      outline: 2px solid #38bdf8;
+      outline-offset: 3px;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 clamp(16px, 4vw, 40px);
+    }
+
+    /* Top Navigation */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      background: rgba(7, 9, 19, 0.78);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 0;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text);
+    }
+
+    .brand-logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid;
+      place-items: center;
+      font-size: 1.35rem;
+      box-shadow: 0 8px 24px rgba(99, 102, 241, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-text strong {
+      display: block;
+      font-family: var(--disp);
+      font-size: 1.2rem;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .brand-text span {
+      font-size: 0.75rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      justify-content: flex-end;
+      min-width: 240px;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+      max-width: 320px;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 16px;
+      height: 16px;
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    .search-box input {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.9rem;
+      padding: 10px 14px 10px 40px;
+      border-radius: 14px;
+      transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+    }
+
+    .search-box input::placeholder { color: var(--muted); }
+    .search-box input:focus {
+      outline: none;
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(99, 102, 241, 0.65);
+      box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
+    }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.875rem;
+      font-weight: 600;
+      padding: 10px 15px;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.11);
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #fff;
+      font: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      padding: 12px 22px;
+      border-radius: 14px;
+      cursor: pointer;
+      text-decoration: none;
+      box-shadow: 0 10px 26px rgba(99, 102, 241, 0.35);
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.1);
+      transform: translateY(-2px);
+      box-shadow: 0 14px 32px rgba(99, 102, 241, 0.48);
+    }
+
+    .btn-primary:active { transform: translateY(0); }
+
+    /* Hero Section */
+    .hero {
+      padding: clamp(28px, 5vw, 52px) 0 24px;
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    .hero-copy {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 10px 0;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #c7d2fe;
+      background: rgba(99, 102, 241, 0.14);
+      border: 1px solid rgba(99, 102, 241, 0.3);
+      padding: 6px 12px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+
+    .eyebrow .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 10px #10b981;
+      animation: pulseDot 2s infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(1.35); }
+    }
+
+    h1 {
+      margin: 0;
+      font-family: var(--disp);
+      font-size: clamp(2.25rem, 5vw, 3.8rem);
+      line-height: 1.04;
+      letter-spacing: -0.03em;
+    }
+
+    h1 .grad {
+      background: linear-gradient(120deg, #a5b4fc 0%, #f472b6 50%, #fbbf24 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-copy p {
+      margin: 14px 0 22px;
+      color: var(--muted);
+      font-size: 1.05rem;
+      max-width: 48ch;
+    }
+
+    .hero-stats {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .stat-chip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      border-radius: 16px;
+      backdrop-filter: blur(10px);
+    }
+
+    .stat-chip strong {
+      font-family: var(--disp);
+      font-size: 1.15rem;
+      color: var(--text);
+    }
+
+    .stat-chip span {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    /* Featured Card */
+    .featured-card {
+      position: relative;
+      border-radius: 26px;
+      padding: 24px;
+      background:
+        linear-gradient(145deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02)),
+        var(--surface-solid);
+      border: 1px solid var(--border-strong);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    .featured-glow {
+      position: absolute;
+      width: 240px;
+      height: 240px;
+      right: -50px;
+      top: -60px;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--feat-color, rgba(244, 63, 94, 0.35)), transparent 70%);
+      filter: blur(18px);
+      pointer-events: none;
+    }
+
+    .featured-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .featured-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.16);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    .featured-icon {
+      width: 64px;
+      height: 64px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid var(--border-strong);
+      display: grid;
+      place-items: center;
+      font-size: 2.1rem;
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.3);
+    }
+
+    .featured-body {
+      position: relative;
+      z-index: 1;
+    }
+
+    .featured-body h2 {
+      margin: 0 0 8px;
+      font-family: var(--disp);
+      font-size: 1.65rem;
+      letter-spacing: -0.02em;
+    }
+
+    .featured-body p {
+      margin: 0;
+      color: #cbd5e1;
+      font-size: 0.94rem;
+      line-height: 1.5;
+    }
+
+    .featured-footer {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .meta-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 999px;
+    }
+
+    /* Filter Toolbar */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin: 18px 0 22px;
+      flex-wrap: wrap;
+    }
+
+    .filter-pills {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .filter-btn:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .filter-btn.active {
+      color: #fff;
+      background: rgba(99, 102, 241, 0.24);
+      border-color: rgba(129, 140, 248, 0.6);
+      box-shadow: 0 0 0 1px rgba(129, 140, 248, 0.25);
+    }
+
+    .results-label {
+      font-size: 0.86rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    /* Games Grid */
+    #album {
+      list-style: none;
+      margin: 0;
+      padding: 0 0 64px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 20px;
+    }
+
+    .game-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 20px;
+      border-radius: var(--radius);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.22s, background 0.22s, box-shadow 0.22s;
+      overflow: hidden;
+    }
+
+    .game-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 0%), var(--card-glow, rgba(99, 102, 241, 0.16)), transparent 55%);
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      pointer-events: none;
+    }
+
+    .game-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--border-strong);
+      background: var(--surface-hover);
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.42);
+    }
+
+    .game-card:hover::before { opacity: 1; }
+
+    .card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .card-icon-wrap {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--card-a, #6366f1), var(--card-b, #8b5cf6));
+      display: grid;
+      place-items: center;
+      font-size: 1.85rem;
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.28);
+      flex-shrink: 0;
+    }
+
+    .card-actions-top {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .fav-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--muted);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: all 0.16s ease;
+    }
+
+    .fav-btn:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
+    .fav-btn.is-fav {
+      color: #f43f5e;
+      background: rgba(244, 63, 94, 0.14);
+      border-color: rgba(244, 63, 94, 0.4);
+    }
+
+    .card-content {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+    }
+
+    .card-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-family: var(--disp);
+      font-size: 1.24rem;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+
+    .badge-new {
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.18);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .badge-played {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    .card-desc {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-foot {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .play-card-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .game-card:hover .play-card-btn {
+      background: linear-gradient(135deg, var(--accent), #8b5cf6);
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(99, 102, 241, 0.35);
+    }
+
+    /* Empty / Error states */
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 56px 24px;
+      border-radius: var(--radius);
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      color: var(--muted);
+    }
+
+    .empty-state strong {
+      display: block;
+      font-family: var(--disp);
+      font-size: 1.25rem;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    /* Fullscreen Game Player Modal */
+    #player {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: #05070e;
+      display: flex;
+      flex-direction: column;
+    }
+
+    #player[hidden] { display: none; }
+
+    .player-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 18px;
+      background: rgba(12, 16, 30, 0.96);
+      border-bottom: 1px solid var(--border-strong);
+    }
+
+    .player-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .player-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.08);
+      display: grid;
+      place-items: center;
+      font-size: 1.15rem;
+      flex-shrink: 0;
+    }
+
+    #ptitle {
+      font-family: var(--disp);
+      font-size: 1.05rem;
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .player-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .pbtn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 8px 13px;
+      border-radius: 11px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.15s;
+    }
+
+    .pbtn:hover { background: rgba(255, 255, 255, 0.14); }
+    .pbtn-close {
+      background: rgba(244, 63, 94, 0.18);
+      border-color: rgba(244, 63, 94, 0.45);
+      color: #fda4af;
+    }
+    .pbtn-close:hover { background: rgba(244, 63, 94, 0.32); color: #fff; }
+
+    .frame-wrap {
+      position: relative;
+      flex: 1;
+      background: #0b0f1d;
+    }
+
+    .frame-loader {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      font-weight: 600;
+      pointer-events: none;
+    }
+
+    iframe {
+      position: relative;
+      z-index: 1;
+      border: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    footer {
+      position: relative;
+      z-index: 1;
+      border-top: 1px solid var(--border);
+      padding: 24px 0 36px;
+      color: var(--muted);
+      font-size: 0.85rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 600px) {
+      .topbar-inner { gap: 10px; }
+      .search-box { max-width: none; }
+      .pbtn span.hide-sm { display: none; }
+      #album { grid-template-columns: 1fr; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
 </head>
 <body>
-<header>
-  <div class="top">
-    <h1>Giochini<span>Esotici</span></h1>
-    <div class="cancel" aria-hidden="true"></div>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="./">
+        <div class="brand-logo" aria-hidden="true">🕹️</div>
+        <div class="brand-text">
+          <strong>Giochini Esotici</strong>
+          <span>Arcade &amp; Minigiochi HTML5</span>
+        </div>
+      </a>
+
+      <div class="nav-actions">
+        <label class="search-box" aria-label="Cerca un gioco">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+          </svg>
+          <input id="search" type="search" placeholder="Cerca un giochino..." autocomplete="off">
+        </label>
+        <button id="random-btn" class="btn-ghost" type="button" title="Avvia un gioco casuale">
+          <span>🎲</span>
+          <span>A caso</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow">
+          <span class="dot"></span>
+          <span>Collezione Web Arcade</span>
+        </div>
+        <h1>Gioca subito, <span class="grad">zero attese.</span></h1>
+        <p>Una raccolta curata di minigiochi fatti a mano in HTML5, pronti da lanciare nel browser su desktop e mobile.</p>
+        <div class="hero-stats">
+          <div class="stat-chip">
+            <strong id="stat-total">0</strong>
+            <span>Giochi disponibili</span>
+          </div>
+          <div class="stat-chip">
+            <strong id="stat-played">0</strong>
+            <span>Giocati da te</span>
+          </div>
+          <div class="stat-chip">
+            <strong id="stat-favs">0</strong>
+            <span>Preferiti</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="featured-slot"></div>
+    </section>
+
+    <section aria-label="Catalogo giochi">
+      <div class="toolbar">
+        <div id="filters" class="filter-pills" role="tablist" aria-label="Filtra per categoria"></div>
+        <div id="results-label" class="results-label"></div>
+      </div>
+
+      <p id="msg" class="empty-state" hidden></p>
+      <ul id="album"></ul>
+    </section>
+
+    <footer>
+      <span>🕹️ <strong>Giochini Esotici</strong> — Ogni gioco vive in un singolo file HTML.</span>
+      <span id="footer-info">Fatto per giocare ovunque.</span>
+    </footer>
+  </main>
+
+  <div id="player" role="dialog" aria-modal="true" aria-labelledby="ptitle" hidden>
+    <div class="player-bar">
+      <div class="player-title-wrap">
+        <div id="picon" class="player-icon" aria-hidden="true">🎮</div>
+        <strong id="ptitle">Gioco</strong>
+      </div>
+      <div class="player-controls">
+        <button id="preload" class="pbtn" type="button" title="Riavvia il gioco">🔄 <span class="hide-sm">Riavvia</span></button>
+        <button id="pfull" class="pbtn" type="button" title="Schermo intero">⛶ <span class="hide-sm">Schermo intero</span></button>
+        <a id="plink" class="pbtn" target="_blank" rel="noopener">↗ <span class="hide-sm">Apri da solo</span></a>
+        <button id="pclose" class="pbtn pbtn-close" type="button">✕ <span class="hide-sm">Chiudi</span></button>
+      </div>
+    </div>
+    <div class="frame-wrap">
+      <div class="frame-loader">Caricamento del gioco...</div>
+      <iframe id="frame" title="Gioco" allow="fullscreen;autoplay;gamepad" allowfullscreen sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-pointer-lock"></iframe>
+    </div>
   </div>
-  <div class="sub">
-    <p>Minigiochi da giocare nel browser, uno per francobollo. Scegline uno e vai.</p>
-    <div id="count"></div>
-  </div>
-</header>
-<main>
-  <p id="msg" hidden></p>
-  <ul id="album"></ul>
-</main>
-<div id="player" role="dialog" aria-modal="true" aria-label="Gioco" hidden>
-  <div class="bar">
-    <strong id="ptitle"></strong>
-    <a class="btn" id="plink" target="_blank" rel="noopener">Apri da solo</a>
-    <button class="btn" id="pclose">Chiudi</button>
-  </div>
-  <iframe id="frame" title="Gioco" allow="fullscreen;autoplay;gamepad" allowfullscreen sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-pointer-lock"></iframe>
-</div>
-<script>
-const rot=[-1.2,.8,-.5,1.4,.3];
-const pal=[['#ff6b4a','#ffd23f'],['#8ad8ee','#2a5bd7'],['#a9e5a1','#0e7a4f'],['#ffa6c9','#c2185b'],['#ffd23f','#e63b2e']];
-const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const $=id=>document.getElementById(id);
-const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const today=new Date().toLocaleDateString('it-IT');
-let games=[];
 
-function render(){
-  const n=games.length;
-  $('count').textContent=n===1?'1 gioco nell’album':n+' giochi nell’album';
-  const stamps=games.map((g,i)=>{
-    const [a,b]=pal[(i*3)%5];
-    return `<li class="slot${i%5===2?' wide':''}" style="--rot:${rot[i%5]}deg">
-<button class="stamp p${i%5}" style="--a:${a};--b:${b}" data-i="${i}">
-<span class="art"><span class="ico">${esc(g.icona||g.titolo[0])}</span>${g.durata?`<span class="val">${esc(g.durata)}</span>`:''}</span>
-<span class="name">${esc(g.titolo)}</span>${g.descrizione?`<span class="desc">${esc(g.descrizione)}</span>`:''}
-<svg class="pm" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="50" cy="50" r="38" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="50" y="52" text-anchor="middle" font-family="Dela Gothic One,Impact,sans-serif" font-size="15" fill="currentColor">GIOCATO</text><text x="50" y="66" text-anchor="middle" font-size="9" font-family="Familjen Grotesk,sans-serif" fill="currentColor">${today}</text></svg>
-</button></li>`}).join('');
-  const empties='<li class="empty">Posto libero</li>'.repeat(Math.max(0,6-n));
-  $('album').innerHTML=stamps+empties;
-}
+  <script>
+    const PALETTE = [
+      ['#f43f5e', '#fb923c', 'rgba(244, 63, 94, 0.20)'],
+      ['#6366f1', '#06b6d4', 'rgba(99, 102, 241, 0.22)'],
+      ['#10b981', '#14b8a6', 'rgba(16, 185, 129, 0.20)'],
+      ['#ec4899', '#8b5cf6', 'rgba(236, 72, 153, 0.20)'],
+      ['#f59e0b', '#ef4444', 'rgba(245, 158, 11, 0.20)']
+    ];
 
-function openGame(g){
-  $('ptitle').textContent=g.titolo;
-  $('plink').href=g.file;
-  $('frame').src=g.file;
-  $('player').hidden=false;
-  document.body.style.overflow='hidden';
-  history.replaceState(null,'','#'+g.id);
-  $('pclose').focus();
-}
-function closeGame(){
-  $('player').hidden=true;
-  $('frame').src='about:blank';
-  document.body.style.overflow='';
-  history.replaceState(null,'',location.pathname);
-}
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-$('album').addEventListener('click',e=>{
-  const btn=e.target.closest('.stamp');
-  if(!btn)return;
-  const g=games[btn.dataset.i];
-  if(reduce){openGame(g);return}
-  btn.classList.add('stamping');
-  setTimeout(()=>{openGame(g);btn.classList.remove('stamping')},420);
-});
-$('pclose').onclick=closeGame;
-addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('player').hidden)closeGame()});
+    const LS_PLAYED = 'ge_played_v1';
+    const LS_FAVS = 'ge_favs_v1';
 
-fetch('games.json').then(r=>r.json()).then(d=>{
-  games=d.map((g,i)=>({id:'g'+i,...g}));
-  if(!games.length){$('msg').hidden=false;$('msg').textContent='L’album è vuoto. Aggiungi i giochi in games.json e i file in giochi/.'}
-  render();
-  const g=games.find(x=>x.id===location.hash.slice(1));
-  if(g)openGame(g);
-}).catch(()=>{
-  $('msg').hidden=false;
-  $('msg').textContent='Non riesco a leggere games.json. Se hai aperto il file con doppio clic il browser lo blocca: avvia un server locale con python -m http.server.';
-  render();
-});
-</script>
+    let games = [];
+    let playedSet = new Set(JSON.parse(localStorage.getItem(LS_PLAYED) || '[]'));
+    let favsSet = new Set(JSON.parse(localStorage.getItem(LS_FAVS) || '[]'));
+    let activeFilter = 'Tutti';
+    let searchQuery = '';
+    let currentGame = null;
+
+    function saveStorage() {
+      localStorage.setItem(LS_PLAYED, JSON.stringify([...playedSet]));
+      localStorage.setItem(LS_FAVS, JSON.stringify([...favsSet]));
+    }
+
+    function updateStats() {
+      $('stat-total').textContent = games.length;
+      $('stat-played').textContent = games.filter(g => playedSet.has(g.id)).length;
+      $('stat-favs').textContent = games.filter(g => favsSet.has(g.id)).length;
+    }
+
+    function renderFeatured() {
+      const slot = $('featured-slot');
+      if (!games.length) {
+        slot.innerHTML = `
+          <div class="featured-card">
+            <div class="featured-body">
+              <h2>Nessun gioco ancora</h2>
+              <p>Aggiungi i tuoi minigiochi in <code>games.json</code> e nella cartella <code>giochi/</code> per vederli apparire qui.</p>
+            </div>
+          </div>`;
+        return;
+      }
+
+      const feat = games.find(g => g.inEvidenza) || games[0];
+      const [c1, c2] = feat.colori || PALETTE[0];
+      slot.innerHTML = `
+        <article class="featured-card" style="--feat-color: ${c1}55">
+          <div class="featured-glow"></div>
+          <div class="featured-top">
+            <span class="featured-badge">⭐ ${esc(feat.badge || 'In Evidenza')}</span>
+            <div class="featured-icon" style="background:linear-gradient(135deg,${c1},${c2})">${esc(feat.icona || '🎮')}</div>
+          </div>
+          <div class="featured-body">
+            <h2>${esc(feat.titolo)}</h2>
+            <p>${esc(feat.descrizione || 'Pronto per essere giocato subito nel browser.')}</p>
+          </div>
+          <div class="featured-footer">
+            <div class="meta-pills">
+              ${feat.categoria ? `<span class="pill">${esc(feat.categoria)}</span>` : ''}
+              ${feat.durata ? `<span class="pill">⏱ ${esc(feat.durata)}</span>` : ''}
+              ${feat.difficolta ? `<span class="pill">🔥 ${esc(feat.difficolta)}</span>` : ''}
+            </div>
+            <button class="btn-primary" type="button" data-open-id="${esc(feat.id)}">
+              <span>▶</span> Gioca Ora
+            </button>
+          </div>
+        </article>`;
+    }
+
+    function renderFilters() {
+      const cats = ['Tutti'];
+      games.forEach(g => {
+        if (g.categoria && !cats.includes(g.categoria)) cats.push(g.categoria);
+      });
+      if (favsSet.size > 0) cats.push('❤️ Preferiti');
+
+      $('filters').innerHTML = cats.map(c =>
+        `<button class="filter-btn${activeFilter === c ? ' active' : ''}" type="button" data-filter="${esc(c)}">${esc(c)}</button>`
+      ).join('');
+    }
+
+    function getFilteredGames() {
+      return games.filter(g => {
+        if (activeFilter === '❤️ Preferiti' && !favsSet.has(g.id)) return false;
+        if (activeFilter !== 'Tutti' && activeFilter !== '❤️ Preferiti' && g.categoria !== activeFilter) return false;
+        if (searchQuery) {
+          const hay = `${g.titolo} ${g.descrizione || ''} ${g.categoria || ''}`.toLowerCase();
+          if (!hay.includes(searchQuery)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderCatalog() {
+      const list = getFilteredGames();
+      $('results-label').textContent = list.length === 1
+        ? '1 gioco mostrato'
+        : `${list.length} giochi mostrati`;
+
+      if (!games.length) {
+        $('album').innerHTML = '';
+        return;
+      }
+
+      if (!list.length) {
+        $('album').innerHTML = `
+          <li class="empty-state">
+            <strong>Nessun risultato</strong>
+            Prova a cambiare filtro o a cercare un altro titolo.
+          </li>`;
+        return;
+      }
+
+      $('album').innerHTML = list.map((g, idx) => {
+        const [a, b, glow] = g.colori || PALETTE[idx % PALETTE.length];
+        const isFav = favsSet.has(g.id);
+        const isPlayed = playedSet.has(g.id);
+
+        return `
+          <li class="game-card" style="--card-a:${a};--card-b:${b};--card-glow:${glow}">
+            <div class="card-head">
+              <div class="card-icon-wrap">${esc(g.icona || g.titolo[0])}</div>
+              <div class="card-actions-top">
+                ${g.durata ? `<span class="pill">⏱ ${esc(g.durata)}</span>` : ''}
+                <button class="fav-btn${isFav ? ' is-fav' : ''}" type="button" data-fav-id="${esc(g.id)}" aria-label="Aggiungi ai preferiti" title="Preferito">
+                  ${isFav ? '♥' : '♡'}
+                </button>
+              </div>
+            </div>
+
+            <div class="card-content">
+              <div class="card-title-row">
+                <h3 class="card-title">${esc(g.titolo)}</h3>
+                ${g.novita ? `<span class="badge-new">Nuovo</span>` : ''}
+                ${isPlayed ? `<span class="badge-played">✓ Giocato</span>` : ''}
+              </div>
+              <p class="card-desc">${esc(g.descrizione || 'Minigioco HTML5 pronto da giocare.')}</p>
+            </div>
+
+            <div class="card-foot">
+              <div class="meta-pills">
+                ${g.categoria ? `<span class="pill">${esc(g.categoria)}</span>` : ''}
+              </div>
+              <button class="play-card-btn" type="button" data-open-id="${esc(g.id)}">
+                <span>▶</span> Gioca
+              </button>
+            </div>
+          </li>`;
+      }).join('');
+    }
+
+    function openGame(g) {
+      if (!g) return;
+      currentGame = g;
+      playedSet.add(g.id);
+      saveStorage();
+      updateStats();
+      renderCatalog();
+
+      $('picon').textContent = g.icona || '🎮';
+      $('ptitle').textContent = g.titolo;
+      $('plink').href = g.file;
+      $('frame').src = g.file;
+      $('player').hidden = false;
+      document.body.style.overflow = 'hidden';
+      history.replaceState(null, '', '#' + encodeURIComponent(g.id));
+      $('pclose').focus();
+    }
+
+    function closeGame() {
+      $('player').hidden = true;
+      $('frame').src = 'about:blank';
+      document.body.style.overflow = '';
+      currentGame = null;
+      if (document.fullscreenElement) {
+        document.exitFullscreen().catch(() => {});
+      }
+      history.replaceState(null, '', location.pathname);
+    }
+
+    // Event delegation for play & favorite buttons
+    document.addEventListener('click', e => {
+      const openBtn = e.target.closest('[data-open-id]');
+      if (openBtn) {
+        const g = games.find(x => x.id === openBtn.dataset.openId);
+        openGame(g);
+        return;
+      }
+
+      const favBtn = e.target.closest('[data-fav-id]');
+      if (favBtn) {
+        const id = favBtn.dataset.favId;
+        if (favsSet.has(id)) favsSet.delete(id);
+        else favsSet.add(id);
+        saveStorage();
+        updateStats();
+        renderFilters();
+        renderCatalog();
+        return;
+      }
+
+      const filterBtn = e.target.closest('[data-filter]');
+      if (filterBtn) {
+        activeFilter = filterBtn.dataset.filter;
+        renderFilters();
+        renderCatalog();
+      }
+    });
+
+    // Subtle pointer glow on cards
+    $('album').addEventListener('pointermove', e => {
+      const card = e.target.closest('.game-card');
+      if (!card) return;
+      const r = card.getBoundingClientRect();
+      card.style.setProperty('--mx', `${e.clientX - r.left}px`);
+      card.style.setProperty('--my', `${e.clientY - r.top}px`);
+    });
+
+    $('search').addEventListener('input', e => {
+      searchQuery = e.target.value.trim().toLowerCase();
+      renderCatalog();
+    });
+
+    $('random-btn').addEventListener('click', () => {
+      if (!games.length) return;
+      const g = games[Math.floor(Math.random() * games.length)];
+      openGame(g);
+    });
+
+    $('pclose').addEventListener('click', closeGame);
+    $('preload').addEventListener('click', () => {
+      if (currentGame) $('frame').src = currentGame.file;
+    });
+    $('pfull').addEventListener('click', () => {
+      const el = $('player');
+      if (!document.fullscreenElement) {
+        el.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    });
+
+    addEventListener('keydown', e => {
+      if (e.key === 'Escape' && !$('player').hidden) {
+        closeGame();
+      }
+    });
+
+    fetch('games.json')
+      .then(r => r.json())
+      .then(d => {
+        games = d.map((g, i) => ({ id: g.id || 'g' + i, ...g }));
+        if (!games.length) {
+          $('msg').hidden = false;
+          $('msg').innerHTML = '<strong>L’album è vuoto</strong>Aggiungi i giochi in <code>games.json</code> e i file HTML in <code>giochi/</code>.';
+        }
+        updateStats();
+        renderFeatured();
+        renderFilters();
+        renderCatalog();
+
+        const hashId = decodeURIComponent(location.hash.slice(1));
+        if (hashId) {
+          const found = games.find(x => x.id === hashId);
+          if (found) openGame(found);
+        }
+      })
+      .catch(() => {
+        $('msg').hidden = false;
+        $('msg').innerHTML = '<strong>Impossibile leggere games.json</strong>Se hai aperto il file direttamente, avvia un server locale (es. <code>python -m http.server</code>).';
+        renderFeatured();
+      });
+  </script>
 </body>
 </html>

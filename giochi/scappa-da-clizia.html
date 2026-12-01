@@ -1,0 +1,2411 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SCAPPA DA CLIZIA — Turbo Arcade Edition</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #ff4757;
+            --secondary: #ffa502;
+            --dark: #0f172a;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+        }
+
+        body {
+            margin: 0;
+            padding: 8px;
+            background: radial-gradient(circle at top, #1e293b 0%, #090d16 75%);
+            font-family: 'Fredoka', sans-serif;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            color: #ffffff;
+        }
+
+        #game-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 1080px;
+            aspect-ratio: 16 / 9;
+            max-height: 82vh;
+            border-radius: 22px;
+            overflow: hidden;
+            box-shadow: 0 28px 70px rgba(0, 0, 0, 0.78), 0 0 0 3px rgba(255, 255, 255, 0.12);
+            background: #0f172a;
+        }
+
+        @media (max-width: 768px) {
+            body { padding: 0; }
+            #game-wrapper {
+                aspect-ratio: auto;
+                height: 70vh;
+                max-height: 70vh;
+                border-radius: 0;
+                box-shadow: none;
+                border-bottom: 2px solid rgba(255, 255, 255, 0.12);
+            }
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        .game-title {
+            font-family: 'Nunito', sans-serif;
+            font-weight: 900;
+            background: linear-gradient(180deg, #fde047 0%, #fb923c 52%, #f43f5e 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 5px 0 #7f1d1d) drop-shadow(0 12px 22px rgba(0, 0, 0, 0.65));
+            letter-spacing: 0.5px;
+            animation: titleFloat 2.6s ease-in-out infinite;
+        }
+
+        @keyframes titleFloat {
+            0%, 100% { transform: translateY(0px) rotate(-1deg); }
+            50% { transform: translateY(-6px) rotate(1deg); }
+        }
+
+        .btn-arcade {
+            font-family: 'Nunito', sans-serif;
+            font-weight: 900;
+            text-transform: uppercase;
+            border-radius: 16px;
+            transition: all 0.14s cubic-bezier(0.25, 0.8, 0.25, 1);
+            position: relative;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-arcade:active { transform: translateY(4px) scale(0.97); }
+
+        .btn-play {
+            background: linear-gradient(180deg, #22c55e 0%, #15803d 100%);
+            color: #fff;
+            border: 2px solid #86efac;
+            box-shadow: 0 5px 0 #14532d, 0 12px 22px rgba(34, 197, 94, 0.35);
+            text-shadow: 0 2px 0 #14532d;
+        }
+
+        .btn-play:hover {
+            filter: brightness(1.08);
+            transform: translateY(-2px);
+            box-shadow: 0 7px 0 #14532d, 0 16px 28px rgba(34, 197, 94, 0.45);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(180deg, #334155 0%, #1e293b 100%);
+            color: #f8fafc;
+            border: 2px solid rgba(148, 163, 184, 0.4);
+            box-shadow: 0 4px 0 #0f172a, 0 8px 15px rgba(0, 0, 0, 0.35);
+        }
+
+        .btn-secondary:hover {
+            filter: brightness(1.14);
+            transform: translateY(-2px);
+        }
+
+        .diff-pill {
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 2px solid rgba(255, 255, 255, 0.16);
+            background: rgba(15, 23, 42, 0.78);
+            color: #cbd5e1;
+        }
+
+        .diff-pill.active-easy {
+            background: linear-gradient(135deg, #10b981, #059669);
+            border-color: #6ee7b7;
+            color: #fff;
+            box-shadow: 0 0 18px rgba(16, 185, 129, 0.5);
+            transform: scale(1.05);
+        }
+
+        .diff-pill.active-normal {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            border-color: #fcd34d;
+            color: #fff;
+            box-shadow: 0 0 18px rgba(245, 158, 11, 0.5);
+            transform: scale(1.05);
+        }
+
+        .diff-pill.active-angry {
+            background: linear-gradient(135deg, #ef4444, #b91c1c);
+            border-color: #fca5a5;
+            color: #fff;
+            box-shadow: 0 0 20px rgba(239, 68, 68, 0.72);
+            transform: scale(1.05);
+            animation: shakeMild 0.45s infinite alternate;
+        }
+
+        @keyframes shakeMild {
+            0% { transform: scale(1.05) rotate(-1deg); }
+            100% { transform: scale(1.05) rotate(1deg); }
+        }
+
+        @keyframes dangerPulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.45; transform: scale(1.07); }
+        }
+
+        .danger-blink { animation: dangerPulse 0.42s infinite; }
+
+        @keyframes comboPop {
+            0% { transform: scale(1.35); }
+            100% { transform: scale(1); }
+        }
+        .combo-pop { animation: comboPop 0.22s ease-out; }
+
+        #external-controls {
+            width: 100%;
+            max-width: 1080px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 14px;
+            gap: 14px;
+        }
+
+        .ctrl-pad {
+            flex: 1;
+            max-width: 240px;
+            height: 60px;
+            border-radius: 18px;
+            font-weight: 900;
+            font-size: 1.05rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: transform 0.08s ease;
+        }
+
+        .ctrl-pad:active { transform: scale(0.94); }
+    </style>
+</head>
+<body>
+
+    <div id="game-wrapper">
+        <canvas id="gameCanvas"></canvas>
+
+        <!-- HUD DI GIOCO -->
+        <div id="hud" class="hidden absolute top-0 left-0 w-full p-2.5 sm:p-4 pointer-events-none flex flex-col gap-2 z-10">
+            <div class="flex items-center justify-between gap-2">
+                <!-- Punteggio, Combo & Zona -->
+                <div class="flex items-center gap-2.5 sm:gap-3.5 bg-slate-950/80 backdrop-blur-md px-3.5 py-2 rounded-2xl border border-white/15 shadow-xl">
+                    <div>
+                        <div class="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Punti</div>
+                        <div id="hud-score" class="text-lg sm:text-2xl font-black text-amber-400 leading-none">0</div>
+                    </div>
+                    <div class="h-7 w-[1px] bg-white/15"></div>
+                    <div>
+                        <div class="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Metri</div>
+                        <div id="hud-distance" class="text-base sm:text-xl font-extrabold text-white leading-none">0m</div>
+                    </div>
+                    <div id="hud-combo-wrap" class="hidden items-center gap-1.5 bg-gradient-to-r from-fuchsia-600 to-amber-500 px-2.5 py-1 rounded-xl border border-white/30 shadow">
+                        <span id="hud-combo" class="text-xs sm:text-sm font-black text-white leading-none">x2</span>
+                    </div>
+                    <div class="h-7 w-[1px] bg-white/15 hidden md:block"></div>
+                    <div class="hidden md:block">
+                        <div class="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Zona</div>
+                        <div id="hud-zone" class="text-sm font-bold text-sky-300 leading-none">🏫 Scuola</div>
+                    </div>
+                </div>
+
+                <!-- Radar Distanza da Clizia -->
+                <div class="flex-1 max-w-xs sm:max-w-sm bg-slate-950/80 backdrop-blur-md px-3.5 py-2 rounded-2xl border border-white/15 shadow-xl">
+                    <div class="flex justify-between items-center mb-1">
+                        <span id="danger-label" class="text-[11px] sm:text-xs font-extrabold uppercase tracking-wide text-rose-300 flex items-center gap-1">
+                            <span>👩🏻</span> Distanza Clizia
+                        </span>
+                        <span id="danger-status" class="text-[11px] font-black text-emerald-400">SICURO</span>
+                    </div>
+                    <div class="w-full h-3.5 bg-slate-800/90 rounded-full overflow-hidden p-0.5 border border-white/15 relative">
+                        <div id="clizia-bar" class="h-full rounded-full transition-all duration-150 bg-gradient-to-r from-rose-600 via-amber-400 to-emerald-400" style="width: 75%;"></div>
+                    </div>
+                </div>
+
+                <!-- Controlli rapidi HUD -->
+                <div class="flex items-center gap-1.5 sm:gap-2 pointer-events-auto">
+                    <button id="hud-audio-btn" onclick="toggleAudio()" title="Audio On/Off" class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-slate-950/80 border border-white/15 flex items-center justify-center text-lg hover:bg-slate-800 transition shadow-md">
+                        🔊
+                    </button>
+                    <button id="hud-pause-btn" onclick="togglePause()" title="Pausa (P / Esc)" class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-slate-950/80 border border-white/15 flex items-center justify-center text-lg hover:bg-slate-800 transition shadow-md">
+                        ⏸️
+                    </button>
+                </div>
+            </div>
+
+            <!-- Power-up attivi -->
+            <div id="active-powerups" class="flex gap-2 flex-wrap"></div>
+        </div>
+
+        <!-- BANNER CAMBIO ZONA -->
+        <div id="zone-banner" class="hidden pointer-events-none absolute top-20 left-1/2 -translate-x-1/2 z-20 bg-slate-950/90 border-2 border-amber-400/80 px-5 py-2 rounded-2xl shadow-2xl text-center">
+            <div class="text-[10px] uppercase tracking-widest font-black text-amber-300">Nuova Ambientazione!</div>
+            <div id="zone-banner-title" class="text-lg sm:text-xl font-black text-white">🏀 Cortile della Scuola</div>
+        </div>
+
+        <!-- TOAST OBIETTIVO SBLOCCATO -->
+        <div id="achievement-toast" class="hidden pointer-events-none absolute bottom-4 left-1/2 -translate-x-1/2 z-30 bg-gradient-to-r from-amber-500 to-orange-600 text-slate-950 px-4 py-2.5 rounded-2xl border-2 border-amber-200 shadow-2xl flex items-center gap-2.5">
+            <span id="ach-toast-icon" class="text-2xl">🏆</span>
+            <div>
+                <div class="text-[10px] uppercase font-black tracking-wider opacity-80">Obiettivo Sbloccato!</div>
+                <div id="ach-toast-title" class="text-sm font-black leading-tight">Maratoneta</div>
+            </div>
+        </div>
+
+        <!-- MENU PRINCIPALE -->
+        <div id="main-menu" class="absolute inset-0 z-20 flex flex-col items-center justify-between p-4 sm:p-6 bg-gradient-to-b from-slate-950/70 via-slate-900/40 to-slate-950/85 backdrop-blur-[2px]">
+            <div class="w-full flex justify-between items-center gap-2">
+                <div class="flex items-center gap-2 bg-slate-950/85 border border-amber-400/50 px-3.5 py-1.5 rounded-2xl shadow-lg">
+                    <span class="text-xl">🏆</span>
+                    <div>
+                        <div class="text-[10px] uppercase font-bold text-amber-300/80 leading-none">Record</div>
+                        <div id="menu-highscore" class="text-sm sm:text-base font-black text-amber-400 leading-tight">0 PTS</div>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button onclick="toggleAchievementsModal(true)" class="btn-arcade btn-secondary px-3 py-2 text-xs sm:text-sm">
+                        <span>🎖️</span>
+                        <span class="hidden sm:inline">Obiettivi</span>
+                        <span id="menu-ach-count" class="bg-amber-400 text-slate-950 text-[10px] font-black px-1.5 py-0.5 rounded-full">0/6</span>
+                    </button>
+                    <button id="menu-audio-btn" onclick="toggleAudio()" class="btn-arcade btn-secondary px-3 py-2 text-xs sm:text-sm">
+                        <span id="menu-audio-icon">🔊</span>
+                        <span id="menu-audio-text" class="hidden sm:inline">Audio ON</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="text-center my-auto px-2">
+                <div class="inline-block bg-rose-600/90 text-white text-[11px] sm:text-xs font-extrabold uppercase tracking-widest px-3 py-1 rounded-full mb-2 border border-rose-300/50 shadow">
+                    📱 Turbo Arcade Edition
+                </div>
+                <h1 class="game-title text-4xl sm:text-6xl md:text-7xl leading-none select-none">
+                    SCAPPA DA CLIZIA
+                </h1>
+                <p class="text-slate-200 font-semibold text-xs sm:text-base mt-2 max-w-lg mx-auto drop-shadow">
+                    Aiuta <span class="text-amber-300 font-extrabold">Gabriello</span> a difendere lo smartphone tra 4 ambientazioni, combo e ciabatte volanti!
+                </p>
+
+                <div class="mt-4 sm:mt-5">
+                    <div class="text-[11px] uppercase tracking-wider font-extrabold text-slate-300 mb-2">Livello di ira di Clizia:</div>
+                    <div class="flex flex-wrap justify-center gap-2 sm:gap-3">
+                        <button onclick="setDifficulty('easy')" id="diff-easy" class="diff-pill px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold">
+                            😌 Facile
+                        </button>
+                        <button onclick="setDifficulty('normal')" id="diff-normal" class="diff-pill active-normal px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold">
+                            😰 Normale
+                        </button>
+                        <button onclick="setDifficulty('angry')" id="diff-angry" class="diff-pill px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold">
+                            🤬 Mamma Arrabbiata
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="w-full max-w-md flex flex-col sm:flex-row items-center justify-center gap-3 pb-1">
+                <button onclick="startGame()" class="btn-arcade btn-play w-full sm:w-auto flex-1 py-3.5 px-8 text-lg sm:text-xl tracking-wide">
+                    <span>▶️</span> GIOCA ORA
+                </button>
+                <button onclick="toggleRulesModal(true)" class="btn-arcade btn-secondary w-full sm:w-auto py-3.5 px-5 text-sm sm:text-base">
+                    <span>📖</span> REGOLE
+                </button>
+            </div>
+        </div>
+
+        <!-- SCHERMATA PAUSA -->
+        <div id="pause-overlay" class="hidden absolute inset-0 z-30 bg-slate-950/82 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center">
+            <div class="text-5xl mb-3">⏸️</div>
+            <h2 class="text-3xl sm:text-4xl font-black text-white mb-1">GIOCO IN PAUSA</h2>
+            <p class="text-slate-300 text-sm mb-6">Clizia sta caricando la prossima ciabatta...</p>
+            <div class="flex flex-col sm:flex-row gap-3 w-full max-w-xs">
+                <button onclick="togglePause()" class="btn-arcade btn-play flex-1 py-3 px-6 text-base">
+                    ▶️ RIPRENDI
+                </button>
+                <button onclick="returnToMenu()" class="btn-arcade btn-secondary flex-1 py-3 px-6 text-base">
+                    🏠 MENU
+                </button>
+            </div>
+        </div>
+
+        <!-- SCHERMATA GAME OVER -->
+        <div id="gameover-overlay" class="hidden absolute inset-0 z-30 bg-slate-950/88 backdrop-blur-md flex flex-col items-center justify-center p-4 sm:p-6 text-center">
+            <div class="bg-slate-900/95 border-2 border-rose-500/80 rounded-3xl p-5 sm:p-6 max-w-md w-full shadow-2xl">
+                <div class="inline-block bg-rose-600 text-white text-xs font-black uppercase px-3 py-1 rounded-full mb-2 tracking-wider">
+                    ⚠️ Catturato!
+                </div>
+                <h2 class="text-3xl sm:text-4xl font-black text-rose-400 leading-tight">
+                    PRESO DA CLIZIA!
+                </h2>
+                <p id="gameover-quote" class="text-amber-300 font-bold text-xs sm:text-sm mt-1 italic">
+                    "Niente telefono per una settimana!"
+                </p>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 my-4 bg-slate-800/90 p-3 rounded-2xl border border-white/10">
+                    <div>
+                        <div class="text-[10px] uppercase font-bold text-slate-400">Punti</div>
+                        <div id="go-score" class="text-lg sm:text-xl font-black text-white">0</div>
+                    </div>
+                    <div>
+                        <div class="text-[10px] uppercase font-bold text-slate-400">Metri</div>
+                        <div id="go-distance" class="text-lg sm:text-xl font-black text-sky-400">0m</div>
+                    </div>
+                    <div>
+                        <div class="text-[10px] uppercase font-bold text-slate-400">Max Combo</div>
+                        <div id="go-combo" class="text-lg sm:text-xl font-black text-fuchsia-400">x1</div>
+                    </div>
+                    <div>
+                        <div class="text-[10px] uppercase font-bold text-slate-400">Record</div>
+                        <div id="go-highscore" class="text-lg sm:text-xl font-black text-amber-400">0</div>
+                    </div>
+                </div>
+
+                <div id="new-record-badge" class="hidden mb-4 bg-amber-500/20 border border-amber-400 text-amber-300 font-black text-xs uppercase py-1.5 px-3 rounded-xl">
+                    🎉 NUOVO RECORD PERSONALE! 🎉
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <button onclick="startGame()" class="btn-arcade btn-play flex-1 py-3 px-5 text-base">
+                        🔄 RIGIOCA
+                    </button>
+                    <button onclick="returnToMenu()" class="btn-arcade btn-secondary flex-1 py-3 px-5 text-base">
+                        🏠 MENU
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODALE REGOLE -->
+        <div id="rules-modal" class="hidden absolute inset-0 z-40 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-3 sm:p-6">
+            <div class="bg-slate-900 border border-sky-400/40 rounded-3xl max-w-2xl w-full max-h-[90%] flex flex-col shadow-2xl overflow-hidden">
+                <div class="p-4 bg-slate-800/90 border-b border-white/10 flex justify-between items-center">
+                    <h3 class="text-lg sm:text-xl font-black text-amber-400 flex items-center gap-2">
+                        <span>📖</span> Guida alla Fuga
+                    </h3>
+                    <button onclick="toggleRulesModal(false)" class="w-8 h-8 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-black flex items-center justify-center transition">✕</button>
+                </div>
+
+                <div class="p-4 overflow-y-auto space-y-3 text-left text-xs sm:text-sm text-slate-200">
+                    <div class="bg-slate-800/70 p-3 rounded-2xl border border-white/10">
+                        <h4 class="font-black text-sky-300 uppercase text-xs tracking-wider mb-2">🎮 Comandi</h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <div class="bg-slate-900/80 p-2.5 rounded-xl"><b>⬆️ Salta (x2):</b> Spazio / W / ↑ / Swipe Su</div>
+                            <div class="bg-slate-900/80 p-2.5 rounded-xl"><b>⬇️ Scivola / Giù veloce:</b> S / ↓ / Swipe Giù</div>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-800/70 p-3 rounded-2xl border border-white/10">
+                        <h4 class="font-black text-rose-400 uppercase text-xs tracking-wider mb-2">⚠️ Ostacoli &amp; Combo</h4>
+                        <ul class="space-y-1.5 text-slate-300">
+                            <li>• <b>Ostacoli a terra</b> (banchi, zaini, libri, aspirapolvere, monopattini): <b>Salta!</b></li>
+                            <li>• <b>Ostacoli alti</b> (cartelli sospesi, stendini, rami, <b>Ciabatte Volanti 🩴</b>): <b>Scivola sotto!</b></li>
+                            <li>• <b>Brivido &amp; Batterie 🔋:</b> Passa vicino agli ostacoli o raccogli batterie per alzare il moltiplicatore fino a <b>x5</b>!</li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-slate-800/70 p-3 rounded-2xl border border-white/10">
+                        <h4 class="font-black text-emerald-400 uppercase text-xs tracking-wider mb-2">⚡ Power-Up</h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                            <div class="bg-slate-900/70 p-2 rounded-xl"><b class="text-sky-300">📱 Wi-Fi 5G:</b> Scatto turbo + invincibilità!</div>
+                            <div class="bg-slate-900/70 p-2 rounded-xl"><b class="text-amber-300">☕ Caffè:</b> Scudo che spacca tutto!</div>
+                            <div class="bg-slate-900/70 p-2 rounded-xl"><b class="text-emerald-300">💯 Voto 10:</b> Calma subito Clizia!</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-3.5 bg-slate-800/90 border-t border-white/10 text-center">
+                    <button onclick="toggleRulesModal(false)" class="btn-arcade btn-play px-8 py-2.5 text-sm">HO CAPITO!</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODALE OBIETTIVI -->
+        <div id="achievements-modal" class="hidden absolute inset-0 z-40 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-3 sm:p-6">
+            <div class="bg-slate-900 border border-amber-400/40 rounded-3xl max-w-xl w-full max-h-[90%] flex flex-col shadow-2xl overflow-hidden">
+                <div class="p-4 bg-slate-800/90 border-b border-white/10 flex justify-between items-center">
+                    <h3 class="text-lg sm:text-xl font-black text-amber-400 flex items-center gap-2">
+                        <span>🎖️</span> Obiettivi di Gabriello
+                    </h3>
+                    <button onclick="toggleAchievementsModal(false)" class="w-8 h-8 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-black flex items-center justify-center transition">✕</button>
+                </div>
+                <div id="achievements-list" class="p-4 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-left"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Controlli esterni -->
+    <div id="external-controls">
+        <button id="btn-slide" class="ctrl-pad bg-gradient-to-b from-amber-500 to-orange-600 text-white border-2 border-amber-300 shadow-lg">
+            <span class="text-2xl">⬇️</span>
+            <span>SCIVOLA</span>
+        </button>
+
+        <div class="hidden md:flex flex-col items-center text-center text-xs text-slate-400 font-semibold">
+            <span><b class="text-slate-200">[SPAZIO / W / ↑]</b> Salta (x2) • <b class="text-slate-200">[S / ↓]</b> Scivola • <b class="text-slate-200">[P]</b> Pausa</span>
+            <span class="text-[11px] text-slate-500">Su mobile puoi anche fare swipe su/giù sullo schermo</span>
+        </div>
+
+        <button id="btn-jump" class="ctrl-pad bg-gradient-to-b from-sky-500 to-blue-600 text-white border-2 border-sky-300 shadow-lg">
+            <span class="text-2xl">⬆️</span>
+            <span>SALTA (x2)</span>
+        </button>
+    </div>
+
+<script>
+// ==========================================
+// 1. MOTORE AUDIO SINTETIZZATO (WEB AUDIO API)
+// ==========================================
+class SoundEngine {
+    constructor() {
+        this.ctx = null;
+        this.enabled = true;
+        this.bgmTimer = null;
+        this.bgmStep = 0;
+        this.isPlayingMusic = false;
+    }
+
+    init() {
+        if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            this.ctx = new AC();
+        }
+        if (this.ctx.state === 'suspended') this.ctx.resume();
+    }
+
+    toggle() {
+        this.enabled = !this.enabled;
+        if (!this.enabled) this.stopMusic();
+        else if (gameState === 'PLAYING' && !isPaused) this.startMusic();
+        return this.enabled;
+    }
+
+    playTone(freq, type, duration, vol = 0.14, slideTo = null) {
+        if (!this.enabled) return;
+        this.init();
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), now + duration);
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration);
+    }
+
+    playJump(isDouble = false) {
+        if (isDouble) {
+            this.playTone(420, 'sine', 0.18, 0.16, 860);
+        } else {
+            this.playTone(240, 'triangle', 0.16, 0.16, 540);
+        }
+    }
+
+    playSlide() { this.playTone(230, 'sawtooth', 0.14, 0.07, 90); }
+    playStep() { this.playTone(105, 'triangle', 0.035, 0.035, 55); }
+    playNearMiss() { this.playTone(740, 'sine', 0.12, 0.1, 1120); }
+    playWarning() { this.playTone(880, 'square', 0.07, 0.06, 660); }
+
+    playCollect(type) {
+        if (type === 'battery') {
+            this.playTone(660, 'sine', 0.09, 0.11, 990);
+        } else if (type === 'phone') {
+            this.playTone(587.33, 'sine', 0.09, 0.16);
+            setTimeout(() => this.playTone(880, 'sine', 0.18, 0.18), 65);
+        } else if (type === 'coffee') {
+            this.playTone(440, 'square', 0.08, 0.11);
+            setTimeout(() => this.playTone(554.37, 'square', 0.08, 0.11), 60);
+            setTimeout(() => this.playTone(659.25, 'square', 0.16, 0.14), 120);
+        } else if (type === 'grade10') {
+            [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => {
+                setTimeout(() => this.playTone(n, 'triangle', 0.14, 0.16), i * 70);
+            });
+        }
+    }
+
+    playAchievement() {
+        [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((n, i) => {
+            setTimeout(() => this.playTone(n, 'sine', 0.16, 0.14), i * 65);
+        });
+    }
+
+    playHit() {
+        this.playTone(150, 'sawtooth', 0.25, 0.22, 42);
+        setTimeout(() => this.playTone(105, 'square', 0.2, 0.18, 38), 55);
+    }
+
+    playShieldBreak() { this.playTone(620, 'square', 0.14, 0.16, 180); }
+
+    playCliziaShout() {
+        this.playTone(460, 'sawtooth', 0.11, 0.09, 560);
+        setTimeout(() => this.playTone(540, 'sawtooth', 0.14, 0.09, 360), 100);
+    }
+
+    playGameOver() {
+        this.stopMusic();
+        [392, 369.99, 349.23, 329.63, 261.63].forEach((n, i) => {
+            setTimeout(() => this.playTone(n, 'sawtooth', 0.22, 0.15), i * 140);
+        });
+    }
+
+    startMusic() {
+        if (!this.enabled || this.isPlayingMusic) return;
+        this.init();
+        this.isPlayingMusic = true;
+        this.bgmStep = 0;
+
+        const bassLine = [130.81, 130.81, 164.81, 196.00, 174.61, 174.61, 146.83, 196.00];
+        const leadLine = [523.25, 0, 659.25, 587.33, 523.25, 392.00, 440.00, 493.88];
+
+        const tick = () => {
+            if (!this.isPlayingMusic) return;
+            if (this.enabled && gameState === 'PLAYING' && !isPaused) {
+                const step = this.bgmStep % bassLine.length;
+                const dangerBoost = clizia.distanceBehind < 95 ? 1.12 : 1;
+                this.playTone(bassLine[step] * dangerBoost, 'triangle', 0.13, 0.055);
+                if (leadLine[step] > 0) {
+                    this.playTone(leadLine[step] * dangerBoost, 'sine', 0.11, 0.04);
+                }
+                this.bgmStep++;
+            }
+            const tempo = clizia.distanceBehind < 95 ? 145 : 180;
+            this.bgmTimer = setTimeout(tick, tempo);
+        };
+        tick();
+    }
+
+    stopMusic() {
+        this.isPlayingMusic = false;
+        if (this.bgmTimer) {
+            clearTimeout(this.bgmTimer);
+            this.bgmTimer = null;
+        }
+    }
+}
+
+const sound = new SoundEngine();
+
+// ==========================================
+// 2. CONFIGURAZIONE, ZONE E OBIETTIVI
+// ==========================================
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+
+const LOGICAL_WIDTH = 960;
+const LOGICAL_HEIGHT = 540;
+const GROUND_Y = 445;
+
+let gameState = 'MENU';
+let isPaused = false;
+let difficulty = 'normal';
+let highScore = parseInt(localStorage.getItem('scappa_da_clizia_highscore') || '0', 10);
+
+const ZONES = [
+    { id: 0, name: '🏫 Scuola', banner: '🏫 Corridoio della Scuola' },
+    { id: 1, name: '🏀 Cortile', banner: '🏀 Cortile & Strada' },
+    { id: 2, name: '🏠 Casa', banner: '🏠 Salotto di Casa' },
+    { id: 3, name: '🌙 Notte', banner: '🌙 Fuga Notturna' }
+];
+
+const DIFFICULTIES = {
+    easy: {
+        label: 'Facile', baseSpeed: 6.5, maxSpeed: 12.2, speedInc: 0.00075,
+        cliziaBaseDist: 235, cliziaRecovery: 0.15, hitPenalty: 56,
+        spawnIntervalMin: 74, spawnIntervalMax: 120
+    },
+    normal: {
+        label: 'Normale', baseSpeed: 7.9, maxSpeed: 15.0, speedInc: 0.0011,
+        cliziaBaseDist: 205, cliziaRecovery: 0.095, hitPenalty: 70,
+        spawnIntervalMin: 58, spawnIntervalMax: 100
+    },
+    angry: {
+        label: 'Mamma Arrabbiata', baseSpeed: 9.5, maxSpeed: 17.6, speedInc: 0.0015,
+        cliziaBaseDist: 178, cliziaRecovery: 0.055, hitPenalty: 85,
+        spawnIntervalMin: 46, spawnIntervalMax: 82
+    }
+};
+
+const ACHIEVEMENTS = [
+    { id: 'dist_300', icon: '🏃', title: 'Fuori da Scuola', desc: 'Raggiungi 300m in una partita' },
+    { id: 'dist_800', icon: '🌙', title: 'Fuga Notturna', desc: 'Raggiungi 900m in una partita' },
+    { id: 'combo_5', icon: '🔥', title: 'Inarrestabile', desc: 'Raggiungi Combo x5' },
+    { id: 'slippers_5', icon: '🩴', title: 'Riflessi Ninja', desc: 'Schiva 5 ciabatte volanti in una corsa' },
+    { id: 'grade10_3', icon: '💯', title: 'Secchione', desc: 'Raccogli 3 Voti 10 in una partita' },
+    { id: 'angry_500', icon: '🤬', title: 'Sfida Clizia', desc: 'Fai 1500 punti in Mamma Arrabbiata' }
+];
+
+let unlockedAch = new Set(JSON.parse(localStorage.getItem('scappa_da_clizia_ach_v1') || '[]'));
+
+function unlockAchievement(id) {
+    if (unlockedAch.has(id)) return;
+    const ach = ACHIEVEMENTS.find(a => a.id === id);
+    if (!ach) return;
+    unlockedAch.add(id);
+    localStorage.setItem('scappa_da_clizia_ach_v1', JSON.stringify([...unlockedAch]));
+    updateAchCount();
+    sound.playAchievement();
+
+    const toast = document.getElementById('achievement-toast');
+    document.getElementById('ach-toast-icon').textContent = ach.icon;
+    document.getElementById('ach-toast-title').textContent = ach.title;
+    toast.classList.remove('hidden');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => toast.classList.add('hidden'), 3200);
+}
+
+function updateAchCount() {
+    document.getElementById('menu-ach-count').textContent = `${unlockedAch.size}/${ACHIEVEMENTS.length}`;
+}
+
+let score = 0;
+let distance = 0;
+let gameSpeed = 7.9;
+let frameCount = 0;
+let screenShake = 0;
+let bgScroll = 0;
+let currentZone = 0;
+
+// Combo & Run Stats
+let combo = 1;
+let comboTimer = 0;
+let maxComboRun = 1;
+let slippersDodged = 0;
+let grade10Count = 0;
+
+const CLIZIA_SHOUTS = [
+    "GABRIELLO!!", "METTI VIA QUEL TELEFONO!", "HAI FATTO I COMPITI?!",
+    "NON CORRERE IN CASA!", "GUARDA CHE TI PRENDO!", "BASTA VIDEOGIOCHI!", "VIENI SUBITO QUI!"
+];
+
+const GAMEOVER_QUOTES = [
+    "\"Niente telefono per una settimana! E fila a studiare matematica!\"",
+    "\"Te l'avevo detto di mettere via quello smartphone!\"",
+    "\"Preso! Adesso sistemi tutta la camera da cima a fondo!\"",
+    "\"Fine della ricreazione, Gabriello! Dammi subito quel telefono!\""
+];
+
+// ==========================================
+// 3. ENTITÀ DI GIOCO
+// ==========================================
+const gabriello = {
+    x: 295, y: GROUND_Y, vy: 0,
+    width: 48, height: 92,
+    gravity: 0.78, jumpForce: -14.8,
+    jumpsLeft: 2, isSliding: false,
+    runCycle: 0, spinAngle: 0,
+    squashX: 1, squashY: 1,
+    invincibleTimer: 0, turboTimer: 0, hurtTimer: 0,
+    speechText: "", speechTimer: 0,
+
+    reset() {
+        this.x = 295; this.y = GROUND_Y; this.vy = 0;
+        this.jumpsLeft = 2; this.isSliding = false;
+        this.runCycle = 0; this.spinAngle = 0;
+        this.squashX = 1; this.squashY = 1;
+        this.invincibleTimer = 0; this.turboTimer = 0; this.hurtTimer = 0;
+        this.speechText = "Viaaa! 📱"; this.speechTimer = 85;
+    },
+
+    jump() {
+        if (this.jumpsLeft > 0) {
+            const isDouble = this.jumpsLeft === 1;
+            this.vy = isDouble ? this.jumpForce * 0.92 : this.jumpForce;
+            this.jumpsLeft--;
+            this.isSliding = false;
+            this.squashX = 0.85; this.squashY = 1.18;
+            if (isDouble) this.spinAngle = 0.01;
+            sound.playJump(isDouble);
+            spawnDust(this.x + 20, this.y, isDouble ? 12 : 6, isDouble ? '#38bdf8' : '#e2e8f0');
+        }
+    },
+
+    setSlide(active) {
+        if (active) {
+            if (this.y < GROUND_Y) this.vy += 12.5;
+            if (!this.isSliding) {
+                sound.playSlide();
+                this.squashX = 1.18; this.squashY = 0.82;
+            }
+            this.isSliding = true;
+        } else {
+            this.isSliding = false;
+        }
+    },
+
+    update() {
+        this.vy += this.gravity;
+        this.y += this.vy;
+
+        // Smooth squash/stretch recovery
+        this.squashX += (1 - this.squashX) * 0.18;
+        this.squashY += (1 - this.squashY) * 0.18;
+
+        if (this.y >= GROUND_Y) {
+            if (this.vy > 4.5) {
+                spawnDust(this.x + 20, GROUND_Y, 6, '#cbd5e1');
+                this.squashX = 1.18; this.squashY = 0.84;
+            }
+            this.y = GROUND_Y;
+            this.vy = 0;
+            this.jumpsLeft = 2;
+            this.spinAngle = 0;
+        } else if (this.spinAngle > 0) {
+            this.spinAngle += 0.28;
+            if (this.spinAngle >= Math.PI * 2) this.spinAngle = 0;
+        }
+
+        if (this.y === GROUND_Y && !this.isSliding) {
+            const prevStep = Math.floor(this.runCycle / Math.PI);
+            this.runCycle += gameSpeed * 0.045;
+            const currStep = Math.floor(this.runCycle / Math.PI);
+            if (prevStep !== currStep && gameState === 'PLAYING') {
+                sound.playStep();
+                if (frameCount % 2 === 0) spawnDust(this.x + 12, GROUND_Y, 2, 'rgba(255,255,255,0.4)');
+            }
+        }
+
+        if (this.invincibleTimer > 0) this.invincibleTimer--;
+        if (this.turboTimer > 0) {
+            this.turboTimer--;
+            if (frameCount % 2 === 0) spawnParticles(this.x, this.y - 45, 2, '#38bdf8', -5, 0);
+        }
+        if (this.hurtTimer > 0) this.hurtTimer--;
+        if (this.speechTimer > 0) this.speechTimer--;
+    },
+
+    getHitbox() {
+        if (this.isSliding) {
+            return { x: this.x + 4, y: this.y - 42, w: 56, h: 42 };
+        }
+        return { x: this.x + 11, y: this.y - 82, w: 30, h: 82 };
+    }
+};
+
+const clizia = {
+    x: 85, y: GROUND_Y, distanceBehind: 205,
+    runCycle: 0, armAngle: 0,
+    speechText: "GABRIELLO!!", speechTimer: 120,
+
+    reset() {
+        const cfg = DIFFICULTIES[difficulty];
+        this.distanceBehind = cfg.cliziaBaseDist;
+        this.x = gabriello.x - this.distanceBehind;
+        this.y = GROUND_Y; this.runCycle = 0;
+        this.speechText = "GABRIELLO!!"; this.speechTimer = 110;
+    },
+
+    say(text, duration = 105) {
+        this.speechText = text;
+        this.speechTimer = duration;
+        if (gameState === 'PLAYING') sound.playCliziaShout();
+    },
+
+    update() {
+        const cfg = DIFFICULTIES[difficulty];
+        if (gabriello.turboTimer > 0) {
+            this.distanceBehind = Math.min(285, this.distanceBehind + 0.58);
+        } else {
+            if (this.distanceBehind < cfg.cliziaBaseDist) this.distanceBehind += cfg.cliziaRecovery;
+            else if (this.distanceBehind > cfg.cliziaBaseDist) this.distanceBehind -= 0.12;
+        }
+
+        if (difficulty === 'angry' && gabriello.turboTimer <= 0) {
+            this.distanceBehind -= 0.032;
+        }
+
+        this.x = gabriello.x - this.distanceBehind;
+        this.runCycle += gameSpeed * 0.054;
+        this.armAngle = Math.sin(this.runCycle * 1.4) * 0.65;
+
+        // Steam / anger particles when close
+        if (this.distanceBehind < 100 && frameCount % 8 === 0) {
+            spawnParticles(this.x + 25, this.y - 98, 1, '#fb7185', -1, -2);
+        }
+
+        if (this.speechTimer > 0) this.speechTimer--;
+        else if (Math.random() < 0.006 && gameState === 'PLAYING') {
+            this.say(CLIZIA_SHOUTS[Math.floor(Math.random() * CLIZIA_SHOUTS.length)], 110);
+        }
+
+        if (this.distanceBehind <= 36 && gameState === 'PLAYING') {
+            triggerGameOver();
+        }
+    }
+};
+
+let obstacles = [];
+let collectibles = [];
+let warnings = [];
+let particles = [];
+let floatingTexts = [];
+let nextSpawnTimer = 65;
+
+// ==========================================
+// 4. DISEGNO PERSONAGGI (GABRIELLO & CLIZIA)
+// ==========================================
+function drawGabriello(ctx, x, y, scale = 1, state = {}) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+
+    const isSliding = state.isSliding || false;
+    const runCycle = state.runCycle || 0;
+    const isAirborne = state.isAirborne || false;
+    const invincible = state.invincible || false;
+    const turbo = state.turbo || false;
+    const hurt = state.hurt || false;
+    const spinAngle = state.spinAngle || 0;
+
+    if (hurt && Math.floor(frameCount / 3) % 2 === 0) ctx.globalAlpha = 0.55;
+
+    if (invincible) {
+        ctx.save();
+        const pulse = 1 + Math.sin(frameCount * 0.25) * 0.06;
+        ctx.beginPath();
+        ctx.ellipse(24, isSliding ? -22 : -46, 46 * pulse, (isSliding ? 30 : 56) * pulse, 0, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(251, 191, 36, 0.22)';
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#fbbf24';
+        ctx.setLineDash([8, 5]);
+        ctx.stroke();
+        ctx.restore();
+    }
+
+    if (turbo) {
+        ctx.save();
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.26)';
+        ctx.beginPath();
+        ctx.ellipse(15, isSliding ? -22 : -46, 54, isSliding ? 26 : 50, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+    }
+
+    if (!isAirborne) {
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
+        ctx.beginPath();
+        ctx.ellipse(24, 2, isSliding ? 34 : 24, 6, 0, 0, Math.PI * 2);
+        ctx.fill();
+    }
+
+    // Apply squash/stretch around feet
+    ctx.scale(state.squashX || 1, state.squashY || 1);
+
+    if (spinAngle > 0) {
+        ctx.translate(24, -46);
+        ctx.rotate(spinAngle);
+        ctx.translate(-24, 46);
+    }
+
+    if (isSliding) {
+        ctx.translate(25, -20);
+        ctx.rotate(-0.35);
+
+        ctx.fillStyle = '#6d1924';
+        ctx.beginPath();
+        ctx.roundRect(-10, -4, 48, 16, 8);
+        ctx.fill();
+        ctx.strokeStyle = '#3b0910';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '900 7px Nunito, sans-serif';
+        ctx.fillText('SEVEN', 6, 4);
+        ctx.fillStyle = '#cbd5e1';
+        ctx.fillText('67', 12, 10);
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.beginPath();
+        ctx.roundRect(34, -5, 16, 14, 5);
+        ctx.fill();
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(34, 6, 16, 3);
+
+        ctx.fillStyle = '#1c1e22';
+        ctx.beginPath();
+        ctx.roundRect(-28, -14, 34, 24, 10);
+        ctx.fill();
+
+        ctx.fillStyle = '#141518';
+        ctx.beginPath();
+        ctx.arc(-30, -6, 11, 0, Math.PI * 2);
+        ctx.fill();
+
+        drawGabrielloHead(ctx, -18, -24, 0.25);
+
+        ctx.fillStyle = '#1c1e22';
+        ctx.beginPath();
+        ctx.roundRect(-14, -4, 22, 10, 5);
+        ctx.fill();
+
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(7, -8, 6, 12);
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillRect(8, -7, 4, 10);
+
+        ctx.restore();
+        return;
+    }
+
+    const bounce = isAirborne ? 0 : Math.abs(Math.sin(runCycle)) * 4;
+    const legAngle1 = isAirborne ? 0.45 : Math.sin(runCycle) * 0.75;
+    const legAngle2 = isAirborne ? -0.35 : -Math.sin(runCycle) * 0.75;
+
+    ctx.translate(0, -bounce);
+
+    // Gamba posteriore
+    ctx.save();
+    ctx.translate(22, -38);
+    ctx.rotate(legAngle2);
+    ctx.fillStyle = '#52111a';
+    ctx.beginPath();
+    ctx.roundRect(-7, 0, 14, 28, 6);
+    ctx.fill();
+    ctx.fillStyle = '#cbd5e1';
+    ctx.beginPath();
+    ctx.roundRect(-6, 25, 20, 11, 5);
+    ctx.fill();
+    ctx.restore();
+
+    // Cappuccio
+    ctx.fillStyle = '#111215';
+    ctx.beginPath();
+    ctx.ellipse(9, -66, 12, 14, -0.3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#2d3138';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // Felpa nera
+    ctx.fillStyle = '#1c1e22';
+    ctx.beginPath();
+    ctx.roundRect(10, -72, 28, 38, 10);
+    ctx.fill();
+    ctx.strokeStyle = '#0f1012';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillRect(28, -60, 7, 4);
+
+    ctx.strokeStyle = '#2f333a';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(31, -68);
+    ctx.lineTo(33, -57);
+    ctx.stroke();
+
+    // Gamba anteriore SEVEN 67
+    ctx.save();
+    ctx.translate(23, -38);
+    ctx.rotate(legAngle1);
+    ctx.fillStyle = '#6d1924';
+    ctx.beginPath();
+    ctx.roundRect(-8, 0, 16, 29, 7);
+    ctx.fill();
+    ctx.strokeStyle = '#420c13';
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+
+    ctx.save();
+    ctx.translate(0, 13);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '900 6.5px Nunito, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('SEVEN', 0, -2);
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = '900 7px Nunito, sans-serif';
+    ctx.fillText('67', 0, 5);
+    ctx.restore();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.roundRect(-6, 26, 22, 11, 5);
+    ctx.fill();
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(-6, 34, 22, 3);
+    ctx.restore();
+
+    drawGabrielloHead(ctx, 25, -83, 0);
+
+    // Braccio + Smartphone
+    ctx.save();
+    ctx.translate(22, -64);
+    ctx.rotate(Math.sin(runCycle * 2) * 0.08);
+    ctx.fillStyle = '#23262b';
+    ctx.beginPath();
+    ctx.roundRect(-5, 0, 11, 18, 5);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.roundRect(-2, 11, 20, 10, 5);
+    ctx.fill();
+
+    ctx.fillStyle = '#f3c6a5';
+    ctx.beginPath();
+    ctx.arc(19, 15, 4.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.save();
+    ctx.translate(21, 10);
+    ctx.rotate(0.25);
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath();
+    ctx.roundRect(-2, -8, 6, 15, 2);
+    ctx.fill();
+    ctx.fillStyle = '#38bdf8';
+    ctx.fillRect(-1, -6, 4, 11);
+    ctx.restore();
+
+    ctx.restore();
+    ctx.restore();
+}
+
+function drawGabrielloHead(ctx, hx, hy, tilt = 0) {
+    ctx.save();
+    ctx.translate(hx, hy);
+    ctx.rotate(tilt);
+
+    ctx.fillStyle = '#e8b490';
+    ctx.fillRect(-5, 6, 10, 8);
+
+    ctx.fillStyle = '#f3c6a5';
+    ctx.beginPath();
+    ctx.ellipse(1, 0, 13, 14, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#eab38f';
+    ctx.beginPath();
+    ctx.moveTo(12, -2);
+    ctx.lineTo(17, 2);
+    ctx.lineTo(12, 5);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = '#eab38f';
+    ctx.beginPath();
+    ctx.arc(-8, 1, 3.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Capelli castani
+    ctx.fillStyle = '#4a3222';
+    ctx.beginPath();
+    ctx.moveTo(-12, 2);
+    ctx.quadraticCurveTo(-15, -15, 0, -16);
+    ctx.quadraticCurveTo(15, -17, 16, -6);
+    ctx.quadraticCurveTo(9, -9, 3, -7);
+    ctx.quadraticCurveTo(-4, -9, -7, 3);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = '#362317';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(-4, -13);
+    ctx.quadraticCurveTo(4, -13, 10, -9);
+    ctx.stroke();
+
+    // Occhiali blu scuro
+    ctx.strokeStyle = '#1e3a8a';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(-7, -1);
+    ctx.lineTo(7, -2);
+    ctx.stroke();
+
+    ctx.fillStyle = 'rgba(224, 242, 254, 0.55)';
+    ctx.strokeStyle = '#1d4ed8';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.roundRect(6, -6, 9, 7, 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#1e293b';
+    ctx.beginPath();
+    ctx.arc(11, -2.5, 1.6, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = '#9a5b40';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(8, 7);
+    ctx.quadraticCurveTo(11, 8, 13, 6.5);
+    ctx.stroke();
+
+    ctx.restore();
+}
+
+function drawClizia(ctx, x, y, scale = 1, runCycle = 0, armAngle = 0) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
+    ctx.beginPath();
+    ctx.ellipse(24, 2, 25, 6, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    const bounce = Math.abs(Math.sin(runCycle)) * 4.5;
+    const leg1 = Math.sin(runCycle) * 0.75;
+    const leg2 = -Math.sin(runCycle) * 0.75;
+
+    ctx.translate(0, -bounce);
+
+    ctx.save();
+    ctx.translate(22, -36);
+    ctx.rotate(leg2);
+    ctx.fillStyle = '#1e293b';
+    ctx.beginPath();
+    ctx.roundRect(-6, 0, 13, 27, 6);
+    ctx.fill();
+    ctx.fillStyle = '#f43f5e';
+    ctx.beginPath();
+    ctx.roundRect(-5, 25, 18, 9, 4);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.fillStyle = '#4e2f1e';
+    ctx.beginPath();
+    ctx.ellipse(16, -78, 17, 18, -0.15, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#e11d48';
+    ctx.beginPath();
+    ctx.roundRect(10, -72, 28, 38, 10);
+    ctx.fill();
+
+    ctx.fillStyle = '#f8fafc';
+    ctx.beginPath();
+    ctx.roundRect(14, -66, 23, 36, 6);
+    ctx.fill();
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.fillStyle = '#bae6fd';
+    ctx.fillRect(22, -46, 11, 9);
+
+    ctx.save();
+    ctx.translate(23, -36);
+    ctx.rotate(leg1);
+    ctx.fillStyle = '#334155';
+    ctx.beginPath();
+    ctx.roundRect(-7, 0, 14, 27, 6);
+    ctx.fill();
+    ctx.fillStyle = '#fb7185';
+    ctx.beginPath();
+    ctx.roundRect(-5, 25, 19, 9, 4);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    ctx.translate(25, -83);
+    ctx.fillStyle = '#f5cba7';
+    ctx.beginPath();
+    ctx.ellipse(1, 0, 13, 14, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#5c3824';
+    ctx.beginPath();
+    ctx.moveTo(-14, 6);
+    ctx.quadraticCurveTo(-16, -16, 2, -16);
+    ctx.quadraticCurveTo(16, -15, 15, -4);
+    ctx.quadraticCurveTo(6, -9, -3, -5);
+    ctx.quadraticCurveTo(-7, 2, -9, 10);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = '#3b2214';
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(4, -6);
+    ctx.lineTo(13, -3);
+    ctx.stroke();
+
+    ctx.fillStyle = '#1e293b';
+    ctx.beginPath();
+    ctx.arc(10, -1, 2, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#9f1239';
+    ctx.beginPath();
+    ctx.ellipse(10, 7, 4.5, 3.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    ctx.translate(22, -64);
+    ctx.rotate(-0.6 + armAngle);
+    ctx.fillStyle = '#f5cba7';
+    ctx.beginPath();
+    ctx.roundRect(-4, -22, 9, 24, 4);
+    ctx.fill();
+
+    ctx.save();
+    ctx.translate(0, -24);
+    ctx.rotate(0.4);
+    ctx.fillStyle = '#f43f5e';
+    ctx.beginPath();
+    ctx.ellipse(0, -6, 6, 13, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#fff1f2';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = '#ffe4e6';
+    ctx.fillRect(-5, -8, 10, 4);
+    ctx.restore();
+
+    ctx.restore();
+    ctx.restore();
+}
+
+// ==========================================
+// 5. OSTACOLI, COLLEZIONABILI & AVVISI
+// ==========================================
+function spawnBatteryArc(startX, peakY) {
+    for (let i = 0; i < 3; i++) {
+        collectibles.push({
+            x: startX + i * 42,
+            y: i === 1 ? peakY : peakY + 22,
+            w: 26, h: 26,
+            type: 'battery',
+            bobOffset: i * 0.6
+        });
+    }
+}
+
+function spawnEntity() {
+    const rand = Math.random();
+
+    // 28% Power-up o arco di batterie
+    if (rand < 0.28) {
+        if (Math.random() < 0.45) {
+            spawnBatteryArc(LOGICAL_WIDTH + 40, GROUND_Y - 120);
+            return;
+        }
+        const pRand = Math.random();
+        let pType = 'phone';
+        if (pRand > 0.72) pType = 'grade10';
+        else if (pRand > 0.42) pType = 'coffee';
+
+        const heightOffset = Math.random() < 0.5 ? 48 : 118;
+        collectibles.push({
+            x: LOGICAL_WIDTH + 40,
+            y: GROUND_Y - heightOffset,
+            w: 38, h: 38,
+            type: pType,
+            bobOffset: Math.random() * Math.PI * 2
+        });
+        return;
+    }
+
+    const obsRand = Math.random();
+
+    // 22% Ciabatta Volante con preavviso!
+    if (obsRand < 0.22) {
+        sound.playWarning();
+        warnings.push({
+            y: GROUND_Y - 68,
+            timer: 26,
+            onDone: () => {
+                obstacles.push({
+                    x: LOGICAL_WIDTH + 30,
+                    y: GROUND_Y - 56,
+                    w: 44, h: 26,
+                    type: 'slipper',
+                    rot: 0, passed: false, nearMissed: false
+                });
+            }
+        });
+        if (Math.random() < 0.45 && clizia.speechTimer <= 0) {
+            clizia.say("PRENDI QUESTA CIABATTA!", 95);
+        }
+        return;
+    }
+
+    // 18% Ostacolo alto fisso (da scivolare sotto!)
+    if (obsRand < 0.40) {
+        const highType = currentZone === 0 ? 'banner' : currentZone === 1 ? 'branch' : 'clothesline';
+        obstacles.push({
+            x: LOGICAL_WIDTH + 40,
+            y: GROUND_Y - 54,
+            w: 74, h: 48,
+            type: highType,
+            passed: false, nearMissed: false
+        });
+        return;
+    }
+
+    // Ostacoli a terra per zona
+    const zonePools = [
+        ['desk', 'backpack', 'mathbooks'],
+        ['scooter', 'trashbin', 'backpack'],
+        ['vacuum', 'laundry', 'mathbooks'],
+        ['trashbin', 'scooter', 'vacuum']
+    ];
+    const pool = zonePools[currentZone] || zonePools[0];
+    const t = pool[Math.floor(Math.random() * pool.length)];
+
+    const dims = {
+        desk: { w: 66, h: 52 },
+        backpack: { w: 44, h: 46 },
+        mathbooks: { w: 48, h: 44 },
+        vacuum: { w: 58, h: 48 },
+        laundry: { w: 52, h: 54 },
+        scooter: { w: 60, h: 48 },
+        trashbin: { w: 46, h: 52 }
+    }[t];
+
+    obstacles.push({
+        x: LOGICAL_WIDTH + 40, y: GROUND_Y,
+        w: dims.w, h: dims.h, type: t,
+        passed: false, nearMissed: false
+    });
+
+    // Ogni tanto metti batterie sopra l'ostacolo per invitare al salto!
+    if (Math.random() < 0.35) {
+        spawnBatteryArc(LOGICAL_WIDTH + 18, GROUND_Y - 128);
+    }
+}
+
+function drawObstacle(ctx, obs) {
+    ctx.save();
+
+    if (obs.type === 'slipper') {
+        ctx.translate(obs.x + obs.w / 2, obs.y - obs.h / 2);
+        obs.rot -= 0.2;
+        ctx.rotate(obs.rot);
+
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(15, -8);
+        ctx.lineTo(36, -8);
+        ctx.stroke();
+
+        ctx.fillStyle = '#f43f5e';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 21, 10, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+        ctx.fillStyle = '#fecdd3';
+        ctx.fillRect(-4, -9, 8, 18);
+        ctx.restore();
+        return;
+    }
+
+    // Ostacoli sospesi (da scivolare sotto!)
+    if (obs.type === 'banner' || obs.type === 'branch' || obs.type === 'clothesline') {
+        ctx.translate(obs.x, obs.y);
+        // Supporto dall'alto
+        ctx.strokeStyle = '#475569';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(12, -obs.h);
+        ctx.lineTo(12, -260);
+        ctx.moveTo(obs.w - 12, -obs.h);
+        ctx.lineTo(obs.w - 12, -260);
+        ctx.stroke();
+
+        if (obs.type === 'banner') {
+            ctx.fillStyle = '#1e3a8a';
+            ctx.beginPath();
+            ctx.roundRect(0, -obs.h, obs.w, obs.h, 8);
+            ctx.fill();
+            ctx.strokeStyle = '#93c5fd';
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+            ctx.fillStyle = '#fde047';
+            ctx.font = '900 12px Nunito, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('SCIVOLA!', obs.w / 2, -obs.h / 2 + 4);
+        } else if (obs.type === 'branch') {
+            ctx.fillStyle = '#78350f';
+            ctx.beginPath();
+            ctx.roundRect(0, -obs.h + 10, obs.w, 16, 6);
+            ctx.fill();
+            ctx.fillStyle = '#16a34a';
+            ctx.beginPath();
+            ctx.arc(20, -obs.h + 12, 18, 0, Math.PI * 2);
+            ctx.arc(48, -obs.h + 14, 20, 0, Math.PI * 2);
+            ctx.fill();
+        } else {
+            ctx.fillStyle = '#e2e8f0';
+            ctx.fillRect(0, -obs.h, obs.w, 4);
+            ctx.fillStyle = '#38bdf8';
+            ctx.beginPath();
+            ctx.roundRect(8, -obs.h + 4, 24, 34, 4);
+            ctx.fill();
+            ctx.fillStyle = '#f472b6';
+            ctx.beginPath();
+            ctx.roundRect(40, -obs.h + 4, 24, 30, 4);
+            ctx.fill();
+        }
+        ctx.restore();
+        return;
+    }
+
+    ctx.translate(obs.x, obs.y);
+
+    if (obs.type === 'desk') {
+        ctx.fillStyle = '#64748b';
+        ctx.fillRect(8, -44, 6, 44);
+        ctx.fillRect(obs.w - 14, -44, 6, 44);
+        ctx.fillStyle = '#e2c08d';
+        ctx.beginPath();
+        ctx.roundRect(0, -52, obs.w, 11, 4);
+        ctx.fill();
+        ctx.strokeStyle = '#92400e';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = '#1d4ed8';
+        ctx.beginPath();
+        ctx.roundRect(14, -60, 24, 8, 3);
+        ctx.fill();
+    } else if (obs.type === 'backpack') {
+        ctx.fillStyle = '#2563eb';
+        ctx.beginPath();
+        ctx.roundRect(4, -46, 36, 46, 12);
+        ctx.fill();
+        ctx.strokeStyle = '#1e3a8a';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+        ctx.fillStyle = '#3b82f6';
+        ctx.beginPath();
+        ctx.roundRect(9, -24, 26, 18, 6);
+        ctx.fill();
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(22, -46, 7, Math.PI, 0);
+        ctx.stroke();
+    } else if (obs.type === 'mathbooks') {
+        const colors = ['#dc2626', '#16a34a', '#2563eb'];
+        for (let i = 0; i < 3; i++) {
+            const by = -14 * (i + 1);
+            ctx.fillStyle = colors[i];
+            ctx.beginPath();
+            ctx.roundRect(2 + i * 2, by, 44 - i * 3, 14, 3);
+            ctx.fill();
+            ctx.fillStyle = '#f8fafc';
+            ctx.fillRect(6 + i * 2, by + 3, 36 - i * 3, 8);
+        }
+        ctx.fillStyle = '#1e293b';
+        ctx.font = '900 10px Nunito, sans-serif';
+        ctx.fillText('MATE', 10, -45);
+    } else if (obs.type === 'vacuum') {
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath();
+        ctx.arc(26, -22, 20, Math.PI, 0);
+        ctx.fill();
+        ctx.fillRect(6, -22, 40, 16);
+        ctx.fillStyle = '#1e293b';
+        ctx.beginPath();
+        ctx.arc(14, -7, 7, 0, Math.PI * 2);
+        ctx.arc(38, -7, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#475569';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(35, -34);
+        ctx.quadraticCurveTo(52, -52, 48, -10);
+        ctx.stroke();
+    } else if (obs.type === 'laundry') {
+        ctx.fillStyle = '#d97706';
+        ctx.beginPath();
+        ctx.moveTo(4, -36);
+        ctx.lineTo(48, -36);
+        ctx.lineTo(42, 0);
+        ctx.lineTo(10, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath();
+        ctx.arc(18, -38, 12, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#f472b6';
+        ctx.beginPath();
+        ctx.arc(34, -36, 11, 0, Math.PI * 2);
+        ctx.fill();
+    } else if (obs.type === 'scooter') {
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(12, -8, 8, 0, Math.PI * 2);
+        ctx.arc(48, -8, 8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#22c55e';
+        ctx.fillRect(10, -16, 40, 6);
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(46, -14);
+        ctx.lineTo(40, -46);
+        ctx.lineTo(32, -46);
+        ctx.stroke();
+    } else if (obs.type === 'trashbin') {
+        ctx.fillStyle = '#15803d';
+        ctx.beginPath();
+        ctx.roundRect(6, -46, 34, 46, 5);
+        ctx.fill();
+        ctx.fillStyle = '#166534';
+        ctx.beginPath();
+        ctx.roundRect(3, -52, 40, 8, 4);
+        ctx.fill();
+    }
+
+    ctx.restore();
+}
+
+function drawCollectible(ctx, item) {
+    ctx.save();
+    const bob = Math.sin(frameCount * 0.1 + item.bobOffset) * 5;
+    ctx.translate(item.x + item.w / 2, item.y + bob);
+
+    if (item.type === 'battery') {
+        ctx.fillStyle = 'rgba(16, 185, 129, 0.28)';
+        ctx.beginPath();
+        ctx.arc(0, 0, 16, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#10b981';
+        ctx.beginPath();
+        ctx.roundRect(-8, -11, 16, 22, 4);
+        ctx.fill();
+        ctx.fillStyle = '#ecfdf5';
+        ctx.fillRect(-4, -14, 8, 3);
+        ctx.fillStyle = '#fde047';
+        ctx.font = '900 11px Nunito, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('⚡', 0, 4);
+        ctx.restore();
+        return;
+    }
+
+    const glowColor = item.type === 'phone' ? 'rgba(56, 189, 248, 0.35)'
+                    : item.type === 'coffee' ? 'rgba(251, 191, 36, 0.35)'
+                    : 'rgba(52, 211, 153, 0.35)';
+    ctx.fillStyle = glowColor;
+    ctx.beginPath();
+    ctx.arc(0, 0, 24, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (item.type === 'phone') {
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.roundRect(-11, -17, 22, 34, 5);
+        ctx.fill();
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillRect(-8, -13, 16, 25);
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(0, 3, 5, -Math.PI * 0.8, -Math.PI * 0.2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(0, 3, 9, -Math.PI * 0.8, -Math.PI * 0.2);
+        ctx.stroke();
+    } else if (item.type === 'coffee') {
+        ctx.fillStyle = '#f59e0b';
+        ctx.beginPath();
+        ctx.roundRect(-10, -15, 20, 30, 4);
+        ctx.fill();
+        ctx.strokeStyle = '#fef3c7';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.moveTo(2, -9); ctx.lineTo(-5, 1); ctx.lineTo(0, 1);
+        ctx.lineTo(-2, 10); ctx.lineTo(6, -1); ctx.lineTo(1, -1);
+        ctx.closePath();
+        ctx.fill();
+    } else if (item.type === 'grade10') {
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.roundRect(-13, -16, 26, 32, 3);
+        ctx.fill();
+        ctx.strokeStyle = '#10b981';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+        ctx.fillStyle = '#ef4444';
+        ctx.font = '900 15px Nunito, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('10+', 0, 5);
+    }
+
+    ctx.restore();
+}
+
+// ==========================================
+// 6. SFONDO PARALLASSE 4 ZONE
+// ==========================================
+function drawBackground(ctx) {
+    const wallGrad = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
+    if (currentZone === 0) {
+        wallGrad.addColorStop(0, '#f1f5f9');
+        wallGrad.addColorStop(0.68, '#e2e8f0');
+        wallGrad.addColorStop(0.69, '#84a98c');
+        wallGrad.addColorStop(1, '#52796f');
+    } else if (currentZone === 1) {
+        wallGrad.addColorStop(0, '#38bdf8');
+        wallGrad.addColorStop(0.75, '#bae6fd');
+        wallGrad.addColorStop(1, '#86efac');
+    } else if (currentZone === 2) {
+        wallGrad.addColorStop(0, '#fef3c7');
+        wallGrad.addColorStop(0.68, '#fde68a');
+        wallGrad.addColorStop(0.69, '#d97706');
+        wallGrad.addColorStop(1, '#b45309');
+    } else {
+        wallGrad.addColorStop(0, '#090d1f');
+        wallGrad.addColorStop(0.65, '#1e1b4b');
+        wallGrad.addColorStop(1, '#312e81');
+    }
+    ctx.fillStyle = wallGrad;
+    ctx.fillRect(0, 0, LOGICAL_WIDTH, GROUND_Y);
+
+    // Stelle di notte
+    if (currentZone === 3) {
+        ctx.fillStyle = 'rgba(255,255,255,0.75)';
+        for (let s = 0; s < 24; s++) {
+            const sx = ((s * 97 - bgScroll * 0.08) % LOGICAL_WIDTH + LOGICAL_WIDTH) % LOGICAL_WIDTH;
+            const sy = 25 + (s * 43) % 210;
+            ctx.fillRect(sx, sy, 2.5, 2.5);
+        }
+    }
+
+    const propSpacing = 320;
+    const offset = (bgScroll * 0.45) % propSpacing;
+
+    for (let x = -offset; x < LOGICAL_WIDTH + propSpacing; x += propSpacing) {
+        if (currentZone === 0) {
+            ctx.fillStyle = '#bae6fd';
+            ctx.fillRect(x + 30, 55, 110, 130);
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 5;
+            ctx.strokeRect(x + 30, 55, 110, 130);
+            ctx.fillStyle = '#3b82f6';
+            ctx.fillRect(x + 175, 135, 95, 175);
+            ctx.strokeStyle = '#1d4ed8';
+            ctx.lineWidth = 3;
+            ctx.strokeRect(x + 175, 135, 95, 175);
+        } else if (currentZone === 1) {
+            // Alberi e nuvole in cortile
+            ctx.fillStyle = 'rgba(255,255,255,0.8)';
+            ctx.beginPath();
+            ctx.arc(x + 80, 85, 26, 0, Math.PI * 2);
+            ctx.arc(x + 108, 80, 32, 0, Math.PI * 2);
+            ctx.arc(x + 135, 88, 24, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#78350f';
+            ctx.fillRect(x + 215, 250, 22, 195);
+            ctx.fillStyle = '#16a34a';
+            ctx.beginPath();
+            ctx.arc(x + 226, 230, 55, 0, Math.PI * 2);
+            ctx.fill();
+        } else if (currentZone === 2) {
+            ctx.fillStyle = '#7dd3fc';
+            ctx.fillRect(x + 35, 60, 105, 125);
+            ctx.strokeStyle = '#78350f';
+            ctx.lineWidth = 5;
+            ctx.strokeRect(x + 35, 60, 105, 125);
+            ctx.fillStyle = '#fb7185';
+            ctx.fillRect(x + 25, 55, 22, 140);
+            ctx.fillRect(x + 128, 55, 22, 140);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(x + 190, 90, 75, 60);
+            ctx.strokeStyle = '#b45309';
+            ctx.lineWidth = 5;
+            ctx.strokeRect(x + 190, 90, 75, 60);
+        } else {
+            // Lampioni notturni con bagliore
+            ctx.fillStyle = '#334155';
+            ctx.fillRect(x + 140, 160, 10, 285);
+            ctx.fillStyle = 'rgba(253, 224, 71, 0.22)';
+            ctx.beginPath();
+            ctx.arc(x + 145, 160, 54, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#fde047';
+            ctx.beginPath();
+            ctx.arc(x + 145, 160, 12, 0, Math.PI * 2);
+            ctx.fill();
+        }
+    }
+
+    const floorGrad = ctx.createLinearGradient(0, GROUND_Y, 0, LOGICAL_HEIGHT);
+    if (currentZone === 0) {
+        floorGrad.addColorStop(0, '#cbd5e1'); floorGrad.addColorStop(1, '#64748b');
+    } else if (currentZone === 1) {
+        floorGrad.addColorStop(0, '#94a3b8'); floorGrad.addColorStop(1, '#475569');
+    } else if (currentZone === 2) {
+        floorGrad.addColorStop(0, '#d97706'); floorGrad.addColorStop(1, '#78350f');
+    } else {
+        floorGrad.addColorStop(0, '#1e293b'); floorGrad.addColorStop(1, '#090d16');
+    }
+    ctx.fillStyle = floorGrad;
+    ctx.fillRect(0, GROUND_Y, LOGICAL_WIDTH, LOGICAL_HEIGHT - GROUND_Y);
+
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(0, GROUND_Y - 3, LOGICAL_WIDTH, 5);
+
+    const tileStep = 80;
+    const tileOffset = bgScroll % tileStep;
+    ctx.strokeStyle = currentZone === 2 ? 'rgba(69, 26, 3, 0.35)' : 'rgba(255, 255, 255, 0.12)';
+    ctx.lineWidth = 2;
+    for (let tx = -tileOffset; tx < LOGICAL_WIDTH + tileStep; tx += tileStep) {
+        ctx.beginPath();
+        ctx.moveTo(tx, GROUND_Y);
+        ctx.lineTo(tx - 35, LOGICAL_HEIGHT);
+        ctx.stroke();
+    }
+
+    // Speed lines durante Turbo 5G
+    if (gabriello.turboTimer > 0) {
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+        ctx.lineWidth = 2;
+        for (let l = 0; l < 6; l++) {
+            const ly = 50 + ((l * 73 + frameCount * 7) % (GROUND_Y - 60));
+            const lx = ((frameCount * 35 + l * 190) % LOGICAL_WIDTH);
+            ctx.beginPath();
+            ctx.moveTo(LOGICAL_WIDTH - lx, ly);
+            ctx.lineTo(LOGICAL_WIDTH - lx - 75, ly);
+            ctx.stroke();
+        }
+    }
+}
+
+// ==========================================
+// 7. FUMETTI, PARTICELLARE & EFFETTI
+// ==========================================
+function drawSpeechBubble(ctx, x, y, text, isAngry = false) {
+    if (!text) return;
+    ctx.save();
+    ctx.font = '900 13px Nunito, sans-serif';
+    const w = ctx.measureText(text).width + 24;
+    const h = 30;
+    const bx = Math.max(10, Math.min(LOGICAL_WIDTH - w - 10, x - w / 2));
+    const by = y - h;
+
+    ctx.fillStyle = 'rgba(0,0,0,0.25)';
+    ctx.beginPath();
+    ctx.roundRect(bx + 2, by + 3, w, h, 12);
+    ctx.fill();
+
+    ctx.fillStyle = isAngry ? '#fff1f2' : '#ffffff';
+    ctx.strokeStyle = isAngry ? '#e11d48' : '#0284c7';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.roundRect(bx, by, w, h, 12);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(x - 6, by + h);
+    ctx.lineTo(x, by + h + 8);
+    ctx.lineTo(x + 6, by + h);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = isAngry ? '#be123c' : '#0f172a';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, bx + w / 2, by + h / 2 + 1);
+    ctx.restore();
+}
+
+function spawnDust(x, y, count, color) {
+    for (let i = 0; i < count; i++) {
+        particles.push({
+            x: x + (Math.random() - 0.5) * 14,
+            y: y - Math.random() * 6,
+            vx: -gameSpeed * 0.4 - Math.random() * 2,
+            vy: -Math.random() * 2.5,
+            size: 3 + Math.random() * 4,
+            color, life: 22 + Math.random() * 12, maxLife: 34
+        });
+    }
+}
+
+function spawnParticles(x, y, count, color, vxBase = 0, vyBase = 0) {
+    for (let i = 0; i < count; i++) {
+        particles.push({
+            x, y,
+            vx: vxBase + (Math.random() - 0.5) * 6,
+            vy: vyBase + (Math.random() - 0.5) * 6,
+            size: 3 + Math.random() * 4,
+            color, life: 24 + Math.random() * 14, maxLife: 38
+        });
+    }
+}
+
+function addFloatingText(x, y, text, color) {
+    floatingTexts.push({ x, y, text, color, life: 45 });
+}
+
+function bumpCombo() {
+    combo = Math.min(5, combo + 1);
+    comboTimer = 240;
+    if (combo > maxComboRun) maxComboRun = combo;
+    if (combo >= 5) unlockAchievement('combo_5');
+    const el = document.getElementById('hud-combo-wrap');
+    el.classList.remove('combo-pop');
+    void el.offsetWidth;
+    el.classList.add('combo-pop');
+}
+
+function updateAndDrawEffects(ctx) {
+    for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx; p.y += p.vy; p.life--;
+        if (p.life <= 0) { particles.splice(i, 1); continue; }
+        ctx.save();
+        ctx.globalAlpha = p.life / p.maxLife;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+    }
+
+    for (let i = floatingTexts.length - 1; i >= 0; i--) {
+        const ft = floatingTexts[i];
+        ft.y -= 1.4; ft.life--;
+        if (ft.life <= 0) { floatingTexts.splice(i, 1); continue; }
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, ft.life / 15);
+        ctx.font = '900 18px Nunito, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 4;
+        ctx.strokeText(ft.text, ft.x, ft.y);
+        ctx.fillStyle = ft.color;
+        ctx.fillText(ft.text, ft.x, ft.y);
+        ctx.restore();
+    }
+
+    // Avvisi ciabatta volante
+    warnings.forEach(w => {
+        ctx.save();
+        const pulse = 0.6 + Math.sin(frameCount * 0.5) * 0.4;
+        ctx.globalAlpha = pulse;
+        ctx.fillStyle = '#f43f5e';
+        ctx.beginPath();
+        ctx.roundRect(LOGICAL_WIDTH - 68, w.y - 20, 56, 40, 12);
+        ctx.fill();
+        ctx.strokeStyle = '#fff';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = '#fff';
+        ctx.font = '900 18px Nunito, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('⚠️🩴', LOGICAL_WIDTH - 40, w.y + 6);
+        ctx.restore();
+    });
+}
+
+// ==========================================
+// 8. LOOP DI GIOCO & COLLISIONI
+// ==========================================
+function checkAABB(a, b) {
+    return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+}
+
+function showZoneBanner(zoneIdx) {
+    const banner = document.getElementById('zone-banner');
+    document.getElementById('zone-banner-title').textContent = ZONES[zoneIdx].banner;
+    banner.classList.remove('hidden');
+    clearTimeout(banner._t);
+    banner._t = setTimeout(() => banner.classList.add('hidden'), 2400);
+}
+
+function updateGame() {
+    frameCount++;
+    const cfg = DIFFICULTIES[difficulty];
+
+    const turboBonus = gabriello.turboTimer > 0 ? 4.4 : 0;
+    if (gameSpeed < cfg.maxSpeed) gameSpeed += cfg.speedInc;
+    const currentSpeed = gameSpeed + turboBonus;
+
+    bgScroll += currentSpeed;
+    distance += currentSpeed * 0.045;
+    score += currentSpeed * 0.08 * combo;
+
+    if (comboTimer > 0) {
+        comboTimer--;
+        if (comboTimer === 0 && combo > 1) combo = 1;
+    }
+
+    const newZone = Math.floor(distance / 300) % 4;
+    if (newZone !== currentZone) {
+        currentZone = newZone;
+        showZoneBanner(currentZone);
+    }
+
+    if (distance >= 300) unlockAchievement('dist_300');
+    if (distance >= 900) unlockAchievement('dist_800');
+    if (difficulty === 'angry' && score >= 1500) unlockAchievement('angry_500');
+
+    gabriello.update();
+    clizia.update();
+
+    for (let i = warnings.length - 1; i >= 0; i--) {
+        warnings[i].timer--;
+        if (warnings[i].timer <= 0) {
+            warnings[i].onDone();
+            warnings.splice(i, 1);
+        }
+    }
+
+    nextSpawnTimer--;
+    if (nextSpawnTimer <= 0) {
+        spawnEntity();
+        const speedFactor = cfg.baseSpeed / currentSpeed;
+        const minT = cfg.spawnIntervalMin * speedFactor;
+        const maxT = cfg.spawnIntervalMax * speedFactor;
+        nextSpawnTimer = Math.floor(minT + Math.random() * (maxT - minT));
+    }
+
+    const gBox = gabriello.getHitbox();
+
+    for (let i = obstacles.length - 1; i >= 0; i--) {
+        const obs = obstacles[i];
+        const obsSpeed = obs.type === 'slipper' ? currentSpeed * 1.26 : currentSpeed;
+        obs.x -= obsSpeed;
+
+        if (!obs.passed && obs.x + obs.w < gabriello.x) {
+            obs.passed = true;
+            score += 15 * combo;
+            if (obs.type === 'slipper') {
+                slippersDodged++;
+                if (slippersDodged >= 5) unlockAchievement('slippers_5');
+            }
+        }
+
+        const oBox = { x: obs.x + 5, y: obs.y - obs.h + 4, w: obs.w - 10, h: obs.h - 6 };
+
+        // Near-miss check (solo se non colpito)
+        if (!obs.nearMissed && !checkAABB(gBox, oBox)) {
+            const expanded = { x: oBox.x - 14, y: oBox.y - 16, w: oBox.w + 28, h: oBox.h + 20 };
+            if (checkAABB(gBox, expanded) && obs.x < gabriello.x + 20) {
+                obs.nearMissed = true;
+                bumpCombo();
+                score += 30 * combo;
+                sound.playNearMiss();
+                addFloatingText(gabriello.x + 25, gabriello.y - 105, `BRIVIDO! +${30 * combo}`, '#f472b6');
+            }
+        }
+
+        if (checkAABB(gBox, oBox)) {
+            if (gabriello.invincibleTimer > 0 || gabriello.turboTimer > 0) {
+                sound.playShieldBreak();
+                spawnParticles(obs.x + obs.w / 2, obs.y - obs.h / 2, 14, '#fbbf24');
+                addFloatingText(obs.x + 20, obs.y - 40, `SPACCATO! +${50 * combo}`, '#fbbf24');
+                score += 50 * combo;
+                obstacles.splice(i, 1);
+                continue;
+            } else {
+                sound.playHit();
+                screenShake = 14;
+                combo = 1; comboTimer = 0;
+                gabriello.hurtTimer = 35;
+                clizia.distanceBehind = Math.max(25, clizia.distanceBehind - cfg.hitPenalty);
+                spawnParticles(gabriello.x + 20, gabriello.y - 40, 14, '#f43f5e');
+                addFloatingText(gabriello.x + 20, gabriello.y - 95, 'AHI! CLIZIA SI AVVICINA!', '#fb7185');
+                clizia.say(CLIZIA_SHOUTS[Math.floor(Math.random() * CLIZIA_SHOUTS.length)], 95);
+                obstacles.splice(i, 1);
+                continue;
+            }
+        }
+
+        if (obs.x + obs.w < -80) obstacles.splice(i, 1);
+    }
+
+    for (let i = collectibles.length - 1; i >= 0; i--) {
+        const item = collectibles[i];
+        item.x -= currentSpeed;
+
+        const cBox = { x: item.x - 4, y: item.y - 22, w: item.w + 8, h: item.h + 8 };
+
+        if (checkAABB(gBox, cBox)) {
+            sound.playCollect(item.type);
+
+            if (item.type === 'battery') {
+                bumpCombo();
+                const pts = 25 * combo;
+                score += pts;
+                spawnParticles(item.x, item.y, 8, '#10b981');
+                addFloatingText(item.x, item.y - 18, `+${pts}`, '#34d399');
+            } else if (item.type === 'phone') {
+                bumpCombo();
+                score += 100 * combo;
+                gabriello.turboTimer = 155;
+                clizia.distanceBehind = Math.min(285, clizia.distanceBehind + 45);
+                spawnParticles(item.x, item.y, 16, '#38bdf8');
+                addFloatingText(gabriello.x + 25, gabriello.y - 105, `WI-FI 5G! +${100 * combo}`, '#38bdf8');
+                gabriello.speechText = "5G MAX! ⚡"; gabriello.speechTimer = 70;
+            } else if (item.type === 'coffee') {
+                bumpCombo();
+                score += 75 * combo;
+                gabriello.invincibleTimer = 260;
+                spawnParticles(item.x, item.y, 16, '#fbbf24');
+                addFloatingText(gabriello.x + 25, gabriello.y - 105, 'SCUDO CAFFÈ!', '#fbbf24');
+                gabriello.speechText = "CARICO!! ☕"; gabriello.speechTimer = 70;
+            } else if (item.type === 'grade10') {
+                bumpCombo();
+                grade10Count++;
+                if (grade10Count >= 3) unlockAchievement('grade10_3');
+                score += 150 * combo;
+                clizia.distanceBehind = Math.min(290, clizia.distanceBehind + 85);
+                spawnParticles(item.x, item.y, 18, '#34d399');
+                addFloatingText(gabriello.x + 25, gabriello.y - 105, 'VOTO 10! CLIZIA CALMA!', '#34d399');
+                clizia.say("Bravo... ma posa il telefono!", 105);
+            }
+
+            collectibles.splice(i, 1);
+            continue;
+        }
+
+        if (item.x + item.w < -60) collectibles.splice(i, 1);
+    }
+
+    updateHUD();
+}
+
+function updateHUD() {
+    document.getElementById('hud-score').textContent = Math.floor(score);
+    document.getElementById('hud-distance').textContent = Math.floor(distance) + 'm';
+    document.getElementById('hud-zone').textContent = ZONES[currentZone].name;
+
+    const comboWrap = document.getElementById('hud-combo-wrap');
+    if (combo > 1) {
+        comboWrap.classList.remove('hidden');
+        comboWrap.classList.add('flex');
+        document.getElementById('hud-combo').textContent = `x${combo}`;
+    } else {
+        comboWrap.classList.add('hidden');
+        comboWrap.classList.remove('flex');
+    }
+
+    const ratio = Math.max(0, Math.min(1, (clizia.distanceBehind - 36) / (265 - 36)));
+    const pct = Math.round(ratio * 100);
+
+    const bar = document.getElementById('clizia-bar');
+    const status = document.getElementById('danger-status');
+    const label = document.getElementById('danger-label');
+
+    bar.style.width = pct + '%';
+
+    if (pct < 28) {
+        status.textContent = 'PERICOLO!!';
+        status.className = 'text-[11px] font-black text-rose-500 danger-blink';
+        label.classList.add('danger-blink');
+    } else if (pct < 55) {
+        status.textContent = 'VICINA!';
+        status.className = 'text-[11px] font-black text-amber-400';
+        label.classList.remove('danger-blink');
+    } else {
+        status.textContent = 'SICURO';
+        status.className = 'text-[11px] font-black text-emerald-400';
+        label.classList.remove('danger-blink');
+    }
+
+    const puContainer = document.getElementById('active-powerups');
+    let badges = '';
+    if (gabriello.invincibleTimer > 0) {
+        badges += `<div class="bg-amber-500/90 text-slate-950 font-black text-xs px-3 py-1 rounded-full border border-amber-200 shadow">☕ Scudo: ${(gabriello.invincibleTimer / 60).toFixed(1)}s</div>`;
+    }
+    if (gabriello.turboTimer > 0) {
+        badges += `<div class="bg-sky-500/90 text-slate-950 font-black text-xs px-3 py-1 rounded-full border border-sky-200 shadow">📱 5G Turbo: ${(gabriello.turboTimer / 60).toFixed(1)}s</div>`;
+    }
+    puContainer.innerHTML = badges;
+}
+
+function drawMenuScene(ctx) {
+    bgScroll += 3.2;
+    frameCount++;
+    drawBackground(ctx);
+
+    const demoCycle = frameCount * 0.22;
+    const gx = 540 + Math.sin(frameCount * 0.04) * 18;
+    const cx = 310 + Math.cos(frameCount * 0.04) * 18;
+
+    drawClizia(ctx, cx, GROUND_Y, 1.15, demoCycle, Math.sin(demoCycle * 1.4) * 0.65);
+    drawGabriello(ctx, gx, GROUND_Y, 1.15, { runCycle: demoCycle, isAirborne: false });
+
+    drawSpeechBubble(ctx, cx + 25, GROUND_Y - 122, "GABRIELLO! POSA IL TELEFONO!", true);
+    drawSpeechBubble(ctx, gx + 25, GROUND_Y - 122, "STO FINENDO LA PARTITA! 📱", false);
+}
+
+function drawGameScene(ctx) {
+    ctx.save();
+    if (screenShake > 0) {
+        ctx.translate((Math.random() - 0.5) * screenShake, (Math.random() - 0.5) * screenShake);
+        screenShake *= 0.85;
+        if (screenShake < 0.5) screenShake = 0;
+    }
+
+    drawBackground(ctx);
+    collectibles.forEach(item => drawCollectible(ctx, item));
+    obstacles.forEach(obs => drawObstacle(ctx, obs));
+
+    drawClizia(ctx, clizia.x, clizia.y, 1.0, clizia.runCycle, clizia.armAngle);
+    if (clizia.speechTimer > 0) {
+        drawSpeechBubble(ctx, clizia.x + 25, clizia.y - 108, clizia.speechText, true);
+    }
+
+    drawGabriello(ctx, gabriello.x, gabriello.y, 1.0, {
+        isSliding: gabriello.isSliding,
+        runCycle: gabriello.runCycle,
+        isAirborne: gabriello.y < GROUND_Y,
+        invincible: gabriello.invincibleTimer > 0,
+        turbo: gabriello.turboTimer > 0,
+        hurt: gabriello.hurtTimer > 0,
+        spinAngle: gabriello.spinAngle,
+        squashX: gabriello.squashX,
+        squashY: gabriello.squashY
+    });
+
+    if (gabriello.speechTimer > 0) {
+        const headOffset = gabriello.isSliding ? 62 : 108;
+        drawSpeechBubble(ctx, gabriello.x + 25, gabriello.y - headOffset, gabriello.speechText, false);
+    }
+
+    updateAndDrawEffects(ctx);
+
+    // Vignetta rossa pulsante quando Clizia è vicinissima
+    if (clizia.distanceBehind < 95 && gameState === 'PLAYING') {
+        const alpha = (1 - (clizia.distanceBehind - 36) / 59) * (0.28 + Math.sin(frameCount * 0.25) * 0.12);
+        const vig = ctx.createRadialGradient(LOGICAL_WIDTH / 2, LOGICAL_HEIGHT / 2, LOGICAL_WIDTH * 0.28, LOGICAL_WIDTH / 2, LOGICAL_HEIGHT / 2, LOGICAL_WIDTH * 0.65);
+        vig.addColorStop(0, 'rgba(244, 63, 94, 0)');
+        vig.addColorStop(1, `rgba(225, 29, 72, ${Math.max(0, alpha)})`);
+        ctx.fillStyle = vig;
+        ctx.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
+    }
+
+    ctx.restore();
+}
+
+function gameLoop() {
+    ctx.clearRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
+    if (gameState === 'MENU') drawMenuScene(ctx);
+    else if (gameState === 'PLAYING') {
+        if (!isPaused) updateGame();
+        drawGameScene(ctx);
+    } else if (gameState === 'GAMEOVER') drawGameScene(ctx);
+    requestAnimationFrame(gameLoop);
+}
+
+// ==========================================
+// 9. UI, MODALI E INPUT
+// ==========================================
+function resizeCanvas() {
+    canvas.width = LOGICAL_WIDTH;
+    canvas.height = LOGICAL_HEIGHT;
+}
+
+function setDifficulty(level) {
+    difficulty = level;
+    document.getElementById('diff-easy').className = 'diff-pill px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold' + (level === 'easy' ? ' active-easy' : '');
+    document.getElementById('diff-normal').className = 'diff-pill px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold' + (level === 'normal' ? ' active-normal' : '');
+    document.getElementById('diff-angry').className = 'diff-pill px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold' + (level === 'angry' ? ' active-angry' : '');
+    sound.playTone(520, 'sine', 0.08, 0.1);
+}
+
+function toggleAudio() {
+    const isOn = sound.toggle();
+    document.getElementById('menu-audio-icon').textContent = isOn ? '🔊' : '🔇';
+    document.getElementById('menu-audio-text').textContent = isOn ? 'Audio ON' : 'Audio OFF';
+    document.getElementById('hud-audio-btn').textContent = isOn ? '🔊' : '🔇';
+}
+
+function toggleRulesModal(show) {
+    document.getElementById('rules-modal').classList.toggle('hidden', !show);
+}
+
+function toggleAchievementsModal(show) {
+    const modal = document.getElementById('achievements-modal');
+    if (show) {
+        document.getElementById('achievements-list').innerHTML = ACHIEVEMENTS.map(a => {
+            const done = unlockedAch.has(a.id);
+            return `
+              <div class="p-3 rounded-2xl border ${done ? 'bg-amber-500/15 border-amber-400/50' : 'bg-slate-800/60 border-white/10 opacity-60'} flex items-center gap-3">
+                <span class="text-2xl">${a.icon}</span>
+                <div>
+                  <div class="text-sm font-black ${done ? 'text-amber-300' : 'text-slate-300'}">${a.title}</div>
+                  <div class="text-xs text-slate-400">${a.desc}</div>
+                </div>
+              </div>`;
+        }).join('');
+    }
+    modal.classList.toggle('hidden', !show);
+}
+
+function startGame() {
+    sound.init();
+    const cfg = DIFFICULTIES[difficulty];
+
+    score = 0; distance = 0; gameSpeed = cfg.baseSpeed;
+    frameCount = 0; screenShake = 0; currentZone = 0;
+    combo = 1; comboTimer = 0; maxComboRun = 1;
+    slippersDodged = 0; grade10Count = 0;
+
+    obstacles = []; collectibles = []; warnings = [];
+    particles = []; floatingTexts = [];
+    nextSpawnTimer = 60;
+
+    gabriello.reset();
+    clizia.reset();
+
+    gameState = 'PLAYING';
+    isPaused = false;
+
+    document.getElementById('main-menu').classList.add('hidden');
+    document.getElementById('gameover-overlay').classList.add('hidden');
+    document.getElementById('pause-overlay').classList.add('hidden');
+    document.getElementById('hud').classList.remove('hidden');
+
+    sound.startMusic();
+}
+
+function togglePause() {
+    if (gameState !== 'PLAYING') return;
+    isPaused = !isPaused;
+    document.getElementById('pause-overlay').classList.toggle('hidden', !isPaused);
+    if (isPaused) sound.stopMusic();
+    else sound.startMusic();
+}
+
+function triggerGameOver() {
+    gameState = 'GAMEOVER';
+    sound.playGameOver();
+
+    const finalScore = Math.floor(score);
+    const finalDist = Math.floor(distance);
+    let isNewRecord = false;
+
+    if (finalScore > highScore) {
+        highScore = finalScore;
+        localStorage.setItem('scappa_da_clizia_highscore', highScore.toString());
+        isNewRecord = true;
+    }
+
+    document.getElementById('go-score').textContent = finalScore;
+    document.getElementById('go-distance').textContent = finalDist + 'm';
+    document.getElementById('go-combo').textContent = 'x' + maxComboRun;
+    document.getElementById('go-highscore').textContent = highScore;
+    document.getElementById('menu-highscore').textContent = highScore + ' PTS';
+    document.getElementById('gameover-quote').textContent = GAMEOVER_QUOTES[Math.floor(Math.random() * GAMEOVER_QUOTES.length)];
+    document.getElementById('new-record-badge').classList.toggle('hidden', !(isNewRecord && finalScore > 0));
+
+    document.getElementById('hud').classList.add('hidden');
+    document.getElementById('gameover-overlay').classList.remove('hidden');
+}
+
+function returnToMenu() {
+    gameState = 'MENU';
+    isPaused = false;
+    currentZone = 0;
+    sound.stopMusic();
+
+    document.getElementById('gameover-overlay').classList.add('hidden');
+    document.getElementById('pause-overlay').classList.add('hidden');
+    document.getElementById('hud').classList.add('hidden');
+    document.getElementById('main-menu').classList.remove('hidden');
+    document.getElementById('menu-highscore').textContent = highScore + ' PTS';
+}
+
+window.addEventListener('keydown', (e) => {
+    if (gameState !== 'PLAYING' || isPaused) {
+        if ((e.code === 'Escape' || e.code === 'KeyP') && gameState === 'PLAYING') togglePause();
+        return;
+    }
+    if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+        e.preventDefault();
+        gabriello.jump();
+    } else if (e.code === 'ArrowDown' || e.code === 'KeyS') {
+        e.preventDefault();
+        gabriello.setSlide(true);
+    } else if (e.code === 'Escape' || e.code === 'KeyP') {
+        togglePause();
+    }
+});
+
+window.addEventListener('keyup', (e) => {
+    if (e.code === 'ArrowDown' || e.code === 'KeyS') gabriello.setSlide(false);
+});
+
+const btnJump = document.getElementById('btn-jump');
+const btnSlide = document.getElementById('btn-slide');
+
+btnJump.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    if (gameState === 'PLAYING' && !isPaused) gabriello.jump();
+});
+btnSlide.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    if (gameState === 'PLAYING' && !isPaused) gabriello.setSlide(true);
+});
+btnSlide.addEventListener('pointerup', (e) => { e.preventDefault(); gabriello.setSlide(false); });
+btnSlide.addEventListener('pointerleave', () => gabriello.setSlide(false));
+
+// Touch tap + swipe sul Canvas
+let touchStartY = null;
+canvas.addEventListener('pointerdown', (e) => {
+    if (gameState !== 'PLAYING' || isPaused) return;
+    touchStartY = e.clientY;
+    const rect = canvas.getBoundingClientRect();
+    const tapX = e.clientX - rect.left;
+    if (tapX < rect.width * 0.42) gabriello.setSlide(true);
+    else gabriello.jump();
+});
+canvas.addEventListener('pointermove', (e) => {
+    if (touchStartY === null || gameState !== 'PLAYING' || isPaused) return;
+    const dy = e.clientY - touchStartY;
+    if (dy > 35) {
+        gabriello.setSlide(true);
+        touchStartY = null;
+    } else if (dy < -35) {
+        gabriello.jump();
+        touchStartY = null;
+    }
+});
+canvas.addEventListener('pointerup', () => {
+    touchStartY = null;
+    gabriello.setSlide(false);
+});
+
+window.addEventListener('resize', resizeCanvas);
+window.onload = function () {
+    resizeCanvas();
+    updateAchCount();
+    document.getElementById('menu-highscore').textContent = highScore + ' PTS';
+    gameLoop();
+};
+</script>
+</body>
+</html>
