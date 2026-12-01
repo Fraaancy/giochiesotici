@@ -9,5 +9,16 @@
     "categoria": "Arcade Runner",
     "novita": true,
     "inEvidenza": true
+  },
+  {
+    "id": "chi-remigrare",
+    "titolo": "Chi remigrare?",
+    "file": "giochi/chi-remigrare.html",
+    "descrizione": "Una parodia decisionale: scegli quali seccature immaginarie spedire sull’Isola delle Idee Scomode.",
+    "durata": "2 min",
+    "icona": "🧭",
+    "categoria": "Satira",
+    "novita": true,
+    "inEvidenza": true
   }
 ]

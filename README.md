@@ -2,6 +2,10 @@
 
 Album di minigiochi HTML, uno per francobollo.
 
+## Giochi
+
+- **Chi remigrare?** — satira decisionale con seccature immaginarie; nessuna scelta riguarda persone o gruppi reali.
+
 ## Aggiungere un gioco
 1. Metti il file HTML in `giochi/` (es. `giochi/dadi.html`).
 2. Aggiungi una voce dentro l'array `[ ... ]` in `games.json`:
