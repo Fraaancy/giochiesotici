@@ -1,2195 +1,2383 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>SCAPPA DA CLIZIA — Arcade Runner</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
-<style>
-:root {
-  --bg: #070a14;
-  --panel: rgba(11, 16, 32, 0.86);
-  --border: rgba(255, 255, 255, 0.12);
-  --text: #f8fafc;
-  --muted: #94a3b8;
-  --accent: #38bdf8;
-  --gold: #fbbf24;
-  --rose: #f43f5e;
-  --green: #22c55e;
-  --disp: 'Nunito', system-ui, sans-serif;
-  --body: 'Fredoka', system-ui, sans-serif;
-}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SCAPPA DA CLIZIA - Arcade Runner</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #ff4757;
+            --secondary: #ffa502;
+            --dark: #1e272e;
+            --gabriello-hoodie: #1c1e22;
+            --gabriello-pants: #6d1924;
+        }
 
-* {
-  box-sizing: border-box;
-  user-select: none;
-  -webkit-user-select: none;
-  touch-action: manipulation;
-}
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+        }
 
-body {
-  margin: 0;
-  padding: 0;
-  height: 100vh;
-  min-height: 100vh;
-  background: radial-gradient(circle at 50% 0%, #17203d 0%, #070a14 75%);
-  color: var(--text);
-  font-family: var(--body);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-start;
-  overflow: hidden;
-}
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #13171d;
+            font-family: 'Fredoka', sans-serif;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            color: #ffffff;
+        }
 
-.hidden { display: none !important; }
+        /* Contenitore principale del gioco responsive */
+        #game-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 1040px;
+            aspect-ratio: 16 / 9;
+            max-height: 82vh;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7), 0 0 0 4px #2f3640;
+            background: #2c3e50;
+        }
 
-#stage-shell {
-  position: relative;
-  flex: 1 1 auto;
-  width: 100%;
-  max-width: none;
-  aspect-ratio: auto;
-  max-height: none;
-  border-radius: 0;
-  overflow: hidden;
-  background: #0f172a;
-  box-shadow: none;
-  display: grid;
-  place-items: center;
-}
+        @media (max-width: 768px) {
+            #game-wrapper {
+                aspect-ratio: auto;
+                height: 68vh;
+                max-height: 68vh;
+                border-radius: 0;
+                box-shadow: none;
+                border-bottom: 3px solid #2f3640;
+            }
+        }
 
-canvas {
-  display: block;
-  width: auto;
-  height: auto;
-  max-width: 100%;
-  max-height: 100%;
-}
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
 
-/* HUD */
-#hud {
-  position: absolute;
-  inset: 0 0 auto 0;
-  padding: 12px 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  pointer-events: none;
-  z-index: 10;
-}
+        /* Titolo 3D Cartoon */
+        .game-title {
+            font-family: 'Nunito', sans-serif;
+            font-weight: 900;
+            background: linear-gradient(180deg, #ffdd59 0%, #ff9f1a 55%, #ff3838 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 5px 0 #7f1d1d) drop-shadow(0 10px 18px rgba(0,0,0,0.6));
+            letter-spacing: 1px;
+            animation: titleFloat 2.6s ease-in-out infinite;
+        }
 
-.hud-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
+        @keyframes titleFloat {
+            0%, 100% { transform: translateY(0px) rotate(-1deg); }
+            50% { transform: translateY(-7px) rotate(1deg); }
+        }
 
-.hud-card {
-  background: var(--panel);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  padding: 8px 14px;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
-}
+        /* Pulsanti Arcade stilizzati */
+        .btn-arcade {
+            font-family: 'Nunito', sans-serif;
+            font-weight: 900;
+            text-transform: uppercase;
+            border-radius: 16px;
+            transition: all 0.14s cubic-bezier(0.25, 0.8, 0.25, 1);
+            position: relative;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
 
-.hud-metric .lbl {
-  font-size: 10px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--muted);
-  font-weight: 700;
-}
+        .btn-arcade:active {
+            transform: translateY(4px) scale(0.97);
+        }
 
-.hud-metric .val {
-  font-family: var(--disp);
-  font-size: 20px;
-  font-weight: 900;
-  line-height: 1.05;
-}
+        .btn-play {
+            background: linear-gradient(180deg, #2ed573 0%, #1eae57 100%);
+            color: #fff;
+            border: 3px solid #a3ffcb;
+            box-shadow: 0 6px 0 #0e6b32, 0 12px 20px rgba(0,0,0,0.35);
+            text-shadow: 0 2px 0 #0e6b32;
+        }
 
-.val-gold { color: var(--gold); }
-.val-sky { color: var(--accent); }
+        .btn-play:hover {
+            filter: brightness(1.08);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 0 #0e6b32, 0 15px 25px rgba(46, 213, 115, 0.4);
+        }
 
-.hud-sep {
-  width: 1px;
-  height: 28px;
-  background: var(--border);
-}
+        .btn-play:active {
+            transform: translateY(5px);
+            box-shadow: 0 1px 0 #0e6b32;
+        }
 
-.combo-pill {
-  background: linear-gradient(135deg, #ec4899, #f59e0b);
-  color: #fff;
-  font-family: var(--disp);
-  font-weight: 900;
-  font-size: 14px;
-  padding: 4px 10px;
-  border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  box-shadow: 0 4px 14px rgba(236, 72, 153, 0.45);
-}
+        .btn-secondary {
+            background: linear-gradient(180deg, #3742fa 0%, #2f3542 100%);
+            color: #fff;
+            border: 2px solid #70a1ff;
+            box-shadow: 0 5px 0 #192a56, 0 8px 15px rgba(0,0,0,0.3);
+        }
 
-/* Chase Radar */
-.radar-card {
-  flex: 1;
-  max-width: 340px;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 5px;
-}
+        .btn-secondary:hover {
+            filter: brightness(1.12);
+            transform: translateY(-2px);
+        }
 
-.radar-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 11px;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
+        .btn-secondary:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #192a56;
+        }
 
-.radar-track {
-  position: relative;
-  height: 12px;
-  background: rgba(255, 255, 255, 0.08);
-  border-radius: 999px;
-  border: 1px solid var(--border);
-  overflow: hidden;
-}
+        /* Selettori Difficoltà */
+        .diff-pill {
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 2px solid rgba(255,255,255,0.2);
+            background: rgba(15, 23, 42, 0.7);
+            color: #cbd5e1;
+        }
 
-.radar-fill {
-  height: 100%;
-  border-radius: 999px;
-  background: linear-gradient(90deg, #f43f5e 0%, #f59e0b 45%, #22c55e 100%);
-  transition: width 0.12s linear;
-}
+        .diff-pill.active-easy {
+            background: linear-gradient(135deg, #10b981, #059669);
+            border-color: #6ee7b7;
+            color: #fff;
+            box-shadow: 0 0 15px rgba(16, 185, 129, 0.5);
+            transform: scale(1.05);
+        }
 
-.hud-btns {
-  display: flex;
-  gap: 8px;
-  pointer-events: auto;
-}
+        .diff-pill.active-normal {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            border-color: #fcd34d;
+            color: #fff;
+            box-shadow: 0 0 15px rgba(245, 158, 11, 0.5);
+            transform: scale(1.05);
+        }
 
-.icon-btn {
-  width: 42px;
-  height: 42px;
-  border-radius: 14px;
-  border: 1px solid var(--border);
-  background: var(--panel);
-  color: #fff;
-  font-size: 18px;
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-  transition: transform 0.12s, background 0.15s;
-}
+        .diff-pill.active-angry {
+            background: linear-gradient(135deg, #ef4444, #b91c1c);
+            border-color: #fca5a5;
+            color: #fff;
+            box-shadow: 0 0 18px rgba(239, 68, 68, 0.7);
+            transform: scale(1.05);
+            animation: shakeMild 0.5s infinite alternate;
+        }
 
-.icon-btn:hover { background: rgba(30, 41, 59, 0.95); transform: translateY(-1px); }
-.icon-btn:active { transform: scale(0.93); }
+        @keyframes shakeMild {
+            0% { transform: scale(1.05) rotate(-1deg); }
+            100% { transform: scale(1.05) rotate(1deg); }
+        }
 
-#powerups-bar {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
+        /* Animazione pericolo Clizia */
+        @keyframes dangerPulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.45; transform: scale(1.06); }
+        }
 
-.pu-chip {
-  font-family: var(--disp);
-  font-size: 12px;
-  font-weight: 900;
-  padding: 5px 12px;
-  border-radius: 999px;
-  color: #090d16;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
-}
+        .danger-blink {
+            animation: dangerPulse 0.45s infinite;
+        }
 
-/* Overlays */
-.overlay {
-  position: absolute;
-  inset: 0;
-  z-index: 20;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 18px 22px;
-  background: linear-gradient(180deg, rgba(7, 10, 20, 0.72) 0%, rgba(7, 10, 20, 0.45) 45%, rgba(7, 10, 20, 0.88) 100%);
-  backdrop-filter: blur(3px);
-}
+        /* Barra controllo esterna al canvas per mobile/desktop */
+        #external-controls {
+            width: 100%;
+            max-width: 1040px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            gap: 14px;
+        }
 
-.overlay-solid {
-  background: rgba(7, 10, 20, 0.88);
-  backdrop-filter: blur(10px);
-}
+        .ctrl-pad {
+            flex: 1;
+            max-width: 240px;
+            height: 62px;
+            border-radius: 18px;
+            font-weight: 900;
+            font-size: 1.05rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: transform 0.08s ease;
+        }
 
-#menu-overlay {
-  justify-content: space-between;
-}
-
-.menu-top {
-  width: 100%;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.stat-badges {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.badge-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  background: var(--panel);
-  border: 1px solid var(--border);
-  padding: 7px 13px;
-  border-radius: 14px;
-  font-family: var(--disp);
-  font-size: 13px;
-  font-weight: 900;
-}
-
-.menu-center {
-  text-align: center;
-  max-width: 620px;
-}
-
-.kicker {
-  display: inline-block;
-  font-size: 11px;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-  padding: 5px 12px;
-  border-radius: 999px;
-  background: rgba(244, 63, 94, 0.2);
-  border: 1px solid rgba(244, 63, 94, 0.5);
-  color: #fda4af;
-  margin-bottom: 8px;
-}
-
-.title-3d {
-  margin: 0;
-  font-family: var(--disp);
-  font-size: clamp(32px, 5.5vw, 64px);
-  font-weight: 900;
-  line-height: 0.96;
-  background: linear-gradient(180deg, #fde047 0%, #fb923c 55%, #f43f5e 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 5px 0 #7f1d1d) drop-shadow(0 12px 24px rgba(0, 0, 0, 0.65));
-  animation: floatTitle 2.8s ease-in-out infinite;
-}
-
-@keyframes floatTitle {
-  0%, 100% { transform: translateY(0) rotate(-0.8deg); }
-  50% { transform: translateY(-6px) rotate(0.8deg); }
-}
-
-.subtitle {
-  margin: 10px auto 16px;
-  font-size: clamp(13px, 1.5vw, 16px);
-  color: #e2e8f0;
-  max-width: 48ch;
-  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
-}
-
-.diff-row {
-  display: flex;
-  justify-content: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.diff-btn {
-  font-family: var(--disp);
-  font-weight: 900;
-  font-size: 13px;
-  padding: 9px 15px;
-  border-radius: 14px;
-  border: 1px solid var(--border);
-  background: rgba(15, 23, 42, 0.85);
-  color: #cbd5e1;
-  cursor: pointer;
-  transition: all 0.18s ease;
-}
-
-.diff-btn:hover { transform: translateY(-1px); color: #fff; }
-.diff-btn.active-easy { background: linear-gradient(135deg, #10b981, #059669); border-color: #6ee7b7; color: #fff; box-shadow: 0 0 18px rgba(16, 185, 129, 0.45); }
-.diff-btn.active-normal { background: linear-gradient(135deg, #f59e0b, #d97706); border-color: #fcd34d; color: #fff; box-shadow: 0 0 18px rgba(245, 158, 11, 0.45); }
-.diff-btn.active-angry { background: linear-gradient(135deg, #ef4444, #b91c1c); border-color: #fca5a5; color: #fff; box-shadow: 0 0 20px rgba(239, 68, 68, 0.65); }
-
-.menu-bottom {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-  justify-content: center;
-  width: 100%;
-  max-width: 560px;
-}
-
-.btn {
-  font-family: var(--disp);
-  font-weight: 900;
-  font-size: 15px;
-  text-transform: uppercase;
-  border-radius: 16px;
-  padding: 12px 20px;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  transition: transform 0.12s, filter 0.15s;
-}
-
-.btn:hover { filter: brightness(1.08); transform: translateY(-2px); }
-.btn:active { transform: translateY(3px) scale(0.98); }
-
-.btn-play {
-  flex: 1;
-  min-width: 180px;
-  background: linear-gradient(180deg, #22c55e 0%, #15803d 100%);
-  color: #fff;
-  border: 2px solid #86efac;
-  box-shadow: 0 5px 0 #14532d, 0 12px 24px rgba(34, 197, 94, 0.35);
-}
-
-.btn-sec {
-  background: linear-gradient(180deg, #334155 0%, #1e293b 100%);
-  color: #f8fafc;
-  border: 1px solid rgba(148, 163, 184, 0.35);
-  box-shadow: 0 4px 0 #0f172a;
-}
-
-/* Modal Card */
-.modal-card {
-  width: 100%;
-  max-width: 560px;
-  max-height: 92%;
-  background: #0f172a;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 24px;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  box-shadow: 0 28px 60px rgba(0, 0, 0, 0.75);
-}
-
-.modal-head {
-  padding: 14px 18px;
-  background: rgba(255, 255, 255, 0.04);
-  border-bottom: 1px solid var(--border);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.modal-head h3 {
-  margin: 0;
-  font-family: var(--disp);
-  font-size: 19px;
-  color: var(--gold);
-}
-
-.modal-body {
-  padding: 16px 18px;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.upgrade-item, .ach-item, .rule-box {
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  padding: 12px 14px;
-}
-
-.upgrade-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.upgrade-info strong {
-  display: block;
-  font-family: var(--disp);
-  font-size: 15px;
-}
-
-.upgrade-info span {
-  font-size: 12px;
-  color: var(--muted);
-}
-
-.buy-btn {
-  font-family: var(--disp);
-  font-weight: 900;
-  font-size: 12px;
-  padding: 8px 12px;
-  border-radius: 12px;
-  border: 1px solid rgba(52, 211, 153, 0.5);
-  background: rgba(16, 185, 129, 0.2);
-  color: #6ee7b7;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.buy-btn:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-/* Game Over Card */
-.go-card {
-  width: 100%;
-  max-width: 440px;
-  background: #0f172a;
-  border: 2px solid rgba(244, 63, 94, 0.75);
-  border-radius: 26px;
-  padding: 22px;
-  text-align: center;
-  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.85);
-}
-
-.go-stats {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
-  margin: 16px 0;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  padding: 12px 8px;
-}
-
-.go-stats .lbl { font-size: 10px; color: var(--muted); text-transform: uppercase; font-weight: 700; }
-.go-stats .val { font-family: var(--disp); font-size: 18px; font-weight: 900; }
-
-/* Toasts & Zone Banner */
-#zone-banner {
-  position: absolute;
-  top: 76px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 15;
-  background: rgba(11, 16, 32, 0.92);
-  border: 1px solid rgba(251, 191, 36, 0.7);
-  border-radius: 16px;
-  padding: 8px 20px;
-  text-align: center;
-  pointer-events: none;
-  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.5);
-}
-
-#ach-toast {
-  position: absolute;
-  bottom: 16px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 30;
-  background: linear-gradient(135deg, #f59e0b, #ea580c);
-  color: #090d16;
-  padding: 10px 16px;
-  border-radius: 16px;
-  border: 2px solid #fde68a;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  pointer-events: none;
-  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.55);
-}
-
-/* External Controls */
-#controls-bar {
-  width: 100%;
-  max-width: none;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 10px clamp(10px, 3vw, 26px) 14px;
-}
-
-.pad-btn {
-  flex: 1;
-  max-width: 240px;
-  height: 58px;
-  border-radius: 18px;
-  font-family: var(--disp);
-  font-weight: 900;
-  font-size: 16px;
-  color: #fff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  cursor: pointer;
-  transition: transform 0.08s;
-}
-
-.pad-btn:active { transform: scale(0.95); }
-.pad-slide { background: linear-gradient(180deg, #f59e0b, #d97706); border: 2px solid #fcd34d; box-shadow: 0 4px 0 #92400e; }
-.pad-jump { background: linear-gradient(180deg, #38bdf8, #2563eb); border: 2px solid #bae6fd; box-shadow: 0 4px 0 #1e3a8a; }
-
-.controls-hint {
-  font-size: 12px;
-  color: var(--muted);
-  text-align: center;
-}
-
-@keyframes dangerBlink {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.4; }
-}
-.blink { animation: dangerBlink 0.4s infinite; }
-
-@media (max-width: 768px) {
-  body { padding: 0; }
-  #stage-shell { border-radius: 0; }
-  .controls-hint { display: none; }
-  #controls-bar { padding: 8px 10px; }
-  .radar-card { max-width: 190px; }
-  .hud-zone-wrap { display: none; }
-}
-
-html:fullscreen body { width: 100vw; height: 100vh; min-height: 100vh; padding: 0; justify-content: flex-start; }
-html:fullscreen #stage-shell { width: 100vw; max-width: 100vw; height: calc(100vh - 76px); max-height: none; aspect-ratio: auto; border-radius: 0; box-shadow: none; }
-html:fullscreen #controls-bar { position: fixed; z-index: 40; left: 0; right: 0; bottom: 0; max-width: none; padding: 8px 22px max(10px, env(safe-area-inset-bottom)); background: linear-gradient(transparent,rgba(5,8,16,.78)); }
-</style>
+        .ctrl-pad:active {
+            transform: scale(0.94);
+        }
+    </style>
 </head>
 <body>
 
-<div id="stage-shell">
-  <canvas id="gameCanvas"></canvas>
+    <!-- Contenitore Principale Gioco -->
+    <div id="game-wrapper">
+        <!-- Canvas Principale (sfondo menu animato + gameplay) -->
+        <canvas id="gameCanvas"></canvas>
 
-  <!-- HUD -->
-  <div id="hud" class="hidden">
-    <div class="hud-row">
-      <div class="hud-card">
-        <div class="hud-metric">
-          <div class="lbl">Punti</div>
-          <div id="hud-score" class="val val-gold">0</div>
+        <!-- HUD DI GIOCO (Visibile solo in partita) -->
+        <div id="hud" class="hidden absolute top-0 left-0 w-full p-3 sm:p-4 pointer-events-none flex flex-col gap-2 z-10">
+            <div class="flex items-center justify-between gap-2">
+                <!-- Punteggio & Distanza -->
+                <div class="flex items-center gap-2 sm:gap-3 bg-slate-900/85 backdrop-blur-md px-3.5 py-2 rounded-2xl border-2 border-slate-700 shadow-lg">
+                    <div>
+                        <div class="text-[10px] sm:text-xs text-slate-400 uppercase font-bold tracking-wider">Punti</div>
+                        <div id="hud-score" class="text-lg sm:text-2xl font-black text-amber-400 leading-none">0</div>
+                    </div>
+                    <div class="h-7 w-[2px] bg-slate-700"></div>
+                    <div>
+                        <div class="text-[10px] sm:text-xs text-slate-400 uppercase font-bold tracking-wider">Metri</div>
+                        <div id="hud-distance" class="text-base sm:text-xl font-extrabold text-white leading-none">0m</div>
+                    </div>
+                    <div class="h-7 w-[2px] bg-slate-700 hidden sm:block"></div>
+                    <div class="hidden sm:block">
+                        <div class="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Ambientazione</div>
+                        <div id="hud-zone" class="text-sm font-bold text-sky-300 leading-none">🏫 Scuola</div>
+                    </div>
+                </div>
+
+                <!-- Barra Distanza da Clizia -->
+                <div class="flex-1 max-w-xs sm:max-w-sm bg-slate-900/85 backdrop-blur-md px-3.5 py-2 rounded-2xl border-2 border-slate-700 shadow-lg">
+                    <div class="flex justify-between items-center mb-1">
+                        <span id="danger-label" class="text-[11px] sm:text-xs font-extrabold uppercase tracking-wide text-rose-300 flex items-center gap-1">
+                            <span>👩🏻</span> Distanza da Clizia
+                        </span>
+                        <span id="danger-status" class="text-[11px] font-black text-emerald-400">SICURO</span>
+                    </div>
+                    <div class="w-full h-3.5 bg-slate-800 rounded-full overflow-hidden p-0.5 border border-slate-600 relative">
+                        <div id="clizia-bar" class="h-full rounded-full transition-all duration-150 bg-gradient-to-r from-red-600 via-amber-400 to-emerald-400" style="width: 75%;"></div>
+                    </div>
+                </div>
+
+                <!-- Controlli rapidi HUD (Audio & Pausa) -->
+                <div class="flex items-center gap-2 pointer-events-auto">
+                    <button id="hud-audio-btn" onclick="toggleAudio()" title="Audio On/Off" class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-slate-900/85 border-2 border-slate-700 flex items-center justify-center text-lg hover:bg-slate-800 transition shadow-md">
+                        🔊
+                    </button>
+                    <button id="hud-pause-btn" onclick="togglePause()" title="Pausa" class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-slate-900/85 border-2 border-slate-700 flex items-center justify-center text-lg hover:bg-slate-800 transition shadow-md">
+                        ⏸️
+                    </button>
+                </div>
+            </div>
+
+            <!-- Indicatori Power-up attivi -->
+            <div id="active-powerups" class="flex gap-2 flex-wrap"></div>
         </div>
-        <div class="hud-sep"></div>
-        <div class="hud-metric">
-          <div class="lbl">Metri</div>
-          <div id="hud-dist" class="val">0m</div>
+
+        <!-- MENU PRINCIPALE -->
+        <div id="main-menu" class="absolute inset-0 z-20 flex flex-col items-center justify-between p-4 sm:p-6 bg-gradient-to-b from-slate-950/65 via-slate-900/45 to-slate-950/80 backdrop-blur-[2px]">
+            <!-- Barra superiore Menu: Record & Audio -->
+            <div class="w-full flex justify-between items-center">
+                <div class="flex items-center gap-2 bg-slate-900/90 border-2 border-amber-400/60 px-3.5 py-1.5 rounded-2xl shadow-lg">
+                    <span class="text-xl">🏆</span>
+                    <div>
+                        <div class="text-[10px] uppercase font-bold text-amber-300/80 leading-none">Record Assoluto</div>
+                        <div id="menu-highscore" class="text-base sm:text-lg font-black text-amber-400 leading-tight">0 PTS</div>
+                    </div>
+                </div>
+
+                <button id="menu-audio-btn" onclick="toggleAudio()" class="btn-arcade btn-secondary px-3.5 py-2 text-xs sm:text-sm">
+                    <span id="menu-audio-icon">🔊</span>
+                    <span id="menu-audio-text" class="hidden sm:inline">Audio ON</span>
+                </button>
+            </div>
+
+            <!-- Centro: Titolo & Sottotitolo -->
+            <div class="text-center my-auto px-2">
+                <div class="inline-block bg-rose-600/90 text-white text-[11px] sm:text-xs font-extrabold uppercase tracking-widest px-3 py-1 rounded-full mb-2 border border-rose-300/50 shadow">
+                    📱 Modalità Fuga Attivata!
+                </div>
+                <h1 class="game-title text-4xl sm:text-6xl md:text-7xl leading-none select-none">
+                    SCAPPA DA CLIZIA
+                </h1>
+                <p class="text-slate-200 font-semibold text-xs sm:text-base mt-2 max-w-md mx-auto drop-shadow">
+                    Aiuta <span class="text-amber-300 font-extrabold">Gabriello</span> a salvare lo smartphone prima che mamma <span class="text-rose-400 font-extrabold">Clizia</span> lo raggiunga!
+                </p>
+
+                <!-- Selettore Difficoltà -->
+                <div class="mt-4 sm:mt-5">
+                    <div class="text-[11px] uppercase tracking-wider font-extrabold text-slate-300 mb-2">Scegli il livello di ira di Clizia:</div>
+                    <div class="flex flex-wrap justify-center gap-2 sm:gap-3">
+                        <button onclick="setDifficulty('easy')" id="diff-easy" class="diff-pill px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold">
+                            😌 Facile
+                        </button>
+                        <button onclick="setDifficulty('normal')" id="diff-normal" class="diff-pill active-normal px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold">
+                            😰 Normale
+                        </button>
+                        <button onclick="setDifficulty('angry')" id="diff-angry" class="diff-pill px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold">
+                            🤬 Mamma Arrabbiata
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pulsanti Principali Azione -->
+            <div class="w-full max-w-md flex flex-col sm:flex-row items-center justify-center gap-3 pb-1">
+                <button onclick="startGame()" class="btn-arcade btn-play w-full sm:w-auto flex-1 py-3.5 px-8 text-lg sm:text-xl tracking-wide">
+                    <span>▶️</span> GIOCA ORA
+                </button>
+                <button onclick="toggleRulesModal(true)" class="btn-arcade btn-secondary w-full sm:w-auto py-3.5 px-5 text-sm sm:text-base">
+                    <span>📖</span> COMANDI / REGOLE
+                </button>
+            </div>
         </div>
-        <div id="hud-combo" class="combo-pill hidden">x2</div>
-        <div class="hud-sep hud-zone-wrap"></div>
-        <div class="hud-metric hud-zone-wrap">
-          <div class="lbl">Zona</div>
-          <div id="hud-zone" class="val val-sky" style="font-size:15px">🏫 Scuola</div>
+
+        <!-- SCHERMATA PAUSA -->
+        <div id="pause-overlay" class="hidden absolute inset-0 z-30 bg-slate-950/80 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center">
+            <div class="text-5xl mb-3">⏸️</div>
+            <h2 class="text-3xl sm:text-4xl font-black text-white mb-2">GIOCO IN PAUSA</h2>
+            <p class="text-slate-300 text-sm mb-6">Clizia sta riprendendo fiato...</p>
+            <div class="flex flex-col sm:flex-row gap-3 w-full max-w-xs">
+                <button onclick="togglePause()" class="btn-arcade btn-play flex-1 py-3 px-6 text-base">
+                    ▶️ RIPRENDI
+                </button>
+                <button onclick="returnToMenu()" class="btn-arcade btn-secondary flex-1 py-3 px-6 text-base">
+                    🏠 MENU
+                </button>
+            </div>
         </div>
-      </div>
 
-      <div class="hud-card radar-card">
-        <div class="radar-top">
-          <span id="danger-lbl" style="color:#fda4af">👩🏻 Clizia</span>
-          <span id="danger-stat" style="color:#4ade80">SICURO</span>
+        <!-- SCHERMATA GAME OVER -->
+        <div id="gameover-overlay" class="hidden absolute inset-0 z-30 bg-slate-950/88 backdrop-blur-md flex flex-col items-center justify-center p-4 sm:p-6 text-center">
+            <div class="bg-slate-900/95 border-4 border-rose-500 rounded-3xl p-5 sm:p-7 max-w-md w-full shadow-2xl relative overflow-hidden">
+                <div class="inline-block bg-rose-600 text-white text-xs font-black uppercase px-3 py-1 rounded-full mb-2 tracking-wider">
+                    ⚠️ Game Over
+                </div>
+                <h2 class="text-3xl sm:text-4xl font-black text-rose-400 leading-tight">
+                    PRESO DA CLIZIA!
+                </h2>
+                <p id="gameover-quote" class="text-amber-300 font-bold text-sm sm:text-base mt-1 italic">
+                    "Niente telefono per una settimana! E fila a fare i compiti!"
+                </p>
+
+                <!-- Riepilogo Statistiche -->
+                <div class="grid grid-cols-3 gap-2 my-5 bg-slate-800/90 p-3.5 rounded-2xl border border-slate-700">
+                    <div>
+                        <div class="text-[10px] uppercase font-bold text-slate-400">Punteggio</div>
+                        <div id="go-score" class="text-xl sm:text-2xl font-black text-white">0</div>
+                    </div>
+                    <div class="border-x border-slate-700">
+                        <div class="text-[10px] uppercase font-bold text-slate-400">Distanza</div>
+                        <div id="go-distance" class="text-xl sm:text-2xl font-black text-sky-400">0m</div>
+                    </div>
+                    <div>
+                        <div class="text-[10px] uppercase font-bold text-slate-400">Record</div>
+                        <div id="go-highscore" class="text-xl sm:text-2xl font-black text-amber-400">0</div>
+                    </div>
+                </div>
+
+                <div id="new-record-badge" class="hidden mb-4 bg-amber-500/20 border border-amber-400 text-amber-300 font-black text-xs uppercase py-1.5 px-3 rounded-xl">
+                    🎉 NUOVO RECORD PERSONALE! 🎉
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <button onclick="startGame()" class="btn-arcade btn-play flex-1 py-3.5 px-5 text-base">
+                        🔄 RIGIOCA
+                    </button>
+                    <button onclick="returnToMenu()" class="btn-arcade btn-secondary flex-1 py-3.5 px-5 text-base">
+                        🏠 TORNA AL MENU
+                    </button>
+                </div>
+            </div>
         </div>
-        <div class="radar-track">
-          <div id="clizia-bar" class="radar-fill" style="width:75%"></div>
+
+        <!-- MODALE COMANDI E REGOLE -->
+        <div id="rules-modal" class="hidden absolute inset-0 z-40 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-3 sm:p-6">
+            <div class="bg-slate-900 border-2 border-sky-400/60 rounded-3xl max-w-2xl w-full max-h-[90%] flex flex-col shadow-2xl overflow-hidden">
+                <div class="p-4 sm:p-5 bg-slate-800/90 border-b border-slate-700 flex justify-between items-center">
+                    <h3 class="text-xl sm:text-2xl font-black text-amber-400 flex items-center gap-2">
+                        <span>📖</span> Come si gioca a Scappa da Clizia
+                    </h3>
+                    <button onclick="toggleRulesModal(false)" class="w-9 h-9 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-black flex items-center justify-center transition">
+                        ✕
+                    </button>
+                </div>
+
+                <div class="p-4 sm:p-5 overflow-y-auto space-y-4 text-left text-xs sm:text-sm text-slate-200">
+                    <!-- Comandi -->
+                    <div class="bg-slate-800/70 p-3.5 rounded-2xl border border-slate-700">
+                        <h4 class="font-black text-sky-300 uppercase text-xs tracking-wider mb-2">🎮 Comandi di Controllo</h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <div class="flex items-center gap-2.5 bg-slate-900/80 p-2.5 rounded-xl">
+                                <span class="text-xl">⬆️</span>
+                                <div>
+                                    <div class="font-extrabold text-white">Salto & Doppio Salto</div>
+                                    <div class="text-slate-400 text-xs">Spazio / Freccia Su / W (o tasto SALTA)</div>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2.5 bg-slate-900/80 p-2.5 rounded-xl">
+                                <span class="text-xl">⬇️</span>
+                                <div>
+                                    <div class="font-extrabold text-white">Scivolata Rapida</div>
+                                    <div class="text-slate-400 text-xs">Freccia Giù / S (o tieni premuto SCIVOLA)</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Ostacoli -->
+                    <div class="bg-slate-800/70 p-3.5 rounded-2xl border border-slate-700">
+                        <h4 class="font-black text-rose-400 uppercase text-xs tracking-wider mb-2">⚠️ Ostacoli da Evitare (o Clizia si avvicina!)</h4>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                            <div class="bg-slate-900/70 p-2 rounded-xl flex items-center gap-2">
+                                <span class="text-lg">🪑</span>
+                                <span><b>Banchi & Zaini:</b> Salta sopra!</span>
+                            </div>
+                            <div class="bg-slate-900/70 p-2 rounded-xl flex items-center gap-2">
+                                <span class="text-lg">📚</span>
+                                <span><b>Libri di Matematica:</b> Salta!</span>
+                            </div>
+                            <div class="bg-slate-900/70 p-2 rounded-xl flex items-center gap-2">
+                                <span class="text-lg">🧹</span>
+                                <span><b>Aspirapolvere & Panni:</b> Salta!</span>
+                            </div>
+                            <div class="bg-slate-900/70 p-2 rounded-xl flex items-center gap-2 col-span-2 sm:col-span-3 border border-rose-500/40">
+                                <span class="text-lg">🩴</span>
+                                <span><b>Ciabatta Volante di Clizia:</b> Arriva ad altezza testa! <b>Scivola sotto</b> (o saltala con tempismo)!</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Power-Up -->
+                    <div class="bg-slate-800/70 p-3.5 rounded-2xl border border-slate-700">
+                        <h4 class="font-black text-emerald-400 uppercase text-xs tracking-wider mb-2">⚡ Power-Up & Collezionabili</h4>
+                        <div class="space-y-2">
+                            <div class="flex items-center gap-2.5 bg-slate-900/70 p-2 rounded-xl">
+                                <span class="text-xl">📱</span>
+                                <div><b class="text-sky-300">Smartphone / Wi-Fi Boost:</b> +100 punti e scatto turbo che distanzia Clizia!</div>
+                            </div>
+                            <div class="flex items-center gap-2.5 bg-slate-900/70 p-2 rounded-xl">
+                                <span class="text-xl">☕</span>
+                                <div><b class="text-amber-300">Energy Drink / Caffè:</b> Scudo invincibilità temporaneo che distrugge gli ostacoli!</div>
+                            </div>
+                            <div class="flex items-center gap-2.5 bg-slate-900/70 p-2 rounded-xl">
+                                <span class="text-xl">💯</span>
+                                <div><b class="text-emerald-300">Voto 10 / Giustificazione:</b> Calma subito Clizia e la fa indietreggiare parecchio!</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-4 bg-slate-800/90 border-t border-slate-700 text-center">
+                    <button onclick="toggleRulesModal(false)" class="btn-arcade btn-play px-8 py-2.5 text-base">
+                        HO CAPITO, SI SCAPPA!
+                    </button>
+                </div>
+            </div>
         </div>
-      </div>
-
-      <div class="hud-btns">
-        <button id="hud-audio" class="icon-btn" title="Audio">🔊</button>
-        <button id="hud-pause" class="icon-btn" title="Pausa (P)">⏸️</button>
-      </div>
-    </div>
-    <div id="powerups-bar"></div>
-  </div>
-
-  <!-- ZONE BANNER -->
-  <div id="zone-banner" class="hidden">
-    <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.1em;color:#fcd34d;font-weight:800">Nuova Zona</div>
-    <div id="zone-banner-txt" style="font-family:var(--disp);font-size:18px;font-weight:900">🏀 Cortile</div>
-  </div>
-
-  <!-- ACHIEVEMENT TOAST -->
-  <div id="ach-toast" class="hidden">
-    <span id="ach-toast-ico" style="font-size:24px">🏆</span>
-    <div>
-      <div style="font-size:10px;text-transform:uppercase;font-weight:900;opacity:0.8">Obiettivo Sbloccato!</div>
-      <div id="ach-toast-name" style="font-family:var(--disp);font-size:14px;font-weight:900">Maratoneta</div>
-    </div>
-  </div>
-
-  <!-- MAIN MENU -->
-  <div id="menu-overlay" class="overlay">
-    <div class="menu-top">
-      <div class="stat-badges">
-        <div class="badge-pill">🏆 <span id="menu-best" style="color:var(--gold)">0 PTS</span></div>
-        <div class="badge-pill">🔋 <span id="menu-bat" style="color:#34d399">0</span></div>
-      </div>
-      <div class="stat-badges">
-        <button id="btn-shop" class="btn btn-sec" style="padding:8px 13px;font-size:13px">⚡ Potenzia</button>
-        <button id="btn-ach" class="btn btn-sec" style="padding:8px 13px;font-size:13px">🎖️ <span id="menu-ach-cnt">0/6</span></button>
-        <button id="menu-audio" class="btn btn-sec" style="padding:8px 13px;font-size:13px">🔊</button>
-      </div>
     </div>
 
-    <div class="menu-center">
-      <div class="kicker">📱 Turbo Arcade Edition</div>
-      <h1 class="title-3d">SCAPPA DA CLIZIA</h1>
-      <p class="subtitle">Aiuta <b style="color:#fde047">Gabriello</b> a salvare lo smartphone da mamma <b style="color:#fb7185">Clizia</b> tra 4 ambientazioni, trampolini, combo e raffiche di ciabatte!</p>
-      <div class="diff-row">
-        <button class="diff-btn" data-diff="easy">😌 Facile</button>
-        <button class="diff-btn active-normal" data-diff="normal">😰 Normale</button>
-        <button class="diff-btn" data-diff="angry">🤬 Mamma Arrabbiata</button>
-      </div>
+    <!-- Pulsanti di controllo esterni al Canvas (sempre comodi per Touch e Mouse) -->
+    <div id="external-controls">
+        <button id="btn-slide" class="ctrl-pad bg-gradient-to-b from-amber-500 to-orange-600 text-white border-2 border-amber-300 shadow-lg">
+            <span class="text-2xl">⬇️</span>
+            <span>SCIVOLA</span>
+        </button>
+
+        <div class="hidden md:flex flex-col items-center text-center text-xs text-slate-400 font-semibold">
+            <span>Tastiera: <b class="text-slate-200">[SPAZIO / W / ↑]</b> Salta (x2) • <b class="text-slate-200">[S / ↓]</b> Scivola</span>
+            <span class="text-[11px] text-slate-500">Oppure usa i pulsanti laterali / tocca lo schermo</span>
+        </div>
+
+        <button id="btn-jump" class="ctrl-pad bg-gradient-to-b from-sky-500 to-blue-600 text-white border-2 border-sky-300 shadow-lg">
+            <span class="text-2xl">⬆️</span>
+            <span>SALTA (x2)</span>
+        </button>
     </div>
-
-    <div class="menu-bottom">
-      <button id="btn-start" class="btn btn-play">▶️ GIOCA ORA</button>
-      <button id="btn-rules" class="btn btn-sec">📖 REGOLE</button>
-    </div>
-  </div>
-
-  <!-- PAUSE -->
-  <div id="pause-overlay" class="overlay overlay-solid hidden">
-    <div style="font-size:48px;margin-bottom:8px">⏸️</div>
-    <h2 style="margin:0 0 6px;font-family:var(--disp);font-size:32px">PAUSA</h2>
-    <p style="margin:0 0 22px;color:var(--muted);font-size:14px">Clizia sta prendendo la mira...</p>
-    <div style="display:flex;gap:10px;width:100%;max-width:300px">
-      <button id="btn-resume" class="btn btn-play" style="min-width:0">▶️ Riprendi</button>
-      <button id="btn-quit" class="btn btn-sec">🏠 Menu</button>
-    </div>
-  </div>
-
-  <!-- GAME OVER -->
-  <div id="gameover-overlay" class="overlay overlay-solid hidden">
-    <div class="go-card">
-      <div class="kicker" style="margin-bottom:6px">⚠️ Preso!</div>
-      <h2 style="margin:0;font-family:var(--disp);font-size:30px;color:#fb7185">PRESO DA CLIZIA!</h2>
-      <p id="go-quote" style="margin:6px 0 0;color:var(--gold);font-size:13px;font-style:italic"></p>
-
-      <div class="go-stats">
-        <div><div class="lbl">Punti</div><div id="go-score" class="val">0</div></div>
-        <div><div class="lbl">Metri</div><div id="go-dist" class="val val-sky">0m</div></div>
-        <div><div class="lbl">Combo</div><div id="go-combo" class="val" style="color:#f472b6">x1</div></div>
-        <div><div class="lbl">Record</div><div id="go-best" class="val val-gold">0</div></div>
-      </div>
-
-      <div id="go-bat-earned" style="font-size:13px;color:#34d399;font-weight:700;margin-bottom:12px">+0 🔋 raccolte per i potenziamenti!</div>
-      <div id="go-new-rec" class="hidden" style="background:rgba(251,191,36,0.18);border:1px solid var(--gold);color:#fde047;border-radius:12px;padding:6px 10px;font-size:12px;font-weight:900;margin-bottom:14px">🎉 NUOVO RECORD PERSONALE! 🎉</div>
-
-      <div style="display:flex;gap:10px">
-        <button id="btn-retry" class="btn btn-play" style="min-width:0">🔄 Rigioca</button>
-        <button id="btn-menu" class="btn btn-sec">🏠 Menu</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- SHOP / UPGRADES MODAL -->
-  <div id="shop-modal" class="overlay overlay-solid hidden">
-    <div class="modal-card">
-      <div class="modal-head">
-        <h3>⚡ Potenziamenti (🔋 <span id="shop-bat">0</span>)</h3>
-        <button class="icon-btn" onclick="closeModals()" style="width:34px;height:34px;font-size:14px">✕</button>
-      </div>
-      <div id="shop-list" class="modal-body"></div>
-    </div>
-  </div>
-
-  <!-- ACHIEVEMENTS MODAL -->
-  <div id="ach-modal" class="overlay overlay-solid hidden">
-    <div class="modal-card">
-      <div class="modal-head">
-        <h3>🎖️ Obiettivi</h3>
-        <button class="icon-btn" onclick="closeModals()" style="width:34px;height:34px;font-size:14px">✕</button>
-      </div>
-      <div id="ach-list" class="modal-body"></div>
-    </div>
-  </div>
-
-  <!-- RULES MODAL -->
-  <div id="rules-modal" class="overlay overlay-solid hidden">
-    <div class="modal-card">
-      <div class="modal-head">
-        <h3>📖 Come si gioca</h3>
-        <button class="icon-btn" onclick="closeModals()" style="width:34px;height:34px;font-size:14px">✕</button>
-      </div>
-      <div class="modal-body" style="font-size:13px;color:#cbd5e1">
-        <div class="rule-box"><b style="color:#38bdf8">🎮 Comandi:</b> <b>Spazio / W / ↑</b> per saltare (anche Doppio Salto!). <b>S / ↓</b> per scivolare sotto gli ostacoli alti o atterrare veloce. Su mobile puoi anche fare swipe su/giù.</div>
-        <div class="rule-box"><b style="color:#fb7185">🩴 Attenzione alle Ciabatte &amp; Ostacoli Alti:</b> Quando vedi <b>⚠️🩴</b> sta arrivando una ciabatta volante! Scivola sotto cartelli, rami, stendini e ciabatte.</div>
-        <div class="rule-box"><b style="color:#34d399">⚡ Power-Up &amp; Mollette/Trampolini:</b> Prendi <b>📱 5G Turbo</b> per sfrecciare, <b>☕ Caffè</b> per spaccare gli ostacoli, <b>💯 Voto 10</b> per calmare Clizia e <b>🔋 Batterie</b> per alzare la combo e comprare potenziamenti!</div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<div id="controls-bar">
-  <button id="pad-slide" class="pad-btn pad-slide">⬇️ SCIVOLA</button>
-  <div class="controls-hint">
-    <b>[SPAZIO / W / ↑]</b> Salta (x2) • <b>[S / ↓]</b> Scivola • <b>[P]</b> Pausa
-  </div>
-  <button id="pad-jump" class="pad-btn pad-jump">⬆️ SALTA (x2)</button>
-</div>
 
 <script>
-(() => {
-  // =========================================================
-  // 1. AUDIO SYNTH ENGINE
-  // =========================================================
-  class SoundEngine {
+/**
+ * SCAPPA DA CLIZIA - Motore di Gioco Completo HTML5 Canvas + Web Audio API
+ * Protagonista: Gabriello (basato sulla foto: capelli castani, occhiali blu scuro, felpa nera con cappuccio e patch bianca, tuta bordeaux SEVEN 67, smartphone)
+ * Antagonista: Mamma Clizia (capelli castani, grembiule, mestolo/ciabatta, fumetti iconici)
+ */
+
+// ==========================================
+// 1. SISTEMA AUDIO SINTETIZZATO (WEB AUDIO API)
+// ==========================================
+class SoundEngine {
     constructor() {
-      this.ctx = null;
-      this.enabled = true;
-      this.musicTimer = null;
-      this.step = 0;
-      this.playing = false;
+        this.ctx = null;
+        this.enabled = true;
+        this.bgmInterval = null;
+        this.bgmStep = 0;
+        this.isPlayingMusic = false;
     }
+
     init() {
-      if (!this.ctx) {
-        const AC = window.AudioContext || window.webkitAudioContext;
-        this.ctx = new AC();
-      }
-      if (this.ctx.state === 'suspended') this.ctx.resume();
+        if (!this.ctx) {
+            const AudioContext = window.AudioContext || window.webkitAudioContext;
+            this.ctx = new AudioContext();
+        }
+        if (this.ctx.state === 'suspended') {
+            this.ctx.resume();
+        }
     }
+
     toggle() {
-      this.enabled = !this.enabled;
-      if (!this.enabled) this.stopMusic();
-      else if (state === 'PLAYING' && !paused) this.startMusic();
-      return this.enabled;
+        this.enabled = !this.enabled;
+        if (!this.enabled) {
+            this.stopMusic();
+        } else if (gameState === 'PLAYING' && !isPaused) {
+            this.startMusic();
+        }
+        return this.enabled;
     }
-    tone(freq, type, dur, vol = 0.12, endFreq = null) {
-      if (!this.enabled) return;
-      this.init();
-      const t = this.ctx.currentTime;
-      const osc = this.ctx.createOscillator();
-      const g = this.ctx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, t);
-      if (endFreq) osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), t + dur);
-      g.gain.setValueAtTime(vol, t);
-      g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-      osc.connect(g); g.connect(this.ctx.destination);
-      osc.start(t); osc.stop(t + dur);
+
+    playTone(freq, type, duration, vol = 0.15, slideTo = null) {
+        if (!this.enabled) return;
+        this.init();
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideTo) {
+            osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
+        }
+
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        osc.start(now);
+        osc.stop(now + duration);
     }
-    jump(dbl) { this.tone(dbl ? 430 : 250, dbl ? 'sine' : 'triangle', 0.16, 0.15, dbl ? 880 : 540); }
-    slide() { this.tone(220, 'sawtooth', 0.12, 0.06, 90); }
-    bounce() { this.tone(280, 'sine', 0.25, 0.18, 920); }
-    stepSfx() { this.tone(95, 'triangle', 0.03, 0.03, 55); }
-    nearMiss() { this.tone(760, 'sine', 0.11, 0.09, 1180); }
-    warn() { this.tone(900, 'square', 0.06, 0.05, 650); }
-    hit() { this.tone(150, 'sawtooth', 0.22, 0.2, 42); setTimeout(() => this.tone(100, 'square', 0.18, 0.16, 38), 50); }
-    smash() { this.tone(620, 'square', 0.12, 0.15, 160); }
-    shout() { this.tone(470, 'sawtooth', 0.1, 0.08, 570); setTimeout(() => this.tone(540, 'sawtooth', 0.12, 0.08, 350), 90); }
-    collect(kind) {
-      if (kind === 'battery') this.tone(680, 'sine', 0.08, 0.1, 1020);
-      else if (kind === 'phone') { this.tone(587, 'sine', 0.08, 0.15); setTimeout(() => this.tone(880, 'sine', 0.16, 0.16), 60); }
-      else if (kind === 'coffee') { [440, 554, 659].forEach((n, i) => setTimeout(() => this.tone(n, 'square', 0.09, 0.11), i * 55)); }
-      else if (kind === 'grade10') { [523, 659, 784, 1046].forEach((n, i) => setTimeout(() => this.tone(n, 'triangle', 0.13, 0.15), i * 65)); }
+
+    playJump(isDouble = false) {
+        if (isDouble) {
+            this.playTone(380, 'sine', 0.22, 0.18, 760);
+        } else {
+            this.playTone(240, 'triangle', 0.18, 0.18, 520);
+        }
     }
-    ach() { [523, 659, 784, 1046, 1318].forEach((n, i) => setTimeout(() => this.tone(n, 'sine', 0.14, 0.13), i * 60)); }
-    gameOver() {
-      this.stopMusic();
-      [392, 370, 349, 330, 261].forEach((n, i) => setTimeout(() => this.tone(n, 'sawtooth', 0.2, 0.14), i * 130));
+
+    playSlide() {
+        this.playTone(220, 'sawtooth', 0.16, 0.08, 95);
     }
+
+    playStep() {
+        this.playTone(110, 'triangle', 0.04, 0.04, 60);
+    }
+
+    playCollect(type) {
+        if (type === 'phone') {
+            this.playTone(587.33, 'sine', 0.1, 0.16);
+            setTimeout(() => this.playTone(880, 'sine', 0.18, 0.18), 70);
+        } else if (type === 'coffee') {
+            this.playTone(440, 'square', 0.09, 0.12);
+            setTimeout(() => this.playTone(554.37, 'square', 0.09, 0.12), 65);
+            setTimeout(() => this.playTone(659.25, 'square', 0.18, 0.15), 130);
+        } else if (type === 'grade10') {
+            this.playTone(523.25, 'triangle', 0.1, 0.18);
+            setTimeout(() => this.playTone(659.25, 'triangle', 0.1, 0.18), 80);
+            setTimeout(() => this.playTone(783.99, 'triangle', 0.1, 0.18), 160);
+            setTimeout(() => this.playTone(1046.5, 'triangle', 0.25, 0.2), 240);
+        }
+    }
+
+    playHit() {
+        this.playTone(150, 'sawtooth', 0.28, 0.25, 45);
+        setTimeout(() => this.playTone(110, 'square', 0.22, 0.2, 40), 60);
+    }
+
+    playShieldBreak() {
+        this.playTone(600, 'square', 0.15, 0.18, 180);
+    }
+
+    playCliziaShout() {
+        // Effetto vocale cartoon sintetizzato di rimprovero
+        this.playTone(460, 'sawtooth', 0.12, 0.11, 540);
+        setTimeout(() => this.playTone(520, 'sawtooth', 0.16, 0.11, 360), 110);
+    }
+
+    playGameOver() {
+        this.stopMusic();
+        const notes = [392, 369.99, 349.23, 329.63, 261.63];
+        notes.forEach((n, idx) => {
+            setTimeout(() => this.playTone(n, 'sawtooth', 0.25, 0.16), idx * 160);
+        });
+    }
+
     startMusic() {
-      if (!this.enabled || this.playing) return;
-      this.init();
-      this.playing = true;
-      this.step = 0;
-      const bass = [130.8, 130.8, 164.8, 196.0, 174.6, 174.6, 146.8, 196.0];
-      const lead = [523.2, 0, 659.2, 587.3, 523.2, 392.0, 440.0, 493.9];
-      const tick = () => {
-        if (!this.playing) return;
-        if (this.enabled && state === 'PLAYING' && !paused) {
-          const i = this.step % bass.length;
-          const mult = clizia.dist < 95 ? 1.12 : 1;
-          this.tone(bass[i] * mult, 'triangle', 0.12, 0.05);
-          if (lead[i]) this.tone(lead[i] * mult, 'sine', 0.1, 0.036);
-          this.step++;
-        }
-        this.musicTimer = setTimeout(tick, clizia.dist < 95 ? 140 : 175);
-      };
-      tick();
+        if (!this.enabled || this.isPlayingMusic) return;
+        this.init();
+        this.isPlayingMusic = true;
+        this.bgmStep = 0;
+
+        // Linea di basso e melodia arcade ritmata ed energica
+        const bassLine = [130.81, 130.81, 164.81, 196.00, 174.61, 174.61, 146.83, 196.00];
+        const leadLine = [523.25, 0, 659.25, 587.33, 523.25, 392.00, 440.00, 493.88];
+
+        this.bgmInterval = setInterval(() => {
+            if (!this.enabled || gameState !== 'PLAYING' || isPaused) return;
+            const step = this.bgmStep % bassLine.length;
+            this.playTone(bassLine[step], 'triangle', 0.14, 0.06);
+            if (leadLine[step] > 0) {
+                this.playTone(leadLine[step], 'sine', 0.12, 0.045);
+            }
+            this.bgmStep++;
+        }, 190);
     }
+
     stopMusic() {
-      this.playing = false;
-      clearTimeout(this.musicTimer);
+        this.isPlayingMusic = false;
+        if (this.bgmInterval) {
+            clearInterval(this.bgmInterval);
+            this.bgmInterval = null;
+        }
     }
-  }
-  const sfx = new SoundEngine();
+}
 
-  // =========================================================
-  // 2. CANVAS & PERSISTENCE
-  // =========================================================
-  const canvas = document.getElementById('gameCanvas');
-  const ctx = canvas.getContext('2d');
-  const W = 960, H = 540, GROUND = 446;
+const sound = new SoundEngine();
 
-  function resize() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = W * dpr;
-    canvas.height = H * dpr;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const shell = document.getElementById('stage-shell');
-    const scale = Math.min(shell.clientWidth / W, shell.clientHeight / H) || 1;
-    canvas.style.width = Math.round(W * scale) + 'px';
-    canvas.style.height = Math.round(H * scale) + 'px';
-  }
+// ==========================================
+// 2. CONFIGURAZIONE E STATO GLOBALE DEL GIOCO
+// ==========================================
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
 
-  const LS_BEST = 'clizia_v2_best';
-  const LS_BAT = 'clizia_v2_bat';
-  const LS_UPG = 'clizia_v2_upg';
-  const LS_ACH = 'clizia_v2_ach';
+// Risoluzione logica interna 16:9 nitida e scalabile
+const LOGICAL_WIDTH = 960;
+const LOGICAL_HEIGHT = 540;
+const GROUND_Y = 445;
 
-  let bestScore = parseInt(localStorage.getItem(LS_BEST) || '0', 10);
-  let totalBatteries = parseInt(localStorage.getItem(LS_BAT) || '0', 10);
-  let upgrades = JSON.parse(localStorage.getItem(LS_UPG) || '{"turbo":0,"shield":0,"magnet":0}');
-  let unlockedAch = new Set(JSON.parse(localStorage.getItem(LS_ACH) || '[]'));
+let gameState = 'MENU'; // 'MENU', 'PLAYING', 'GAMEOVER'
+let isPaused = false;
+let difficulty = 'normal'; // 'easy', 'normal', 'angry'
+let highScore = parseInt(localStorage.getItem('scappa_da_clizia_highscore') || '0', 10);
 
-  function savePersist() {
-    localStorage.setItem(LS_BEST, String(bestScore));
-    localStorage.setItem(LS_BAT, String(totalBatteries));
-    localStorage.setItem(LS_UPG, JSON.stringify(upgrades));
-    localStorage.setItem(LS_ACH, JSON.stringify([...unlockedAch]));
-  }
+const DIFFICULTIES = {
+    easy: {
+        label: 'Facile',
+        baseSpeed: 6.4,
+        maxSpeed: 11.5,
+        speedInc: 0.0007,
+        cliziaBaseDist: 230,
+        cliziaRecovery: 0.14,
+        hitPenalty: 58,
+        spawnIntervalMin: 75,
+        spawnIntervalMax: 125
+    },
+    normal: {
+        label: 'Normale',
+        baseSpeed: 7.8,
+        maxSpeed: 14.2,
+        speedInc: 0.0011,
+        cliziaBaseDist: 205,
+        cliziaRecovery: 0.095,
+        hitPenalty: 72,
+        spawnIntervalMin: 60,
+        spawnIntervalMax: 105
+    },
+    angry: {
+        label: 'Mamma Arrabbiata',
+        baseSpeed: 9.4,
+        maxSpeed: 17.0,
+        speedInc: 0.0015,
+        cliziaBaseDist: 175,
+        cliziaRecovery: 0.055,
+        hitPenalty: 88,
+        spawnIntervalMin: 48,
+        spawnIntervalMax: 85
+    }
+};
 
-  const UPGRADE_DEFS = [
-    { key: 'turbo', icon: '📱', name: 'Wi-Fi 5G Potenziato', desc: '+0.6s durata turbo per livello', costs: [15, 30, 50, 80, 120] },
-    { key: 'shield', icon: '☕', name: 'Caffè Doppio', desc: '+0.8s durata scudo per livello', costs: [15, 30, 50, 80, 120] },
-    { key: 'magnet', icon: '🧲', name: 'Calamita Batterie', desc: 'Attira le batterie vicine', costs: [20, 40, 65, 100, 150] }
-  ];
+// Variabili di partita
+let score = 0;
+let distance = 0;
+let gameSpeed = 7.8;
+let frameCount = 0;
+let screenShake = 0;
+let bgScroll = 0;
+let environmentBlend = 0; // 0 = Scuola, 1 = Casa
 
-  const ACH_DEFS = [
-    { id: 'd300', icon: '🏃', name: 'Fuori da Scuola', desc: 'Raggiungi 300m in una corsa' },
-    { id: 'd900', icon: '🌙', name: 'Fuga Notturna', desc: 'Raggiungi 900m in una corsa' },
-    { id: 'c5', icon: '🔥', name: 'Inarrestabile', desc: 'Raggiungi Combo x5' },
-    { id: 'slip5', icon: '🩴', name: 'Riflessi Ninja', desc: 'Schiva 5 ciabatte in una corsa' },
-    { id: 'g3', icon: '💯', name: 'Secchione', desc: 'Raccogli 3 Voti 10 in una corsa' },
-    { id: 'ang1500', icon: '🤬', name: 'Sfida Clizia', desc: '1500 punti in Mamma Arrabbiata' }
-  ];
+// Frasi di Clizia e Gabriello
+const CLIZIA_SHOUTS = [
+    "GABRIELLO!!",
+    "METTI VIA QUEL TELEFONO!",
+    "HAI FATTO I COMPITI?!",
+    "NON CORRERE IN CASA!",
+    "GUARDA CHE TI PRENDO!",
+    "BASTA VIDEOGIOCHI!",
+    "VIENI SUBITO QUI!"
+];
 
-  function unlockAch(id) {
-    if (unlockedAch.has(id)) return;
-    const def = ACH_DEFS.find(a => a.id === id);
-    if (!def) return;
-    unlockedAch.add(id);
-    savePersist();
-    updateMenuStats();
-    sfx.ach();
-    const t = document.getElementById('ach-toast');
-    document.getElementById('ach-toast-ico').textContent = def.icon;
-    document.getElementById('ach-toast-name').textContent = def.name;
-    t.classList.remove('hidden');
-    clearTimeout(t._id);
-    t._id = setTimeout(() => t.classList.add('hidden'), 3000);
-  }
+const GABRIELLO_QUOTES = [
+    "Un altro livello e spengo!",
+    "Ho quasi finito!",
+    "Mamma aspetta!",
+    "C'è il Wi-Fi qui!",
+    "Non mi prenderai mai!"
+];
 
-  // =========================================================
-  // 3. GAME STATE & DIFFICULTY
-  // =========================================================
-  let state = 'MENU';
-  let paused = false;
-  let difficulty = 'normal';
+const GAMEOVER_QUOTES = [
+    "\"Niente telefono per una settimana! E fila a studiare matematica!\"",
+    "\"Te l'avevo detto di mettere via quello smartphone!\"",
+    "\"Preso! Adesso sistemi tutta la camera da cima a fondo!\"",
+    "\"Fine della ricreazione, Gabriello! Dammi subito quel telefono!\""
+];
 
-  const DIFFS = {
-    easy:   { base: 6.6, max: 12.6, inc: 0.00075, cliziaBase: 235, rec: 0.15, pen: 54, minGap: 72, maxGap: 118 },
-    normal: { base: 8.0, max: 15.2, inc: 0.0011,  cliziaBase: 205, rec: 0.095, pen: 68, minGap: 56, maxGap: 98 },
-    angry:  { base: 9.6, max: 17.8, inc: 0.0015,  cliziaBase: 178, rec: 0.055, pen: 84, minGap: 45, maxGap: 80 }
-  };
-
-  const ZONES = [
-    { name: '🏫 Scuola', banner: '🏫 Corridoio della Scuola' },
-    { name: '🏀 Cortile', banner: '🏀 Cortile & Strada' },
-    { name: '🏠 Casa', banner: '🏠 Salotto di Casa' },
-    { name: '🌙 Notte', banner: '🌙 Fuga Notturna' }
-  ];
-
-  const CLIZIA_LINES = [
-    'GABRIELLO!!', 'METTI VIA QUEL TELEFONO!', 'HAI FATTO I COMPITI?!',
-    'NON CORRERE IN CASA!', 'GUARDA CHE TI PRENDO!', 'BASTA VIDEOGIOCHI!'
-  ];
-  const GO_LINES = [
-    '"Niente telefono per una settimana! E fila a fare i compiti!"',
-    '"Te l\'avevo detto di posare quello smartphone!"',
-    '"Preso! Adesso sistemi tutta la camera da cima a fondo!"',
-    '"Fine della ricreazione, Gabriello!"'
-  ];
-
-  let score = 0, dist = 0, speed = 8.0, frame = 0, scroll = 0;
-  let zone = 0, shake = 0, hitstop = 0;
-  let combo = 1, comboTimer = 0, maxCombo = 1;
-  let runBatteries = 0, slippersDodged = 0, grade10s = 0;
-  let nextSpawn = 60, rageCooldown = 480;
-
-  let obstacles = [], items = [], warnings = [], particles = [], popups = [], ghosts = [];
-
-  // =========================================================
-  // 4. PLAYER (GABRIELLO) & ANTAGONIST (CLIZIA)
-  // =========================================================
-  const gab = {
-    x: 295, y: GROUND, vy: 0,
-    jumps: 2, coyote: 0, jumpBuf: 0,
-    sliding: false, runCycle: 0, spin: 0,
-    sx: 1, sy: 1,
-    shield: 0, turbo: 0, hurt: 0,
-    speech: '', speechT: 0,
+// ==========================================
+// 3. ENTITÀ DI GIOCO (GABRIELLO, CLIZIA, OSTACOLI, POWER-UP)
+// ==========================================
+const gabriello = {
+    x: 290,
+    y: GROUND_Y,
+    vy: 0,
+    width: 48,
+    height: 92,
+    gravity: 0.78,
+    jumpForce: -14.8,
+    jumpsLeft: 2,
+    isSliding: false,
+    slideTimer: 0,
+    runCycle: 0,
+    invincibleTimer: 0, // Scudo Caffè/Energy
+    turboTimer: 0,      // Scatto Wi-Fi/Smartphone
+    hurtTimer: 0,
+    speechText: "",
+    speechTimer: 0,
 
     reset() {
-      this.x = 295; this.y = GROUND; this.vy = 0;
-      this.jumps = 2; this.coyote = 0; this.jumpBuf = 0;
-      this.sliding = false; this.runCycle = 0; this.spin = 0;
-      this.sx = 1; this.sy = 1;
-      this.shield = 0; this.turbo = 0; this.hurt = 0;
-      this.speech = 'Viaaa! 📱'; this.speechT = 85;
+        this.x = 295;
+        this.y = GROUND_Y;
+        this.vy = 0;
+        this.jumpsLeft = 2;
+        this.isSliding = false;
+        this.slideTimer = 0;
+        this.runCycle = 0;
+        this.invincibleTimer = 0;
+        this.turboTimer = 0;
+        this.hurtTimer = 0;
+        this.speechText = "Viaaa! 📱";
+        this.speechTimer = 90;
     },
-    requestJump() { this.jumpBuf = 8; },
-    execJump() {
-      if (this.jumps > 0 || this.coyote > 0) {
-        const dbl = this.jumps === 1 && this.coyote <= 0;
-        this.vy = dbl ? -13.6 : -14.8;
-        this.jumps = dbl ? 0 : 1;
-        this.coyote = 0;
-        this.jumpBuf = 0;
-        this.sliding = false;
-        this.sx = 0.84; this.sy = 1.18;
-        if (dbl) this.spin = 0.01;
-        sfx.jump(dbl);
-        spawnDust(this.x + 20, this.y, dbl ? 12 : 6, dbl ? '#38bdf8' : '#e2e8f0');
-      }
+
+    jump() {
+        if (this.jumpsLeft > 0) {
+            const isDouble = this.jumpsLeft === 1;
+            this.vy = isDouble ? this.jumpForce * 0.92 : this.jumpForce;
+            this.jumpsLeft--;
+            this.isSliding = false;
+            sound.playJump(isDouble);
+            spawnDust(this.x + 20, this.y, isDouble ? 10 : 6, isDouble ? '#38bdf8' : '#e2e8f0');
+        }
     },
-    slide(on) {
-      if (on) {
-        if (this.y < GROUND) this.vy += 13;
-        if (!this.sliding) { sfx.slide(); this.sx = 1.18; this.sy = 0.82; }
-        this.sliding = true;
-      } else {
-        this.sliding = false;
-      }
+
+    setSlide(active) {
+        if (active) {
+            if (this.y < GROUND_Y) {
+                // Fast-fall se è in aria
+                this.vy += 12;
+            }
+            if (!this.isSliding) {
+                sound.playSlide();
+            }
+            this.isSliding = true;
+        } else {
+            this.isSliding = false;
+        }
     },
+
     update() {
-      if (this.jumpBuf > 0) {
-        this.jumpBuf--;
-        this.execJump();
-      }
-      this.vy += 0.78;
-      this.y += this.vy;
-      this.sx += (1 - this.sx) * 0.2;
-      this.sy += (1 - this.sy) * 0.2;
+        // Fisica verticale
+        this.vy += this.gravity;
+        this.y += this.vy;
 
-      if (this.y >= GROUND) {
-        if (this.vy > 4.5) {
-          spawnDust(this.x + 20, GROUND, 6, '#cbd5e1');
-          this.sx = 1.2; this.sy = 0.82;
+        if (this.y >= GROUND_Y) {
+            if (this.vy > 4) {
+                spawnDust(this.x + 20, GROUND_Y, 5, '#cbd5e1');
+            }
+            this.y = GROUND_Y;
+            this.vy = 0;
+            this.jumpsLeft = 2;
         }
-        this.y = GROUND; this.vy = 0;
-        this.jumps = 2; this.coyote = 6; this.spin = 0;
-      } else {
-        if (this.coyote > 0) this.coyote--;
-        if (this.spin > 0) {
-          this.spin += 0.3;
-          if (this.spin >= Math.PI * 2) this.spin = 0;
-        }
-      }
 
-      if (this.y === GROUND && !this.sliding) {
-        const p = Math.floor(this.runCycle / Math.PI);
-        this.runCycle += speed * 0.046;
-        if (Math.floor(this.runCycle / Math.PI) !== p && state === 'PLAYING') {
-          sfx.stepSfx();
-          if (frame % 2 === 0) spawnDust(this.x + 12, GROUND, 2, 'rgba(255,255,255,0.4)');
+        // Ciclo corsa
+        if (this.y === GROUND_Y && !this.isSliding) {
+            const prevStep = Math.floor(this.runCycle / Math.PI);
+            this.runCycle += gameSpeed * 0.045;
+            const currStep = Math.floor(this.runCycle / Math.PI);
+            if (prevStep !== currStep && gameState === 'PLAYING') {
+                sound.playStep();
+                if (frameCount % 2 === 0) {
+                    spawnDust(this.x + 12, GROUND_Y, 2, 'rgba(255,255,255,0.45)');
+                }
+            }
         }
-      }
 
-      if (this.shield > 0) this.shield--;
-      if (this.turbo > 0) {
-        this.turbo--;
-        if (frame % 2 === 0) {
-          ghosts.push({ x: this.x, y: this.y, sliding: this.sliding, alpha: 0.42 });
-          spawnParticles(this.x, this.y - 44, 2, '#38bdf8', -5, 0);
+        // Timer power-up e stati
+        if (this.invincibleTimer > 0) this.invincibleTimer--;
+        if (this.turboTimer > 0) {
+            this.turboTimer--;
+            if (frameCount % 2 === 0) {
+                spawnParticles(this.x, this.y - 45, 2, '#38bdf8', -4, 0);
+            }
         }
-      }
-      if (this.hurt > 0) this.hurt--;
-      if (this.speechT > 0) this.speechT--;
+        if (this.hurtTimer > 0) this.hurtTimer--;
+        if (this.speechTimer > 0) this.speechTimer--;
     },
-    hitbox() {
-      return this.sliding
-        ? { x: this.x + 4, y: this.y - 42, w: 56, h: 42 }
-        : { x: this.x + 11, y: this.y - 82, w: 30, h: 82 };
-    }
-  };
 
-  const clizia = {
-    x: 85, y: GROUND, dist: 205, runCycle: 0, arm: 0,
-    speech: 'GABRIELLO!!', speechT: 100,
+    getHitbox() {
+        if (this.isSliding) {
+            return {
+                x: this.x + 4,
+                y: this.y - 44,
+                w: 56,
+                h: 44
+            };
+        }
+        return {
+            x: this.x + 10,
+            y: this.y - 84,
+            w: 32,
+            h: 84
+        };
+    }
+};
+
+const clizia = {
+    x: 85,
+    y: GROUND_Y,
+    distanceBehind: 205, // Distanza in pixel da Gabriello (<= 35 = Game Over)
+    runCycle: 0,
+    armAngle: 0,
+    speechText: "GABRIELLO!!",
+    speechTimer: 120,
+    throwCooldown: 180,
+
     reset() {
-      this.dist = DIFFS[difficulty].cliziaBase;
-      this.x = gab.x - this.dist;
-      this.runCycle = 0;
-      this.speech = 'GABRIELLO!!'; this.speechT = 100;
+        const cfg = DIFFICULTIES[difficulty];
+        this.distanceBehind = cfg.cliziaBaseDist;
+        this.x = gabriello.x - this.distanceBehind;
+        this.y = GROUND_Y;
+        this.runCycle = 0;
+        this.speechText = "GABRIELLO!!";
+        this.speechTimer = 110;
+        this.throwCooldown = 190;
     },
-    say(txt, dur = 100) {
-      this.speech = txt; this.speechT = dur;
-      if (state === 'PLAYING') sfx.shout();
+
+    say(text, duration = 110) {
+        this.speechText = text;
+        this.speechTimer = duration;
+        if (gameState === 'PLAYING') {
+            sound.playCliziaShout();
+        }
     },
+
     update() {
-      const cfg = DIFFS[difficulty];
-      if (gab.turbo > 0) this.dist = Math.min(285, this.dist + 0.6);
-      else if (this.dist < cfg.cliziaBase) this.dist += cfg.rec;
-      else if (this.dist > cfg.cliziaBase) this.dist -= 0.12;
+        const cfg = DIFFICULTIES[difficulty];
 
-      if (difficulty === 'angry' && gab.turbo <= 0) this.dist -= 0.032;
+        // Se Gabriello ha turbo attivo, Clizia resta più indietro
+        if (gabriello.turboTimer > 0) {
+            this.distanceBehind = Math.min(285, this.distanceBehind + 0.55);
+        } else {
+            // Recupero graduale della distanza se Gabriello non colpisce ostacoli
+            if (this.distanceBehind < cfg.cliziaBaseDist) {
+                this.distanceBehind += cfg.cliziaRecovery;
+            } else if (this.distanceBehind > cfg.cliziaBaseDist) {
+                this.distanceBehind -= 0.12;
+            }
+        }
 
-      this.x = gab.x - this.dist;
-      this.runCycle += speed * 0.054;
-      this.arm = Math.sin(this.runCycle * 1.4) * 0.65;
+        // In modalità Mamma Arrabbiata mette costantemente un po' di pressione
+        if (difficulty === 'angry' && gabriello.turboTimer <= 0) {
+            this.distanceBehind -= 0.03;
+        }
 
-      if (this.dist < 100 && frame % 8 === 0) {
-        spawnParticles(this.x + 25, this.y - 98, 1, '#fb7185', -1, -2);
-      }
-      if (this.speechT > 0) this.speechT--;
-      else if (Math.random() < 0.006 && state === 'PLAYING') {
-        this.say(CLIZIA_LINES[Math.floor(Math.random() * CLIZIA_LINES.length)], 105);
-      }
-      if (this.dist <= 36 && state === 'PLAYING') endGame();
+        this.x = gabriello.x - this.distanceBehind;
+        this.runCycle += gameSpeed * 0.052;
+        this.armAngle = Math.sin(this.runCycle * 1.4) * 0.65;
+
+        if (this.speechTimer > 0) {
+            this.speechTimer--;
+        } else if (Math.random() < 0.006 && gameState === 'PLAYING') {
+            const phrase = CLIZIA_SHOUTS[Math.floor(Math.random() * CLIZIA_SHOUTS.length)];
+            this.say(phrase, 115);
+        }
+
+        // Controllo cattura!
+        if (this.distanceBehind <= 36 && gameState === 'PLAYING') {
+            triggerGameOver();
+        }
     }
-  };
+};
 
-  // =========================================================
-  // 5. CHARACTER DRAWING (EXACT GABRIELLO & CLIZIA)
-  // =========================================================
-  function drawGabriello(x, y, scale, opts = {}) {
+let obstacles = [];
+let collectibles = [];
+let particles = [];
+let floatingTexts = [];
+let nextSpawnTimer = 70;
+
+// ==========================================
+// 4. DISEGNO DETTAGLIATO DEI PERSONAGGI (CANVAS VECTOR ART)
+// ==========================================
+
+/**
+ * Disegna Gabriello fedele alla foto allegata:
+ * - Capelli castani/marroni corti con ciuffo laterale
+ * - Occhiali con montatura blu scuro
+ * - Felpa nera con cappuccio, cordini e piccolo logo rettangolare bianco sul petto
+ * - Pantaloni della tuta bordeaux/rosso scuro con scritta verticale "SEVEN 67" bianca
+ * - Smartphone in mano con schermo luminoso!
+ */
+function drawGabriello(ctx, x, y, scale = 1, state = {}) {
     ctx.save();
     ctx.translate(x, y);
     ctx.scale(scale, scale);
 
-    if (opts.hurt && Math.floor(frame / 3) % 2 === 0) ctx.globalAlpha = 0.55;
+    const isSliding = state.isSliding || false;
+    const runCycle = state.runCycle || 0;
+    const isAirborne = state.isAirborne || false;
+    const invincible = state.invincible || false;
+    const turbo = state.turbo || false;
+    const hurt = state.hurt || false;
 
-    if (opts.shield) {
-      ctx.save();
-      const p = 1 + Math.sin(frame * 0.25) * 0.06;
-      ctx.beginPath();
-      ctx.ellipse(24, opts.sliding ? -22 : -46, 46 * p, (opts.sliding ? 30 : 56) * p, 0, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(251, 191, 36, 0.22)';
-      ctx.fill();
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = '#fbbf24';
-      ctx.setLineDash([8, 5]);
-      ctx.stroke();
-      ctx.restore();
+    // Effetto lampeggio se colpito
+    if (hurt && Math.floor(frameCount / 3) % 2 === 0) {
+        ctx.globalAlpha = 0.55;
     }
 
-    if (opts.turbo) {
-      ctx.save();
-      ctx.fillStyle = 'rgba(56, 189, 248, 0.25)';
-      ctx.beginPath();
-      ctx.ellipse(16, opts.sliding ? -22 : -46, 54, opts.sliding ? 26 : 50, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
+    // Aura Scudo Energy Drink / Caffè
+    if (invincible) {
+        ctx.save();
+        const pulse = 1 + Math.sin(frameCount * 0.25) * 0.06;
+        ctx.beginPath();
+        ctx.ellipse(24, isSliding ? -22 : -46, 46 * pulse, (isSliding ? 30 : 56) * pulse, 0, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(251, 191, 36, 0.22)';
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#fbbf24';
+        ctx.setLineDash([8, 5]);
+        ctx.stroke();
+        ctx.restore();
     }
 
-    // Dynamic ground shadow (scales with jump height)
-    const heightAbove = Math.max(0, GROUND - y);
-    const shScale = Math.max(0.35, 1 - heightAbove / 220);
+    // Aura Scatto Wi-Fi / Smartphone
+    if (turbo) {
+        ctx.save();
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.25)';
+        ctx.beginPath();
+        ctx.ellipse(15, isSliding ? -22 : -46, 52, isSliding ? 26 : 50, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+    }
+
+    // Ombra a terra
+    if (!isAirborne) {
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
+        ctx.beginPath();
+        ctx.ellipse(24, 2, isSliding ? 34 : 24, 6, 0, 0, Math.PI * 2);
+        ctx.fill();
+    }
+
+    if (isSliding) {
+        // --- POSA SCIVOLATA ---
+        ctx.translate(25, -20);
+        ctx.rotate(-0.35);
+
+        // Gambe distese in avanti (tuta bordeaux SEVEN 67)
+        ctx.fillStyle = '#6d1924';
+        ctx.beginPath();
+        ctx.roundRect(-10, -4, 48, 16, 8);
+        ctx.fill();
+        ctx.strokeStyle = '#3b0910';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Scritta SEVEN 67 sulla gamba
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '900 7px Nunito, sans-serif';
+        ctx.fillText('SEVEN', 6, 4);
+        ctx.fillStyle = '#cbd5e1';
+        ctx.fillText('67', 12, 10);
+
+        // Scarpa sneaker
+        ctx.fillStyle = '#f8fafc';
+        ctx.beginPath();
+        ctx.roundRect(34, -5, 16, 14, 5);
+        ctx.fill();
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(34, 6, 16, 3);
+
+        // Busto felpa nera
+        ctx.fillStyle = '#1c1e22';
+        ctx.beginPath();
+        ctx.roundRect(-28, -14, 34, 24, 10);
+        ctx.fill();
+
+        // Cappuccio dietro
+        ctx.fillStyle = '#141518';
+        ctx.beginPath();
+        ctx.arc(-30, -6, 11, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Testa e occhiali
+        drawGabrielloHead(ctx, -18, -24, 0.25);
+
+        // Braccio con Smartphone tenuto stretto anche in scivolata!
+        ctx.fillStyle = '#1c1e22';
+        ctx.beginPath();
+        ctx.roundRect(-14, -4, 22, 10, 5);
+        ctx.fill();
+
+        // Smartphone
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(7, -8, 6, 12);
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillRect(8, -7, 4, 10);
+
+        ctx.restore();
+        return;
+    }
+
+    // --- POSA CORSA / SALTO ---
+    const bounce = isAirborne ? 0 : Math.abs(Math.sin(runCycle)) * 4;
+    const legAngle1 = isAirborne ? 0.45 : Math.sin(runCycle) * 0.75;
+    const legAngle2 = isAirborne ? -0.35 : -Math.sin(runCycle) * 0.75;
+
+    ctx.translate(0, -bounce);
+
+    // 1. Gamba Posteriore (Tuta Bordeaux)
     ctx.save();
-    ctx.translate(24, heightAbove + 2);
-    ctx.fillStyle = `rgba(0, 0, 0, ${0.32 * shScale})`;
+    ctx.translate(22, -38);
+    ctx.rotate(legAngle2);
+    ctx.fillStyle = '#52111a';
     ctx.beginPath();
-    ctx.ellipse(0, 0, (opts.sliding ? 34 : 25) * shScale, 6 * shScale, 0, 0, Math.PI * 2);
+    ctx.roundRect(-7, 0, 14, 28, 6);
+    ctx.fill();
+    // Scarpa
+    ctx.fillStyle = '#cbd5e1';
+    ctx.beginPath();
+    ctx.roundRect(-6, 25, 20, 11, 5);
     ctx.fill();
     ctx.restore();
 
-    ctx.scale(opts.sx || 1, opts.sy || 1);
-
-    if (opts.spin > 0) {
-      ctx.translate(24, -46);
-      ctx.rotate(opts.spin);
-      ctx.translate(-24, 46);
-    }
-
-    if (opts.sliding) {
-      ctx.translate(25, -20);
-      ctx.rotate(-0.35);
-
-      ctx.fillStyle = '#6d1924';
-      ctx.beginPath(); ctx.roundRect(-10, -4, 48, 16, 8); ctx.fill();
-      ctx.strokeStyle = '#3b0910'; ctx.lineWidth = 2; ctx.stroke();
-
-      ctx.fillStyle = '#ffffff'; ctx.font = '900 7px Nunito, sans-serif';
-      ctx.fillText('SEVEN', 6, 4);
-      ctx.fillStyle = '#cbd5e1'; ctx.fillText('67', 12, 10);
-
-      ctx.fillStyle = '#f8fafc';
-      ctx.beginPath(); ctx.roundRect(34, -5, 16, 14, 5); ctx.fill();
-      ctx.fillStyle = '#1e293b'; ctx.fillRect(34, 6, 16, 3);
-
-      ctx.fillStyle = '#1c1e22';
-      ctx.beginPath(); ctx.roundRect(-28, -14, 34, 24, 10); ctx.fill();
-      ctx.fillStyle = '#141518';
-      ctx.beginPath(); ctx.arc(-30, -6, 11, 0, Math.PI * 2); ctx.fill();
-
-      drawGabHead(-18, -24, 0.25);
-
-      ctx.fillStyle = '#1c1e22';
-      ctx.beginPath(); ctx.roundRect(-14, -4, 22, 10, 5); ctx.fill();
-      ctx.fillStyle = '#0f172a'; ctx.fillRect(7, -8, 6, 12);
-      ctx.fillStyle = '#38bdf8'; ctx.fillRect(8, -7, 4, 10);
-
-      ctx.restore();
-      return;
-    }
-
-    const rc = opts.rc || 0;
-    const bounce = opts.air ? 0 : Math.abs(Math.sin(rc)) * 4;
-    const leg1 = opts.air ? 0.45 : Math.sin(rc) * 0.75;
-    const leg2 = opts.air ? -0.35 : -Math.sin(rc) * 0.75;
-    ctx.translate(0, -bounce);
-
-    // Back leg
-    ctx.save();
-    ctx.translate(22, -38); ctx.rotate(leg2);
-    ctx.fillStyle = '#52111a';
-    ctx.beginPath(); ctx.roundRect(-7, 0, 14, 28, 6); ctx.fill();
-    ctx.fillStyle = '#cbd5e1';
-    ctx.beginPath(); ctx.roundRect(-6, 25, 20, 11, 5); ctx.fill();
-    ctx.restore();
-
-    // Hood
+    // 2. Cappuccio posteriore della felpa nera
     ctx.fillStyle = '#111215';
-    ctx.beginPath(); ctx.ellipse(9, -66, 12, 14, -0.3, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = '#2d3138'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(9, -66, 12, 14, -0.3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#2d3138';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
 
-    // Hoodie body
+    // 3. Busto - Felpa Nera con cappuccio
     ctx.fillStyle = '#1c1e22';
-    ctx.beginPath(); ctx.roundRect(10, -72, 28, 38, 10); ctx.fill();
-    ctx.strokeStyle = '#0f1012'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.beginPath();
+    ctx.roundRect(10, -72, 28, 38, 10);
+    ctx.fill();
+    ctx.strokeStyle = '#0f1012';
+    ctx.lineWidth = 2;
+    ctx.stroke();
 
-    // White chest patch
-    ctx.fillStyle = '#f8fafc'; ctx.fillRect(28, -60, 7, 4);
+    // Piccolo logo/etichetta bianca sul petto (come nella foto!)
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillRect(28, -60, 7, 4);
 
-    // Drawstring
-    ctx.strokeStyle = '#2f333a'; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(31, -68); ctx.lineTo(33 + Math.sin(rc) * 2, -57); ctx.stroke();
+    // Cordini del cappuccio
+    ctx.strokeStyle = '#2f333a';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(31, -68);
+    ctx.lineTo(33, -57);
+    ctx.stroke();
 
-    // Front leg SEVEN 67
+    // 4. Gamba Anteriore (Tuta Bordeaux con scritta bianca 'SEVEN 67')
     ctx.save();
-    ctx.translate(23, -38); ctx.rotate(leg1);
+    ctx.translate(23, -38);
+    ctx.rotate(legAngle1);
     ctx.fillStyle = '#6d1924';
-    ctx.beginPath(); ctx.roundRect(-8, 0, 16, 29, 7); ctx.fill();
-    ctx.strokeStyle = '#420c13'; ctx.lineWidth = 1.8; ctx.stroke();
+    ctx.beginPath();
+    ctx.roundRect(-8, 0, 16, 29, 7);
+    ctx.fill();
+    ctx.strokeStyle = '#420c13';
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
 
+    // Scritta iconica 'SEVEN 67' sulla coscia
     ctx.save();
     ctx.translate(0, 13);
-    ctx.fillStyle = '#ffffff'; ctx.font = '900 6.5px Nunito, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '900 6.5px Nunito, sans-serif';
+    ctx.textAlign = 'center';
     ctx.fillText('SEVEN', 0, -2);
-    ctx.fillStyle = '#cbd5e1'; ctx.font = '900 7px Nunito, sans-serif';
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = '900 7px Nunito, sans-serif';
     ctx.fillText('67', 0, 5);
     ctx.restore();
 
+    // Scarpa sneaker bianca/nera
     ctx.fillStyle = '#ffffff';
-    ctx.beginPath(); ctx.roundRect(-6, 26, 22, 11, 5); ctx.fill();
-    ctx.fillStyle = '#1e293b'; ctx.fillRect(-6, 34, 22, 3);
+    ctx.beginPath();
+    ctx.roundRect(-6, 26, 22, 11, 5);
+    ctx.fill();
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(-6, 34, 22, 3);
     ctx.restore();
 
-    drawGabHead(25, -83, 0);
+    // 5. Testa di Gabriello (Capelli marroni + occhiali montatura blu scuro)
+    drawGabrielloHead(ctx, 25, -83, 0);
 
-    // Arm + Smartphone
+    // 6. Braccio Anteriore piegato che tiene lo SMARTPHONE mentre corre!
     ctx.save();
-    ctx.translate(22, -64); ctx.rotate(Math.sin(rc * 2) * 0.08);
+    ctx.translate(22, -64);
+    const armBob = Math.sin(runCycle * 2) * 0.08;
+    ctx.rotate(armBob);
+
+    // Manica felpa nera
     ctx.fillStyle = '#23262b';
-    ctx.beginPath(); ctx.roundRect(-5, 0, 11, 18, 5); ctx.fill();
-    ctx.beginPath(); ctx.roundRect(-2, 11, 20, 10, 5); ctx.fill();
+    ctx.beginPath();
+    ctx.roundRect(-5, 0, 11, 18, 5);
+    ctx.fill();
+    // Avambraccio verso il telefono
+    ctx.beginPath();
+    ctx.roundRect(-2, 11, 20, 10, 5);
+    ctx.fill();
+
+    // Mano
     ctx.fillStyle = '#f3c6a5';
-    ctx.beginPath(); ctx.arc(19, 15, 4.5, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath();
+    ctx.arc(19, 15, 4.5, 0, Math.PI * 2);
+    ctx.fill();
 
+    // SMARTPHONE (con bagliore schermo)
     ctx.save();
-    ctx.translate(21, 10); ctx.rotate(0.25);
-    // Smartphone screen glow
-    const phoneGlow = ctx.createRadialGradient(0, 0, 2, 0, 0, 24);
-    phoneGlow.addColorStop(0, 'rgba(56, 189, 248, 0.55)');
-    phoneGlow.addColorStop(1, 'rgba(56, 189, 248, 0)');
-    ctx.fillStyle = phoneGlow;
-    ctx.beginPath(); ctx.arc(0, 0, 24, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.roundRect(-2, -8, 6, 15, 2); ctx.fill();
-    ctx.fillStyle = '#38bdf8'; ctx.fillRect(-1, -6, 4, 11);
-    ctx.restore();
+    ctx.translate(21, 10);
+    ctx.rotate(0.25);
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath();
+    ctx.roundRect(-2, -8, 6, 15, 2);
+    ctx.fill();
+    // Schermo illuminato
+    ctx.fillStyle = '#38bdf8';
+    ctx.fillRect(-1, -6, 4, 11);
     ctx.restore();
 
-    // Sweat drop when Clizia is dangerously close
-    if (state === 'PLAYING' && clizia.dist < 105 && frame % 16 < 10) {
-      ctx.fillStyle = '#38bdf8';
-      ctx.beginPath();
-      ctx.arc(10, -86, 2.6, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
     ctx.restore();
-  }
+    ctx.restore();
+}
 
-  function drawGabHead(hx, hy, tilt) {
+function drawGabrielloHead(ctx, hx, hy, tilt = 0) {
     ctx.save();
-    ctx.translate(hx, hy); ctx.rotate(tilt);
+    ctx.translate(hx, hy);
+    ctx.rotate(tilt);
 
-    ctx.fillStyle = '#e8b490'; ctx.fillRect(-5, 6, 10, 8);
+    // Collo
+    ctx.fillStyle = '#e8b490';
+    ctx.fillRect(-5, 6, 10, 8);
+
+    // Viso (profilo/tre quarti verso destra)
     ctx.fillStyle = '#f3c6a5';
-    ctx.beginPath(); ctx.ellipse(1, 0, 13, 14, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(1, 0, 13, 14, 0, 0, Math.PI * 2);
+    ctx.fill();
 
+    // Naso caratteristico
     ctx.fillStyle = '#eab38f';
-    ctx.beginPath(); ctx.moveTo(12, -2); ctx.lineTo(17, 2); ctx.lineTo(12, 5); ctx.closePath(); ctx.fill();
-    ctx.beginPath(); ctx.arc(-8, 1, 3.5, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(12, -2);
+    ctx.lineTo(17, 2);
+    ctx.lineTo(12, 5);
+    ctx.closePath();
+    ctx.fill();
 
-    // Brown hair
+    // Orecchio
+    ctx.fillStyle = '#eab38f';
+    ctx.beginPath();
+    ctx.arc(-8, 1, 3.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Capelli CASTANI / MARRONI corti con ciuffo frontale (come nella foto!)
     ctx.fillStyle = '#4a3222';
     ctx.beginPath();
-    ctx.moveTo(-12, 2); ctx.quadraticCurveTo(-15, -15, 0, -16);
-    ctx.quadraticCurveTo(15, -17, 16, -6); ctx.quadraticCurveTo(9, -9, 3, -7);
-    ctx.quadraticCurveTo(-4, -9, -7, 3); ctx.closePath(); ctx.fill();
+    ctx.moveTo(-12, 2);
+    ctx.quadraticCurveTo(-15, -15, 0, -16);
+    ctx.quadraticCurveTo(15, -17, 16, -6);
+    ctx.quadraticCurveTo(9, -9, 3, -7);
+    ctx.quadraticCurveTo(-4, -9, -7, 3);
+    ctx.closePath();
+    ctx.fill();
 
-    ctx.strokeStyle = '#362317'; ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.moveTo(-4, -13); ctx.quadraticCurveTo(4, -13, 10, -9); ctx.stroke();
+    // Sfumatura ciocche marroni
+    ctx.strokeStyle = '#362317';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(-4, -13);
+    ctx.quadraticCurveTo(4, -13, 10, -9);
+    ctx.stroke();
 
-    // Dark blue glasses
-    ctx.strokeStyle = '#1e3a8a'; ctx.lineWidth = 2.4;
-    ctx.beginPath(); ctx.moveTo(-7, -1); ctx.lineTo(7, -2); ctx.stroke();
+    // OCCHIALI CON MONTATURA BLU SCURO (dettaglio chiave dalla foto!)
+    // Stanghetta blu dall'orecchio alla lente
+    ctx.strokeStyle = '#1e3a8a';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(-7, -1);
+    ctx.lineTo(7, -2);
+    ctx.stroke();
 
+    // Lente frontale
     ctx.fillStyle = 'rgba(224, 242, 254, 0.55)';
-    ctx.strokeStyle = '#1d4ed8'; ctx.lineWidth = 2.2;
-    ctx.beginPath(); ctx.roundRect(6, -6, 9, 7, 2); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = '#1d4ed8';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.roundRect(6, -6, 9, 7, 2);
+    ctx.fill();
+    ctx.stroke();
 
+    // Occhio dietro la lente
     ctx.fillStyle = '#1e293b';
-    ctx.beginPath(); ctx.arc(11, -2.5, 1.6, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath();
+    ctx.arc(11, -2.5, 1.6, 0, Math.PI * 2);
+    ctx.fill();
 
-    ctx.strokeStyle = '#9a5b40'; ctx.lineWidth = 1.6;
-    ctx.beginPath(); ctx.moveTo(8, 7); ctx.quadraticCurveTo(11, 8, 13, 6.5); ctx.stroke();
+    // Bocca concentrata / sorriso leggero
+    ctx.strokeStyle = '#9a5b40';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(8, 7);
+    ctx.quadraticCurveTo(11, 8, 13, 6.5);
+    ctx.stroke();
 
     ctx.restore();
-  }
+}
 
-  function drawClizia(x, y, scale, rc, arm) {
+/**
+ * Disegna Clizia (la mamma di Gabriello):
+ * - Capelli marroni/castani (caschetto mosso/legato)
+ * - Espressione severa/determinata con sopracciglia aggrottate
+ * - Grembiule da casa sopra maglietta e pantaloni comodi
+ * - Brandisce una ciabatta / mestolo pronta al lancio!
+ */
+function drawClizia(ctx, x, y, scale = 1, runCycle = 0, armAngle = 0) {
     ctx.save();
-    ctx.translate(x, y); ctx.scale(scale, scale);
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
 
-    ctx.fillStyle = 'rgba(0,0,0,0.28)';
-    ctx.beginPath(); ctx.ellipse(24, 2, 25, 6, 0, 0, Math.PI * 2); ctx.fill();
+    // Ombra a terra
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
+    ctx.beginPath();
+    ctx.ellipse(24, 2, 25, 6, 0, 0, Math.PI * 2);
+    ctx.fill();
 
-    const bounce = Math.abs(Math.sin(rc)) * 4.5;
-    const leg1 = Math.sin(rc) * 0.75, leg2 = -leg1;
+    const bounce = Math.abs(Math.sin(runCycle)) * 4.5;
+    const leg1 = Math.sin(runCycle) * 0.75;
+    const leg2 = -Math.sin(runCycle) * 0.75;
+
     ctx.translate(0, -bounce);
 
+    // 1. Gamba Posteriore
     ctx.save();
-    ctx.translate(22, -36); ctx.rotate(leg2);
-    ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.roundRect(-6, 0, 13, 27, 6); ctx.fill();
-    ctx.fillStyle = '#f43f5e'; ctx.beginPath(); ctx.roundRect(-5, 25, 18, 9, 4); ctx.fill();
+    ctx.translate(22, -36);
+    ctx.rotate(leg2);
+    ctx.fillStyle = '#1e293b';
+    ctx.beginPath();
+    ctx.roundRect(-6, 0, 13, 27, 6);
+    ctx.fill();
+    // Ciabatta ai piedi
+    ctx.fillStyle = '#f43f5e';
+    ctx.beginPath();
+    ctx.roundRect(-5, 25, 18, 9, 4);
+    ctx.fill();
     ctx.restore();
 
-    // Brown bob hair
+    // 2. Capelli Marroni posteriori (caschetto voluminoso castano)
     ctx.fillStyle = '#4e2f1e';
-    ctx.beginPath(); ctx.ellipse(16, -78, 17, 18, -0.15, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(16, -78, 17, 18, -0.15, 0, Math.PI * 2);
+    ctx.fill();
 
-    // Shirt & Apron
+    // 3. Busto - Maglia rosa/corallo + Grembiule azzurro/bianco
     ctx.fillStyle = '#e11d48';
-    ctx.beginPath(); ctx.roundRect(10, -72, 28, 38, 10); ctx.fill();
-    ctx.fillStyle = '#f8fafc';
-    ctx.beginPath(); ctx.roundRect(14, -66, 23, 36, 6); ctx.fill();
-    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2; ctx.stroke();
-    ctx.fillStyle = '#bae6fd'; ctx.fillRect(22, -46, 11, 9);
+    ctx.beginPath();
+    ctx.roundRect(10, -72, 28, 38, 10);
+    ctx.fill();
 
+    // Grembiule da casa con tasca
+    ctx.fillStyle = '#f8fafc';
+    ctx.beginPath();
+    ctx.roundRect(14, -66, 23, 36, 6);
+    ctx.fill();
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Tasca del grembiule
+    ctx.fillStyle = '#bae6fd';
+    ctx.fillRect(22, -46, 11, 9);
+
+    // 4. Gamba Anteriore
     ctx.save();
-    ctx.translate(23, -36); ctx.rotate(leg1);
-    ctx.fillStyle = '#334155'; ctx.beginPath(); ctx.roundRect(-7, 0, 14, 27, 6); ctx.fill();
-    ctx.fillStyle = '#fb7185'; ctx.beginPath(); ctx.roundRect(-5, 25, 19, 9, 4); ctx.fill();
+    ctx.translate(23, -36);
+    ctx.rotate(leg1);
+    ctx.fillStyle = '#334155';
+    ctx.beginPath();
+    ctx.roundRect(-7, 0, 14, 27, 6);
+    ctx.fill();
+    ctx.fillStyle = '#fb7185';
+    ctx.beginPath();
+    ctx.roundRect(-5, 25, 19, 9, 4);
+    ctx.fill();
     ctx.restore();
 
-    // Head
+    // 5. Testa di Clizia (Capelli marroni, espressione severa/arrabbiata)
     ctx.save();
     ctx.translate(25, -83);
-    ctx.fillStyle = '#f5cba7'; ctx.beginPath(); ctx.ellipse(1, 0, 13, 14, 0, 0, Math.PI * 2); ctx.fill();
+
+    // Viso
+    ctx.fillStyle = '#f5cba7';
+    ctx.beginPath();
+    ctx.ellipse(1, 0, 13, 14, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Capelli marroni frontali / frangia laterale
     ctx.fillStyle = '#5c3824';
     ctx.beginPath();
-    ctx.moveTo(-14, 6); ctx.quadraticCurveTo(-16, -16, 2, -16);
-    ctx.quadraticCurveTo(16, -15, 15, -4); ctx.quadraticCurveTo(6, -9, -3, -5);
-    ctx.quadraticCurveTo(-7, 2, -9, 10); ctx.closePath(); ctx.fill();
+    ctx.moveTo(-14, 6);
+    ctx.quadraticCurveTo(-16, -16, 2, -16);
+    ctx.quadraticCurveTo(16, -15, 15, -4);
+    ctx.quadraticCurveTo(6, -9, -3, -5);
+    ctx.quadraticCurveTo(-7, 2, -9, 10);
+    ctx.closePath();
+    ctx.fill();
 
-    ctx.strokeStyle = '#3b2214'; ctx.lineWidth = 2.6;
-    ctx.beginPath(); ctx.moveTo(4, -6); ctx.lineTo(13, -3); ctx.stroke();
-    ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.arc(10, -1, 2, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#9f1239'; ctx.beginPath(); ctx.ellipse(10, 7, 4.5, 3.5, 0, 0, Math.PI * 2); ctx.fill();
+    // Sopracciglio severo aggrottato!
+    ctx.strokeStyle = '#3b2214';
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(4, -6);
+    ctx.lineTo(13, -3);
+    ctx.stroke();
+
+    // Occhio determinato
+    ctx.fillStyle = '#1e293b';
+    ctx.beginPath();
+    ctx.arc(10, -1, 2, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Bocca aperta che urla "GABRIELLO!"
+    ctx.fillStyle = '#9f1239';
+    ctx.beginPath();
+    ctx.ellipse(10, 7, 4.5, 3.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
     ctx.restore();
 
-    // Arm + Slipper
+    // 6. Braccio alzato che brandisce una CIABATTA / MESTOLO!
     ctx.save();
-    ctx.translate(22, -64); ctx.rotate(-0.6 + arm);
-    ctx.fillStyle = '#f5cba7'; ctx.beginPath(); ctx.roundRect(-4, -22, 9, 24, 4); ctx.fill();
+    ctx.translate(22, -64);
+    ctx.rotate(-0.6 + armAngle);
+
+    // Braccio
+    ctx.fillStyle = '#f5cba7';
+    ctx.beginPath();
+    ctx.roundRect(-4, -22, 9, 24, 4);
+    ctx.fill();
+
+    // Ciabatta minacciosa in mano!
     ctx.save();
-    ctx.translate(0, -24); ctx.rotate(0.4);
-    ctx.fillStyle = '#f43f5e'; ctx.beginPath(); ctx.ellipse(0, -6, 6, 13, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = '#fff1f2'; ctx.lineWidth = 2; ctx.stroke();
-    ctx.fillStyle = '#ffe4e6'; ctx.fillRect(-5, -8, 10, 4);
-    ctx.restore();
-    ctx.restore();
-
-    ctx.restore();
-  }
-
-  // =========================================================
-  // 6. WORLD, OBSTACLES, ITEMS & EFFECTS
-  // =========================================================
-  function spawnBatteryArc(x0, peakY) {
-    for (let i = 0; i < 3; i++) {
-      items.push({ x: x0 + i * 42, y: i === 1 ? peakY : peakY + 22, w: 26, h: 26, type: 'battery', bob: i * 0.6 });
-    }
-  }
-
-  function throwSlipper(yPos, delay = 25) {
-    sfx.warn();
-    warnings.push({
-      y: yPos - 12, t: delay,
-      fire: () => obstacles.push({ x: W + 30, y: yPos, w: 44, h: 26, type: 'slipper', rot: 0, passed: false, nm: false })
-    });
-  }
-
-  function spawnEntity() {
-    const r = Math.random();
-    if (r < 0.28) {
-      if (Math.random() < 0.48) { spawnBatteryArc(W + 40, GROUND - 122); return; }
-      const p = Math.random();
-      const type = p > 0.72 ? 'grade10' : p > 0.42 ? 'coffee' : 'phone';
-      items.push({ x: W + 40, y: GROUND - (Math.random() < 0.5 ? 48 : 118), w: 38, h: 38, type, bob: Math.random() * 6 });
-      return;
-    }
-
-    const o = Math.random();
-    if (o < 0.20) {
-      throwSlipper(GROUND - 56, 24);
-      if (Math.random() < 0.45 && clizia.speechT <= 0) clizia.say('PRENDI QUESTA CIABATTA!', 90);
-      return;
-    }
-    if (o < 0.36) {
-      const ht = zone === 0 ? 'banner' : zone === 1 ? 'branch' : 'clothesline';
-      obstacles.push({ x: W + 40, y: GROUND - 54, w: 74, h: 48, type: ht, passed: false, nm: false });
-      return;
-    }
-    if (o < 0.44) {
-      // Trampolino / Pallone rimbalzante!
-      obstacles.push({ x: W + 40, y: GROUND, w: 46, h: 28, type: 'trampoline', passed: false, nm: true });
-      spawnBatteryArc(W + 170, GROUND - 205);
-      return;
-    }
-
-    const pools = [
-      ['desk', 'backpack', 'mathbooks'],
-      ['scooter', 'trashbin', 'backpack'],
-      ['vacuum', 'laundry', 'mathbooks'],
-      ['trashbin', 'scooter', 'vacuum']
-    ];
-    const pool = pools[zone] || pools[0];
-    const t = pool[Math.floor(Math.random() * pool.length)];
-    const dims = {
-      desk: [66, 52], backpack: [44, 46], mathbooks: [48, 44],
-      vacuum: [58, 48], laundry: [52, 54], scooter: [60, 48], trashbin: [46, 52]
-    }[t];
-
-    obstacles.push({ x: W + 40, y: GROUND, w: dims[0], h: dims[1], type: t, passed: false, nm: false });
-    if (Math.random() < 0.35) spawnBatteryArc(W + 18, GROUND - 130);
-  }
-
-  function drawBackground() {
-    // 1. Sky / Wall Base Gradient
-    const g = ctx.createLinearGradient(0, 0, 0, GROUND);
-    if (zone === 0) {
-      g.addColorStop(0, '#f8fafc'); g.addColorStop(0.62, '#e2e8f0');
-      g.addColorStop(0.63, '#6b9080'); g.addColorStop(1, '#3b5d50');
-    } else if (zone === 1) {
-      g.addColorStop(0, '#0284c7'); g.addColorStop(0.55, '#7dd3fc');
-      g.addColorStop(0.85, '#bae6fd'); g.addColorStop(1, '#4ade80');
-    } else if (zone === 2) {
-      g.addColorStop(0, '#fffbeb'); g.addColorStop(0.64, '#fde68a');
-      g.addColorStop(0.65, '#b45309'); g.addColorStop(1, '#78350f');
-    } else {
-      g.addColorStop(0, '#050816'); g.addColorStop(0.55, '#1e1b4b');
-      g.addColorStop(1, '#312e81');
-    }
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, W, GROUND);
-
-    // 2. Far Parallax Layer (0.15x speed)
-    if (zone === 1) {
-      // Sun with warm halo
-      const sunG = ctx.createRadialGradient(780, 82, 12, 780, 82, 95);
-      sunG.addColorStop(0, 'rgba(254, 240, 138, 0.95)');
-      sunG.addColorStop(0.4, 'rgba(253, 224, 71, 0.35)');
-      sunG.addColorStop(1, 'rgba(253, 224, 71, 0)');
-      ctx.fillStyle = sunG; ctx.beginPath(); ctx.arc(780, 82, 95, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(780, 82, 26, 0, Math.PI * 2); ctx.fill();
-
-      // Distant city skyline
-      const skyOff = (scroll * 0.14) % 240;
-      ctx.fillStyle = 'rgba(56, 189, 248, 0.32)';
-      for (let bx = -skyOff; bx < W + 240; bx += 240) {
-        ctx.fillRect(bx + 10, 265, 48, 180);
-        ctx.fillRect(bx + 65, 225, 62, 220);
-        ctx.fillRect(bx + 135, 285, 42, 160);
-        ctx.fillRect(bx + 184, 245, 50, 200);
-      }
-    } else if (zone === 3) {
-      // Twinkling stars + Crescent moon + Night skyline
-      for (let s = 0; s < 36; s++) {
-        const sx = ((s * 89 - scroll * 0.06) % W + W) % W;
-        const sy = 18 + (s * 43) % 210;
-        const tw = 0.4 + Math.abs(Math.sin(frame * 0.05 + s)) * 0.6;
-        ctx.fillStyle = `rgba(255,255,255,${tw})`;
-        ctx.fillRect(sx, sy, s % 3 === 0 ? 3 : 2, s % 3 === 0 ? 3 : 2);
-      }
-      ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(790, 78, 28, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#090d1f'; ctx.beginPath(); ctx.arc(802, 72, 24, 0, Math.PI * 2); ctx.fill();
-
-      const nOff = (scroll * 0.14) % 240;
-      ctx.fillStyle = '#0f172a';
-      for (let bx = -nOff; bx < W + 240; bx += 240) {
-        ctx.fillRect(bx + 10, 255, 54, 190);
-        ctx.fillRect(bx + 72, 215, 64, 230);
-        ctx.fillRect(bx + 146, 275, 46, 170);
-        // Lit windows
-        ctx.fillStyle = 'rgba(250, 204, 21, 0.55)';
-        ctx.fillRect(bx + 84, 235, 10, 12); ctx.fillRect(bx + 106, 260, 10, 12);
-        ctx.fillStyle = '#0f172a';
-      }
-    }
-
-    // 3. Midground Architecture (0.45x speed)
-    const sp = 360, off = (scroll * 0.45) % sp;
-    for (let x = -off; x < W + sp; x += sp) {
-      if (zone === 0) {
-        // Panoramic sunlit school window
-        ctx.fillStyle = '#7dd3fc'; ctx.fillRect(x + 24, 48, 126, 145);
-        ctx.fillStyle = '#86efac'; ctx.fillRect(x + 24, 155, 126, 38); // trees outside
-        ctx.strokeStyle = '#64748b'; ctx.lineWidth = 6; ctx.strokeRect(x + 24, 48, 126, 145);
-        ctx.beginPath(); ctx.moveTo(x + 87, 48); ctx.lineTo(x + 87, 193); ctx.moveTo(x + 24, 120); ctx.lineTo(x + 150, 120); ctx.stroke();
-
-        // Volumetric sunbeam from window
-        ctx.save();
-        const beam = ctx.createLinearGradient(x + 60, 55, x + 210, GROUND);
-        beam.addColorStop(0, 'rgba(254, 249, 195, 0.28)');
-        beam.addColorStop(1, 'rgba(254, 249, 195, 0)');
-        ctx.fillStyle = beam;
-        ctx.beginPath(); ctx.moveTo(x + 26, 193); ctx.lineTo(x + 148, 193); ctx.lineTo(x + 235, GROUND); ctx.lineTo(x + 80, GROUND); ctx.closePath(); ctx.fill();
-        ctx.restore();
-
-        // Detailed Lockers + Chalkboard
-        ctx.fillStyle = '#2563eb'; ctx.fillRect(x + 178, 125, 112, 185);
-        ctx.strokeStyle = '#1e3a8a'; ctx.lineWidth = 3; ctx.strokeRect(x + 178, 125, 112, 185);
-        for (let l = 0; l < 3; l++) {
-          const lx = x + 178 + l * 37;
-          ctx.beginPath(); ctx.moveTo(lx, 125); ctx.lineTo(lx, 310); ctx.stroke();
-          ctx.fillStyle = '#1e3a8a'; ctx.fillRect(lx + 9, 142, 18, 4); ctx.fillRect(lx + 9, 150, 18, 4);
-          ctx.fillStyle = '#e2e8f0'; ctx.fillRect(lx + 28, 210, 4, 14);
-        }
-        // Wall clock above lockers
-        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x + 234, 72, 22, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = '#334155'; ctx.lineWidth = 3; ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(x + 234, 72); ctx.lineTo(x + 234, 58); ctx.moveTo(x + 234, 72); ctx.lineTo(x + 245, 76); ctx.stroke();
-      } else if (zone === 1) {
-        // Fluffy clouds
-        ctx.fillStyle = 'rgba(255,255,255,0.88)';
-        ctx.beginPath(); ctx.arc(x + 70, 82, 24, 0, Math.PI * 2); ctx.arc(x + 98, 76, 30, 0, Math.PI * 2); ctx.arc(x + 126, 84, 22, 0, Math.PI * 2); ctx.fill();
-        // School fence
-        ctx.strokeStyle = 'rgba(71, 85, 105, 0.45)'; ctx.lineWidth = 3;
-        for (let fx = x; fx < x + 360; fx += 28) {
-          ctx.beginPath(); ctx.moveTo(fx, 340); ctx.lineTo(fx, GROUND); ctx.stroke();
-        }
-        ctx.beginPath(); ctx.moveTo(x, 355); ctx.lineTo(x + 360, 355); ctx.stroke();
-        // Shaded tree
-        ctx.fillStyle = '#78350f'; ctx.fillRect(x + 235, 245, 24, 200);
-        ctx.fillStyle = '#15803d'; ctx.beginPath(); ctx.arc(x + 247, 225, 58, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#22c55e'; ctx.beginPath(); ctx.arc(x + 238, 212, 42, 0, Math.PI * 2); ctx.fill();
-      } else if (zone === 2) {
-        // Cozy living room window + curtains
-        ctx.fillStyle = '#7dd3fc'; ctx.fillRect(x + 32, 58, 112, 130);
-        ctx.strokeStyle = '#78350f'; ctx.lineWidth = 5; ctx.strokeRect(x + 32, 58, 112, 130);
-        ctx.fillStyle = '#e11d48'; ctx.fillRect(x + 20, 52, 24, 148); ctx.fillRect(x + 132, 52, 24, 148);
-        // Framed painting + Bookshelf
-        ctx.fillStyle = '#fff'; ctx.fillRect(x + 182, 82, 82, 62);
-        ctx.strokeStyle = '#b45309'; ctx.lineWidth = 5; ctx.strokeRect(x + 182, 82, 82, 62);
-        ctx.fillStyle = '#38bdf8'; ctx.fillRect(x + 188, 88, 70, 28);
-        ctx.fillStyle = '#10b981'; ctx.fillRect(x + 188, 116, 70, 22);
-        // Warm floor lamp
-        ctx.fillStyle = '#451a03'; ctx.fillRect(x + 302, 230, 8, 215);
-        ctx.fillStyle = 'rgba(253, 224, 71, 0.25)'; ctx.beginPath(); ctx.arc(x + 306, 220, 62, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.moveTo(x + 286, 232); ctx.lineTo(x + 326, 232); ctx.lineTo(x + 318, 200); ctx.lineTo(x + 294, 200); ctx.closePath(); ctx.fill();
-      } else {
-        // Glowing Streetlamp + light cone
-        ctx.fillStyle = '#334155'; ctx.fillRect(x + 140, 155, 10, 290);
-        ctx.fillStyle = '#475569'; ctx.fillRect(x + 132, 148, 28, 10);
-        const cone = ctx.createLinearGradient(x + 145, 158, x + 145, GROUND);
-        cone.addColorStop(0, 'rgba(253, 224, 71, 0.32)');
-        cone.addColorStop(1, 'rgba(253, 224, 71, 0)');
-        ctx.fillStyle = cone;
-        ctx.beginPath(); ctx.moveTo(x + 134, 158); ctx.lineTo(x + 156, 158); ctx.lineTo(x + 225, GROUND); ctx.lineTo(x + 65, GROUND); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(x + 145, 158, 10, 0, Math.PI * 2); ctx.fill();
-      }
-    }
-
-    // 4. Floor with Ambient Occlusion & Perspective Grid
-    const fg = ctx.createLinearGradient(0, GROUND, 0, H);
-    if (zone === 0) { fg.addColorStop(0, '#e2e8f0'); fg.addColorStop(1, '#64748b'); }
-    else if (zone === 1) { fg.addColorStop(0, '#94a3b8'); fg.addColorStop(1, '#334155'); }
-    else if (zone === 2) { fg.addColorStop(0, '#d97706'); fg.addColorStop(1, '#78350f'); }
-    else { fg.addColorStop(0, '#1e293b'); fg.addColorStop(1, '#020617'); }
-    ctx.fillStyle = fg; ctx.fillRect(0, GROUND, W, H - GROUND);
-
-    // Baseboard & AO shadow
-    ctx.fillStyle = '#0f172a'; ctx.fillRect(0, GROUND - 4, W, 6);
-    ctx.fillStyle = 'rgba(0,0,0,0.18)'; ctx.fillRect(0, GROUND + 2, W, 10);
-
-    const step = 80, tOff = scroll % step;
-    ctx.strokeStyle = zone === 2 ? 'rgba(69,26,3,0.38)' : 'rgba(255,255,255,0.14)';
+    ctx.translate(0, -24);
+    ctx.rotate(0.4);
+    ctx.fillStyle = '#f43f5e';
+    ctx.beginPath();
+    ctx.ellipse(0, -6, 6, 13, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#fff1f2';
     ctx.lineWidth = 2;
-    for (let tx = -tOff; tx < W + step; tx += step) {
-      ctx.beginPath(); ctx.moveTo(tx, GROUND); ctx.lineTo(tx - 38, H); ctx.stroke();
-    }
-
-    if (gab.turbo > 0) {
-      ctx.strokeStyle = 'rgba(56,189,248,0.4)'; ctx.lineWidth = 2.5;
-      for (let l = 0; l < 7; l++) {
-        const ly = 45 + ((l * 73 + frame * 7) % (GROUND - 55));
-        const lx = (frame * 38 + l * 180) % W;
-        ctx.beginPath(); ctx.moveTo(W - lx, ly); ctx.lineTo(W - lx - 85, ly); ctx.stroke();
-      }
-    }
-  }
-
-  function drawObstacle(o) {
-    ctx.save();
-    if (o.type === 'slipper') {
-      // Motion trail behind flying slipper
-      ctx.strokeStyle = 'rgba(244, 63, 94, 0.45)'; ctx.lineWidth = 4;
-      ctx.beginPath(); ctx.moveTo(o.x + o.w, o.y - o.h / 2 - 4); ctx.lineTo(o.x + o.w + 38, o.y - o.h / 2 - 4); ctx.stroke();
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(o.x + o.w, o.y - o.h / 2 + 5); ctx.lineTo(o.x + o.w + 26, o.y - o.h / 2 + 5); ctx.stroke();
-
-      ctx.translate(o.x + o.w / 2, o.y - o.h / 2);
-      o.rot -= 0.24; ctx.rotate(o.rot);
-      ctx.fillStyle = '#e11d48'; ctx.beginPath(); ctx.ellipse(0, 0, 22, 10, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5; ctx.stroke();
-      ctx.fillStyle = '#fecdd3'; ctx.fillRect(-5, -9, 10, 18);
-      ctx.restore(); return;
-    }
-
-    if (o.type === 'banner' || o.type === 'branch' || o.type === 'clothesline') {
-      ctx.translate(o.x, o.y);
-      ctx.strokeStyle = '#475569'; ctx.lineWidth = 4;
-      ctx.beginPath(); ctx.moveTo(12, -o.h); ctx.lineTo(12, -260); ctx.moveTo(o.w - 12, -o.h); ctx.lineTo(o.w - 12, -260); ctx.stroke();
-      if (o.type === 'banner') {
-        ctx.fillStyle = '#1e3a8a'; ctx.beginPath(); ctx.roundRect(0, -o.h, o.w, o.h, 8); ctx.fill();
-        ctx.strokeStyle = '#93c5fd'; ctx.lineWidth = 2.5; ctx.stroke();
-        ctx.fillStyle = '#fde047'; ctx.font = '900 12px Nunito, sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText('SCIVOLA!', o.w / 2, -o.h / 2 + 4);
-      } else if (o.type === 'branch') {
-        ctx.fillStyle = '#78350f'; ctx.beginPath(); ctx.roundRect(0, -o.h + 10, o.w, 16, 6); ctx.fill();
-        ctx.fillStyle = '#16a34a'; ctx.beginPath(); ctx.arc(20, -o.h + 12, 18, 0, Math.PI * 2); ctx.arc(48, -o.h + 14, 20, 0, Math.PI * 2); ctx.fill();
-      } else {
-        ctx.fillStyle = '#e2e8f0'; ctx.fillRect(0, -o.h, o.w, 4);
-        ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.roundRect(8, -o.h + 4, 24, 34, 4); ctx.fill();
-        ctx.fillStyle = '#f472b6'; ctx.beginPath(); ctx.roundRect(40, -o.h + 4, 24, 30, 4); ctx.fill();
-      }
-      ctx.restore(); return;
-    }
-
-    ctx.translate(o.x, o.y);
-    if (o.type === 'trampoline') {
-      ctx.fillStyle = '#1e293b'; ctx.fillRect(4, -10, 38, 10);
-      ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.roundRect(0, -24, o.w, 14, 7); ctx.fill();
-      ctx.fillStyle = '#fef3c7'; ctx.font = '900 12px Nunito, sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText('▲▲', o.w / 2, -13);
-    } else if (o.type === 'desk') {
-      ctx.fillStyle = '#64748b'; ctx.fillRect(8, -44, 6, 44); ctx.fillRect(o.w - 14, -44, 6, 44);
-      ctx.fillStyle = '#e2c08d'; ctx.beginPath(); ctx.roundRect(0, -52, o.w, 11, 4); ctx.fill();
-      ctx.strokeStyle = '#92400e'; ctx.lineWidth = 2; ctx.stroke();
-      ctx.fillStyle = '#1d4ed8'; ctx.beginPath(); ctx.roundRect(14, -60, 24, 8, 3); ctx.fill();
-    } else if (o.type === 'backpack') {
-      ctx.fillStyle = '#2563eb'; ctx.beginPath(); ctx.roundRect(4, -46, 36, 46, 12); ctx.fill();
-      ctx.strokeStyle = '#1e3a8a'; ctx.lineWidth = 2.5; ctx.stroke();
-      ctx.fillStyle = '#3b82f6'; ctx.beginPath(); ctx.roundRect(9, -24, 26, 18, 6); ctx.fill();
-    } else if (o.type === 'mathbooks') {
-      ['#dc2626', '#16a34a', '#2563eb'].forEach((c, i) => {
-        const by = -14 * (i + 1);
-        ctx.fillStyle = c; ctx.beginPath(); ctx.roundRect(2 + i * 2, by, 44 - i * 3, 14, 3); ctx.fill();
-        ctx.fillStyle = '#f8fafc'; ctx.fillRect(6 + i * 2, by + 3, 36 - i * 3, 8);
-      });
-      ctx.fillStyle = '#1e293b'; ctx.font = '900 10px Nunito, sans-serif'; ctx.fillText('MATE', 10, -45);
-    } else if (o.type === 'vacuum') {
-      ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(26, -22, 20, Math.PI, 0); ctx.fill();
-      ctx.fillRect(6, -22, 40, 16);
-      ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.arc(14, -7, 7, 0, Math.PI * 2); ctx.arc(38, -7, 7, 0, Math.PI * 2); ctx.fill();
-    } else if (o.type === 'laundry') {
-      ctx.fillStyle = '#d97706'; ctx.beginPath(); ctx.moveTo(4, -36); ctx.lineTo(48, -36); ctx.lineTo(42, 0); ctx.lineTo(10, 0); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(18, -38, 12, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#f472b6'; ctx.beginPath(); ctx.arc(34, -36, 11, 0, Math.PI * 2); ctx.fill();
-    } else if (o.type === 'scooter') {
-      ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(12, -8, 8, 0, Math.PI * 2); ctx.arc(48, -8, 8, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#22c55e'; ctx.fillRect(10, -16, 40, 6);
-      ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(46, -14); ctx.lineTo(40, -46); ctx.lineTo(32, -46); ctx.stroke();
-    } else if (o.type === 'trashbin') {
-      ctx.fillStyle = '#15803d'; ctx.beginPath(); ctx.roundRect(6, -46, 34, 46, 5); ctx.fill();
-      ctx.fillStyle = '#166534'; ctx.beginPath(); ctx.roundRect(3, -52, 40, 8, 4); ctx.fill();
-    }
-    ctx.restore();
-  }
-
-  function drawItem(it) {
-    ctx.save();
-    const bob = Math.sin(frame * 0.1 + it.bob) * 5;
-    ctx.translate(it.x + it.w / 2, it.y + bob);
-
-    if (it.type === 'battery') {
-      ctx.fillStyle = 'rgba(16,185,129,0.28)'; ctx.beginPath(); ctx.arc(0, 0, 16, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#10b981'; ctx.beginPath(); ctx.roundRect(-8, -11, 16, 22, 4); ctx.fill();
-      ctx.fillStyle = '#ecfdf5'; ctx.fillRect(-4, -14, 8, 3);
-      ctx.fillStyle = '#fde047'; ctx.font = '900 11px Nunito, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('⚡', 0, 4);
-      ctx.restore(); return;
-    }
-
-    const gc = it.type === 'phone' ? 'rgba(56,189,248,0.38)' : it.type === 'coffee' ? 'rgba(251,191,36,0.38)' : 'rgba(52,211,153,0.38)';
-    const rc = it.type === 'phone' ? '#38bdf8' : it.type === 'coffee' ? '#fbbf24' : '#34d399';
-    ctx.fillStyle = gc; ctx.beginPath(); ctx.arc(0, 0, 25, 0, Math.PI * 2); ctx.fill();
-    ctx.save();
-    ctx.rotate(frame * 0.06);
-    ctx.strokeStyle = rc; ctx.lineWidth = 2.5; ctx.setLineDash([7, 5]);
-    ctx.beginPath(); ctx.arc(0, 0, 22, 0, Math.PI * 2); ctx.stroke();
+    ctx.stroke();
+    // Fascia ciabatta
+    ctx.fillStyle = '#ffe4e6';
+    ctx.fillRect(-5, -8, 10, 4);
     ctx.restore();
 
-    if (it.type === 'phone') {
-      ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.roundRect(-11, -17, 22, 34, 5); ctx.fill();
-      ctx.fillStyle = '#38bdf8'; ctx.fillRect(-8, -13, 16, 25);
-    } else if (it.type === 'coffee') {
-      ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.roundRect(-10, -15, 20, 30, 4); ctx.fill();
-      ctx.fillStyle = '#fff'; ctx.font = '900 15px Nunito, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('☕', 0, 5);
+    ctx.restore();
+    ctx.restore();
+}
+
+// ==========================================
+// 5. OSTACOLI, COLLEZIONABILI E PARTICELLARE
+// ==========================================
+function spawnEntity() {
+    const isHouse = environmentBlend > 0.5;
+    const rand = Math.random();
+
+    // 32% probabilità di spawnare un Power-Up / Collezionabile
+    if (rand < 0.32) {
+        const pRand = Math.random();
+        let pType = 'phone';
+        if (pRand > 0.72) pType = 'grade10';
+        else if (pRand > 0.44) pType = 'coffee';
+
+        const heightOffset = Math.random() < 0.5 ? 48 : 115;
+        collectibles.push({
+            x: LOGICAL_WIDTH + 40,
+            y: GROUND_Y - heightOffset,
+            w: 38,
+            h: 38,
+            type: pType,
+            bobOffset: Math.random() * Math.PI * 2
+        });
+        return;
+    }
+
+    // Altrimenti spawna un Ostacolo (terra o ciabatta volante alta!)
+    const obsRand = Math.random();
+
+    // 26% Ciabatta Volante lanciata da Clizia (ostacolo alto da evitare scivolando!)
+    if (obsRand < 0.26) {
+        obstacles.push({
+            x: LOGICAL_WIDTH + 50,
+            y: GROUND_Y - 56, // Altezza testa di Gabriello in piedi -> scivolando ci passa sotto!
+            w: 44,
+            h: 26,
+            type: 'slipper',
+            rot: 0,
+            passed: false
+        });
+        if (Math.random() < 0.45 && clizia.speechTimer <= 0) {
+            clizia.say("PRENDI QUESTA CIABATTA!", 95);
+        }
+        return;
+    }
+
+    // Ostacoli a terra (variano tra Scuola e Casa)
+    if (!isHouse) {
+        const schoolTypes = ['desk', 'backpack', 'mathbooks'];
+        const t = schoolTypes[Math.floor(Math.random() * schoolTypes.length)];
+        if (t === 'desk') {
+            obstacles.push({ x: LOGICAL_WIDTH + 40, y: GROUND_Y, w: 66, h: 52, type: 'desk', passed: false });
+        } else if (t === 'backpack') {
+            obstacles.push({ x: LOGICAL_WIDTH + 40, y: GROUND_Y, w: 44, h: 46, type: 'backpack', passed: false });
+        } else {
+            obstacles.push({ x: LOGICAL_WIDTH + 40, y: GROUND_Y, w: 48, h: 44, type: 'mathbooks', passed: false });
+        }
     } else {
-      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.roundRect(-13, -16, 26, 32, 3); ctx.fill();
-      ctx.strokeStyle = '#10b981'; ctx.lineWidth = 2.5; ctx.stroke();
-      ctx.fillStyle = '#ef4444'; ctx.font = '900 14px Nunito, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('10+', 0, 5);
+        const houseTypes = ['vacuum', 'laundry', 'mathbooks'];
+        const t = houseTypes[Math.floor(Math.random() * houseTypes.length)];
+        if (t === 'vacuum') {
+            obstacles.push({ x: LOGICAL_WIDTH + 40, y: GROUND_Y, w: 58, h: 48, type: 'vacuum', passed: false });
+        } else if (t === 'laundry') {
+            obstacles.push({ x: LOGICAL_WIDTH + 40, y: GROUND_Y, w: 52, h: 54, type: 'laundry', passed: false });
+        } else {
+            obstacles.push({ x: LOGICAL_WIDTH + 40, y: GROUND_Y, w: 48, h: 44, type: 'mathbooks', passed: false });
+        }
     }
-    ctx.restore();
-  }
+}
 
-  function drawBubble(x, y, txt, angry) {
-    if (!txt) return;
+function drawObstacle(ctx, obs) {
+    ctx.save();
+
+    if (obs.type === 'slipper') {
+        // Ciabatta volante rotante
+        ctx.translate(obs.x + obs.w / 2, obs.y - obs.h / 2);
+        obs.rot -= 0.18;
+        ctx.rotate(obs.rot);
+
+        // Scia aria
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(15, -8);
+        ctx.lineTo(35, -8);
+        ctx.stroke();
+
+        // Ciabatta
+        ctx.fillStyle = '#f43f5e';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 21, 10, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+        ctx.fillStyle = '#fecdd3';
+        ctx.fillRect(-4, -9, 8, 18);
+
+        ctx.restore();
+        return;
+    }
+
+    // Ostacoli poggiati a terra (obs.y === GROUND_Y)
+    ctx.translate(obs.x, obs.y);
+
+    if (obs.type === 'desk') {
+        // Banco di scuola
+        ctx.fillStyle = '#64748b'; // Gambe metalliche
+        ctx.fillRect(8, -44, 6, 44);
+        ctx.fillRect(obs.w - 14, -44, 6, 44);
+        // Ripiano legno chiaro
+        ctx.fillStyle = '#e2c08d';
+        ctx.beginPath();
+        ctx.roundRect(0, -52, obs.w, 11, 4);
+        ctx.fill();
+        ctx.strokeStyle = '#92400e';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        // Astuccio sopra il banco (come nella foto!)
+        ctx.fillStyle = '#1d4ed8';
+        ctx.beginPath();
+        ctx.roundRect(14, -60, 24, 8, 3);
+        ctx.fill();
+        ctx.fillStyle = '#22c55e';
+        ctx.fillRect(14, -57, 24, 2.5);
+    } else if (obs.type === 'backpack') {
+        // Zaino scolastico
+        ctx.fillStyle = '#2563eb';
+        ctx.beginPath();
+        ctx.roundRect(4, -46, 36, 46, 12);
+        ctx.fill();
+        ctx.strokeStyle = '#1e3a8a';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+        // Tasca frontale
+        ctx.fillStyle = '#3b82f6';
+        ctx.beginPath();
+        ctx.roundRect(9, -24, 26, 18, 6);
+        ctx.fill();
+        // Maniglia
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(22, -46, 7, Math.PI, 0);
+        ctx.stroke();
+    } else if (obs.type === 'mathbooks') {
+        // Pila di libri di matematica / compiti
+        const colors = ['#dc2626', '#16a34a', '#2563eb'];
+        for (let i = 0; i < 3; i++) {
+            const by = -14 * (i + 1);
+            ctx.fillStyle = colors[i];
+            ctx.beginPath();
+            ctx.roundRect(2 + i * 2, by, 44 - i * 3, 14, 3);
+            ctx.fill();
+            ctx.fillStyle = '#f8fafc';
+            ctx.fillRect(6 + i * 2, by + 3, 36 - i * 3, 8);
+        }
+        ctx.fillStyle = '#1e293b';
+        ctx.font = '900 10px Nunito, sans-serif';
+        ctx.fillText('MATE', 10, -45);
+    } else if (obs.type === 'vacuum') {
+        // Aspirapolvere di casa
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath();
+        ctx.arc(26, -22, 20, Math.PI, 0);
+        ctx.fill();
+        ctx.fillRect(6, -22, 40, 16);
+        // Ruote
+        ctx.fillStyle = '#1e293b';
+        ctx.beginPath();
+        ctx.arc(14, -7, 7, 0, Math.PI * 2);
+        ctx.arc(38, -7, 7, 0, Math.PI * 2);
+        ctx.fill();
+        // Tubo
+        ctx.strokeStyle = '#475569';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(35, -34);
+        ctx.quadraticCurveTo(52, -52, 48, -10);
+        ctx.stroke();
+    } else if (obs.type === 'laundry') {
+        // Cesta panni da stirare
+        ctx.fillStyle = '#d97706';
+        ctx.beginPath();
+        ctx.moveTo(4, -36);
+        ctx.lineTo(48, -36);
+        ctx.lineTo(42, 0);
+        ctx.lineTo(10, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = '#78350f';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        // Panni colorati che sbucano
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath();
+        ctx.arc(18, -38, 12, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#f472b6';
+        ctx.beginPath();
+        ctx.arc(34, -36, 11, 0, Math.PI * 2);
+        ctx.fill();
+    }
+
+    ctx.restore();
+}
+
+function drawCollectible(ctx, item) {
+    ctx.save();
+    const bob = Math.sin(frameCount * 0.1 + item.bobOffset) * 6;
+    ctx.translate(item.x + item.w / 2, item.y + bob);
+
+    // Alone luminoso
+    const glowColor = item.type === 'phone' ? 'rgba(56, 189, 248, 0.35)'
+                    : item.type === 'coffee' ? 'rgba(251, 191, 36, 0.35)'
+                    : 'rgba(52, 211, 153, 0.35)';
+    ctx.fillStyle = glowColor;
+    ctx.beginPath();
+    ctx.arc(0, 0, 24, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (item.type === 'phone') {
+        // Smartphone / Wi-Fi Boost
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.roundRect(-11, -17, 22, 34, 5);
+        ctx.fill();
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillRect(-8, -13, 16, 25);
+        // Onde Wi-Fi
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(0, 3, 5, -Math.PI * 0.8, -Math.PI * 0.2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(0, 3, 9, -Math.PI * 0.8, -Math.PI * 0.2);
+        ctx.stroke();
+    } else if (item.type === 'coffee') {
+        // Energy Drink / Caffè
+        ctx.fillStyle = '#f59e0b';
+        ctx.beginPath();
+        ctx.roundRect(-10, -15, 20, 30, 4);
+        ctx.fill();
+        ctx.strokeStyle = '#fef3c7';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        // Fulmine energia
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.moveTo(2, -9);
+        ctx.lineTo(-5, 1);
+        ctx.lineTo(0, 1);
+        ctx.lineTo(-2, 10);
+        ctx.lineTo(6, -1);
+        ctx.lineTo(1, -1);
+        ctx.closePath();
+        ctx.fill();
+    } else if (item.type === 'grade10') {
+        // Foglio Voto 10 / Giustificazione
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.roundRect(-13, -16, 26, 32, 3);
+        ctx.fill();
+        ctx.strokeStyle = '#10b981';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+        ctx.fillStyle = '#ef4444';
+        ctx.font = '900 15px Nunito, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('10+', 0, 5);
+    }
+
+    ctx.restore();
+}
+
+// ==========================================
+// 6. SFONDO PARALLASSE MULTILIVELLO (SCUOLA <-> CASA)
+// ==========================================
+function drawBackground(ctx) {
+    // Interpolazione colori parete tra Corridoio Scuola (crema/verde salvia) e Casa (giallo caldo/carta da parati)
+    const isHouse = environmentBlend > 0.5;
+
+    // Parete superiore
+    const wallGrad = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
+    if (!isHouse) {
+        wallGrad.addColorStop(0, '#f1f5f9');
+        wallGrad.addColorStop(0.68, '#e2e8f0');
+        wallGrad.addColorStop(0.69, '#84a98c'); // Fascia verde scuola
+        wallGrad.addColorStop(1, '#52796f');
+    } else {
+        wallGrad.addColorStop(0, '#fef3c7');
+        wallGrad.addColorStop(0.68, '#fde68a');
+        wallGrad.addColorStop(0.69, '#d97706'); // Battiscopa legno caldo
+        wallGrad.addColorStop(1, '#b45309');
+    }
+    ctx.fillStyle = wallGrad;
+    ctx.fillRect(0, 0, LOGICAL_WIDTH, GROUND_Y);
+
+    // Elementi sfondo parallasse lento (Finestre / Armadietti / Quadri)
+    const propSpacing = 320;
+    const offset = (bgScroll * 0.45) % propSpacing;
+
+    for (let x = -offset; x < LOGICAL_WIDTH + propSpacing; x += propSpacing) {
+        if (!isHouse) {
+            // Finestra aula/corridoio scolastico
+            ctx.fillStyle = '#bae6fd';
+            ctx.fillRect(x + 30, 55, 110, 130);
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 5;
+            ctx.strokeRect(x + 30, 55, 110, 130);
+            ctx.beginPath();
+            ctx.moveTo(x + 85, 55);
+            ctx.lineTo(x + 85, 185);
+            ctx.moveTo(x + 30, 120);
+            ctx.lineTo(x + 140, 120);
+            ctx.stroke();
+
+            // Armadietti scolastici
+            ctx.fillStyle = '#3b82f6';
+            ctx.fillRect(x + 175, 135, 95, 175);
+            ctx.strokeStyle = '#1d4ed8';
+            ctx.lineWidth = 3;
+            ctx.strokeRect(x + 175, 135, 95, 175);
+            ctx.beginPath();
+            ctx.moveTo(x + 222, 135);
+            ctx.lineTo(x + 222, 310);
+            ctx.stroke();
+        } else {
+            // Finestra soggiorno di casa con tende
+            ctx.fillStyle = '#7dd3fc';
+            ctx.fillRect(x + 35, 60, 105, 125);
+            ctx.strokeStyle = '#78350f';
+            ctx.lineWidth = 5;
+            ctx.strokeRect(x + 35, 60, 105, 125);
+            // Tende laterali
+            ctx.fillStyle = '#fb7185';
+            ctx.fillRect(x + 25, 55, 22, 140);
+            ctx.fillRect(x + 128, 55, 22, 140);
+
+            // Quadro appeso in salotto
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(x + 190, 90, 75, 60);
+            ctx.strokeStyle = '#b45309';
+            ctx.lineWidth = 5;
+            ctx.strokeRect(x + 190, 90, 75, 60);
+            ctx.fillStyle = '#10b981';
+            ctx.beginPath();
+            ctx.arc(x + 227, 122, 16, 0, Math.PI * 2);
+            ctx.fill();
+        }
+    }
+
+    // Pavimento prospettico scorrevole
+    const floorGrad = ctx.createLinearGradient(0, GROUND_Y, 0, LOGICAL_HEIGHT);
+    if (!isHouse) {
+        floorGrad.addColorStop(0, '#cbd5e1');
+        floorGrad.addColorStop(1, '#64748b');
+    } else {
+        floorGrad.addColorStop(0, '#d97706'); // Parquet legno
+        floorGrad.addColorStop(1, '#78350f');
+    }
+    ctx.fillStyle = floorGrad;
+    ctx.fillRect(0, GROUND_Y, LOGICAL_WIDTH, LOGICAL_HEIGHT - GROUND_Y);
+
+    // Linea battiscopa / bordo pavimento
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(0, GROUND_Y - 3, LOGICAL_WIDTH, 5);
+
+    // Fughe delle piastrelle / listelli parquet in movimento
+    const tileStep = 80;
+    const tileOffset = bgScroll % tileStep;
+    ctx.strokeStyle = isHouse ? 'rgba(69, 26, 3, 0.35)' : 'rgba(51, 65, 85, 0.35)';
+    ctx.lineWidth = 2;
+
+    for (let tx = -tileOffset; tx < LOGICAL_WIDTH + tileStep; tx += tileStep) {
+        ctx.beginPath();
+        ctx.moveTo(tx, GROUND_Y);
+        ctx.lineTo(tx - 35, LOGICAL_HEIGHT);
+        ctx.stroke();
+    }
+}
+
+// ==========================================
+// 7. FUMETTI DINAMICI, PARTICELLARE E TESTI FLUTTUANTI
+// ==========================================
+function drawSpeechBubble(ctx, x, y, text, isAngry = false) {
+    if (!text) return;
     ctx.save();
     ctx.font = '900 13px Nunito, sans-serif';
-    const w = ctx.measureText(txt).width + 24, h = 30;
-    const bx = Math.max(10, Math.min(W - w - 10, x - w / 2)), by = y - h;
-    ctx.fillStyle = angry ? '#fff1f2' : '#ffffff';
-    ctx.strokeStyle = angry ? '#e11d48' : '#0284c7';
+    const metrics = ctx.measureText(text);
+    const padX = 12;
+    const w = metrics.width + padX * 2;
+    const h = 30;
+    const bx = Math.max(10, Math.min(LOGICAL_WIDTH - w - 10, x - w / 2));
+    const by = y - h;
+
+    // Ombra nuvoletta
+    ctx.fillStyle = 'rgba(0,0,0,0.25)';
+    ctx.beginPath();
+    ctx.roundRect(bx + 2, by + 3, w, h, 12);
+    ctx.fill();
+
+    // Corpo nuvoletta
+    ctx.fillStyle = isAngry ? '#fff1f2' : '#ffffff';
+    ctx.strokeStyle = isAngry ? '#e11d48' : '#0284c7';
     ctx.lineWidth = 2.5;
-    ctx.beginPath(); ctx.roundRect(bx, by, w, h, 12); ctx.fill(); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(x - 6, by + h); ctx.lineTo(x, by + h + 8); ctx.lineTo(x + 6, by + h); ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = angry ? '#be123c' : '#0f172a'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(txt, bx + w / 2, by + h / 2 + 1);
+    ctx.beginPath();
+    ctx.roundRect(bx, by, w, h, 12);
+    ctx.fill();
+    ctx.stroke();
+
+    // Triangolino puntatore
+    ctx.beginPath();
+    ctx.moveTo(x - 6, by + h);
+    ctx.lineTo(x, by + h + 8);
+    ctx.lineTo(x + 6, by + h);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Testo
+    ctx.fillStyle = isAngry ? '#be123c' : '#0f172a';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, bx + w / 2, by + h / 2 + 1);
+
     ctx.restore();
-  }
+}
 
-  function spawnDust(x, y, n, c) {
-    for (let i = 0; i < n; i++) particles.push({ x: x + (Math.random() - 0.5) * 14, y: y - Math.random() * 6, vx: -speed * 0.4 - Math.random() * 2, vy: -Math.random() * 2.5, s: 3 + Math.random() * 4, c, l: 24, ml: 24 });
-  }
-  function spawnParticles(x, y, n, c, vxb = 0, vyb = 0) {
-    for (let i = 0; i < n; i++) particles.push({ x, y, vx: vxb + (Math.random() - 0.5) * 6, vy: vyb + (Math.random() - 0.5) * 6, s: 3 + Math.random() * 4, c, l: 28, ml: 28 });
-  }
-  function addPopup(x, y, txt, c) { popups.push({ x, y, txt, c, l: 44 }); }
+function spawnDust(x, y, count, color) {
+    for (let i = 0; i < count; i++) {
+        particles.push({
+            x: x + (Math.random() - 0.5) * 14,
+            y: y - Math.random() * 6,
+            vx: -gameSpeed * 0.4 - Math.random() * 2,
+            vy: -Math.random() * 2.5,
+            size: 3 + Math.random() * 4,
+            color: color,
+            life: 22 + Math.random() * 12,
+            maxLife: 34
+        });
+    }
+}
 
-  function bumpCombo() {
-    combo = Math.min(5, combo + 1);
-    comboTimer = 240;
-    if (combo > maxCombo) maxCombo = combo;
-    if (combo >= 5) unlockAch('c5');
-  }
+function spawnParticles(x, y, count, color, vxBase = 0, vyBase = 0) {
+    for (let i = 0; i < count; i++) {
+        particles.push({
+            x,
+            y,
+            vx: vxBase + (Math.random() - 0.5) * 6,
+            vy: vyBase + (Math.random() - 0.5) * 6,
+            size: 3 + Math.random() * 4,
+            color,
+            life: 25 + Math.random() * 15,
+            maxLife: 40
+        });
+    }
+}
 
-  function aabb(a, b) {
-    return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
-  }
+function addFloatingText(x, y, text, color) {
+    floatingTexts.push({ x, y, text, color, life: 45 });
+}
 
-  // =========================================================
-  // 7. UPDATE & RENDER LOOP
-  // =========================================================
-  function update() {
-    if (hitstop > 0) { hitstop--; return; }
-    frame++;
-    const cfg = DIFFS[difficulty];
-    if (speed < cfg.max) speed += cfg.inc;
-    const curSpeed = speed + (gab.turbo > 0 ? 4.6 : 0);
-
-    scroll += curSpeed;
-    dist += curSpeed * 0.045;
-    score += curSpeed * 0.08 * combo;
-
-    if (comboTimer > 0) { comboTimer--; if (!comboTimer) combo = 1; }
-
-    const nz = Math.floor(dist / 300) % 4;
-    if (nz !== zone) {
-      zone = nz;
-      const zb = document.getElementById('zone-banner');
-      document.getElementById('zone-banner-txt').textContent = ZONES[zone].banner;
-      zb.classList.remove('hidden');
-      clearTimeout(zb._t);
-      zb._t = setTimeout(() => zb.classList.add('hidden'), 2400);
+function updateAndDrawEffects(ctx) {
+    // Particelle
+    for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.life--;
+        if (p.life <= 0) {
+            particles.splice(i, 1);
+            continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = p.life / p.maxLife;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
     }
 
-    if (dist >= 300) unlockAch('d300');
-    if (dist >= 900) unlockAch('d900');
-    if (difficulty === 'angry' && score >= 1500) unlockAch('ang1500');
-
-    // Boss Rage Salvo
-    rageCooldown--;
-    if (rageCooldown <= 0) {
-      rageCooldown = 520 + Math.floor(Math.random() * 240);
-      clizia.say('RAFFICA DI CIABATTE!! 🩴', 110);
-      throwSlipper(GROUND - 56, 26);
-      setTimeout(() => { if (state === 'PLAYING' && !paused) throwSlipper(GROUND - 110, 26); }, 420);
+    // Testi fluttuanti (+100, SCUDO!, CALMATA!)
+    for (let i = floatingTexts.length - 1; i >= 0; i--) {
+        const ft = floatingTexts[i];
+        ft.y -= 1.4;
+        ft.life--;
+        if (ft.life <= 0) {
+            floatingTexts.splice(i, 1);
+            continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, ft.life / 15);
+        ctx.font = '900 18px Nunito, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 4;
+        ctx.strokeText(ft.text, ft.x, ft.y);
+        ctx.fillStyle = ft.color;
+        ctx.fillText(ft.text, ft.x, ft.y);
+        ctx.restore();
     }
+}
 
-    gab.update();
+// ==========================================
+// 8. LOGICA DI COLLISIONE, AGGIORNAMENTO E LOOP
+// ==========================================
+function checkAABB(a, b) {
+    return a.x < b.x + b.w &&
+           a.x + a.w > b.x &&
+           a.y < b.y + b.h &&
+           a.y + a.h > b.y;
+}
+
+function updateGame() {
+    frameCount++;
+    const cfg = DIFFICULTIES[difficulty];
+
+    // Velocità corrente (con eventuale boost turbo smartphone)
+    const turboBonus = gabriello.turboTimer > 0 ? 4.2 : 0;
+    if (gameSpeed < cfg.maxSpeed) {
+        gameSpeed += cfg.speedInc;
+    }
+    const currentSpeed = gameSpeed + turboBonus;
+
+    bgScroll += currentSpeed;
+    distance += currentSpeed * 0.045;
+    score += currentSpeed * 0.08;
+
+    // Cambio ambientazione automatico ogni 350 metri (Scuola <-> Casa)
+    const zoneCycle = Math.floor(distance / 350) % 2;
+    environmentBlend = zoneCycle;
+
+    gabriello.update();
     clizia.update();
 
-    for (let i = warnings.length - 1; i >= 0; i--) {
-      warnings[i].t--;
-      if (warnings[i].t <= 0) { warnings[i].fire(); warnings.splice(i, 1); }
+    // Generazione ostacoli e collezionabili
+    nextSpawnTimer--;
+    if (nextSpawnTimer <= 0) {
+        spawnEntity();
+        const speedFactor = cfg.baseSpeed / currentSpeed;
+        const minT = cfg.spawnIntervalMin * speedFactor;
+        const maxT = cfg.spawnIntervalMax * speedFactor;
+        nextSpawnTimer = Math.floor(minT + Math.random() * (maxT - minT));
     }
 
-    nextSpawn--;
-    if (nextSpawn <= 0) {
-      spawnEntity();
-      const sf = cfg.base / curSpeed;
-      nextSpawn = Math.floor((cfg.minGap + Math.random() * (cfg.maxGap - cfg.minGap)) * sf);
-    }
+    const gBox = gabriello.getHitbox();
 
-    const gb = gab.hitbox();
-
+    // Aggiornamento Ostacoli
     for (let i = obstacles.length - 1; i >= 0; i--) {
-      const o = obstacles[i];
-      o.x -= o.type === 'slipper' ? curSpeed * 1.26 : curSpeed;
+        const obs = obstacles[i];
+        // La ciabatta volante va un po' più veloce del pavimento
+        const obsSpeed = obs.type === 'slipper' ? currentSpeed * 1.25 : currentSpeed;
+        obs.x -= obsSpeed;
 
-      if (!o.passed && o.x + o.w < gab.x) {
-        o.passed = true;
-        score += 15 * combo;
-        if (o.type === 'slipper') {
-          slippersDodged++;
-          if (slippersDodged >= 5) unlockAch('slip5');
+        // Punti bonus per ostacolo superato
+        if (!obs.passed && obs.x + obs.w < gabriello.x) {
+            obs.passed = true;
+            score += 15;
         }
-      }
 
-      const ob = { x: o.x + 5, y: o.y - o.h + 4, w: o.w - 10, h: o.h - 6 };
+        // Hitbox ostacolo leggermente permissiva per un feeling arcade giusto
+        const oBox = {
+            x: obs.x + 5,
+            y: obs.y - obs.h + 4,
+            w: obs.w - 10,
+            h: obs.h - 6
+        };
 
-      if (o.type === 'trampoline' && aabb(gb, ob) && gab.vy >= 0) {
-        gab.vy = -19.2; gab.jumps = 1; gab.sliding = false;
-        sfx.bounce();
-        spawnParticles(o.x + 22, o.y - 12, 12, '#fbbf24');
-        addPopup(gab.x + 24, gab.y - 90, 'BOING! 🚀', '#fde047');
-        obstacles.splice(i, 1);
-        continue;
-      }
-
-      if (!o.nm && !aabb(gb, ob)) {
-        const ex = { x: ob.x - 14, y: ob.y - 16, w: ob.w + 28, h: ob.h + 20 };
-        if (aabb(gb, ex) && o.x < gab.x + 20) {
-          o.nm = true;
-          bumpCombo();
-          score += 30 * combo;
-          sfx.nearMiss();
-          addPopup(gab.x + 24, gab.y - 105, `BRIVIDO! +${30 * combo}`, '#f472b6');
+        if (checkAABB(gBox, oBox)) {
+            if (gabriello.invincibleTimer > 0 || gabriello.turboTimer > 0) {
+                // Distrugge l'ostacolo grazie allo scudo/turbo!
+                sound.playShieldBreak();
+                spawnParticles(obs.x + obs.w / 2, obs.y - obs.h / 2, 14, '#fbbf24');
+                addFloatingText(obs.x + 20, obs.y - 40, 'SPACCATO! +50', '#fbbf24');
+                score += 50;
+                obstacles.splice(i, 1);
+                continue;
+            } else {
+                // Gabriello inciampa! Clizia si avvicina pericolosamente!
+                sound.playHit();
+                screenShake = 14;
+                gabriello.hurtTimer = 35;
+                clizia.distanceBehind = Math.max(25, clizia.distanceBehind - cfg.hitPenalty);
+                spawnParticles(gabriello.x + 20, gabriello.y - 40, 14, '#f43f5e');
+                addFloatingText(gabriello.x + 20, gabriello.y - 95, 'AHI! CLIZIA SI AVVICINA!', '#fb7185');
+                clizia.say(CLIZIA_SHOUTS[Math.floor(Math.random() * CLIZIA_SHOUTS.length)], 100);
+                obstacles.splice(i, 1);
+                continue;
+            }
         }
-      }
 
-      if (aabb(gb, ob)) {
-        if (gab.shield > 0 || gab.turbo > 0) {
-          sfx.smash();
-          hitstop = 2;
-          shake = 6;
-          spawnParticles(o.x + o.w / 2, o.y - o.h / 2, 16, '#fbbf24');
-          addPopup(o.x + 20, o.y - 40, `SPACCATO! +${50 * combo}`, '#fbbf24');
-          score += 50 * combo;
-          obstacles.splice(i, 1);
-          continue;
-        } else {
-          sfx.hit();
-          shake = 14;
-          combo = 1; comboTimer = 0;
-          gab.hurt = 35;
-          clizia.dist = Math.max(25, clizia.dist - cfg.pen);
-          spawnParticles(gab.x + 20, gab.y - 40, 14, '#f43f5e');
-          addPopup(gab.x + 20, gab.y - 95, 'AHI! CLIZIA SI AVVICINA!', '#fb7185');
-          clizia.say(CLIZIA_LINES[Math.floor(Math.random() * CLIZIA_LINES.length)], 95);
-          obstacles.splice(i, 1);
-          continue;
+        if (obs.x + obs.w < -80) {
+            obstacles.splice(i, 1);
         }
-      }
-
-      if (o.x + o.w < -80) obstacles.splice(i, 1);
     }
 
-    const magnetRange = upgrades.magnet * 42;
-    for (let i = items.length - 1; i >= 0; i--) {
-      const it = items[i];
-      it.x -= curSpeed;
+    // Aggiornamento Power-Up / Collezionabili
+    for (let i = collectibles.length - 1; i >= 0; i--) {
+        const item = collectibles[i];
+        item.x -= currentSpeed;
 
-      if (it.type === 'battery' && magnetRange > 0) {
-        const dx = (gab.x + 24) - (it.x + 13);
-        const dy = (gab.y - 42) - it.y;
-        const d = Math.hypot(dx, dy);
-        if (d < magnetRange + 70) {
-          it.x += (dx / Math.max(1, d)) * 9;
-          it.y += (dy / Math.max(1, d)) * 9;
-        }
-      }
+        const cBox = {
+            x: item.x - 4,
+            y: item.y - 22,
+            w: item.w + 8,
+            h: item.h + 8
+        };
 
-      const ib = { x: it.x - 4, y: it.y - 22, w: it.w + 8, h: it.h + 8 };
-      if (aabb(gb, ib)) {
-        sfx.collect(it.type);
-        if (it.type === 'battery') {
-          bumpCombo();
-          runBatteries++; totalBatteries++;
-          const pts = 25 * combo; score += pts;
-          spawnParticles(it.x, it.y, 8, '#10b981');
-          addPopup(it.x, it.y - 16, `+${pts}`, '#34d399');
-        } else if (it.type === 'phone') {
-          bumpCombo();
-          score += 100 * combo;
-          gab.turbo = 150 + upgrades.turbo * 36;
-          clizia.dist = Math.min(285, clizia.dist + 46);
-          spawnParticles(it.x, it.y, 16, '#38bdf8');
-          addPopup(gab.x + 24, gab.y - 105, `WI-FI 5G! +${100 * combo}`, '#38bdf8');
-          gab.speech = '5G MAX! ⚡'; gab.speechT = 70;
-        } else if (it.type === 'coffee') {
-          bumpCombo();
-          score += 75 * combo;
-          gab.shield = 240 + upgrades.shield * 48;
-          spawnParticles(it.x, it.y, 16, '#fbbf24');
-          addPopup(gab.x + 24, gab.y - 105, 'SCUDO CAFFÈ!', '#fbbf24');
-          gab.speech = 'CARICO!! ☕'; gab.speechT = 70;
-        } else {
-          bumpCombo();
-          grade10s++;
-          if (grade10s >= 3) unlockAch('g3');
-          score += 150 * combo;
-          clizia.dist = Math.min(290, clizia.dist + 88);
-          spawnParticles(it.x, it.y, 18, '#34d399');
-          addPopup(gab.x + 24, gab.y - 105, 'VOTO 10! CLIZIA CALMA!', '#34d399');
-          clizia.say('Bravo... ma posa il telefono!', 105);
+        if (checkAABB(gBox, cBox)) {
+            sound.playCollect(item.type);
+
+            if (item.type === 'phone') {
+                score += 100;
+                gabriello.turboTimer = 150; // ~2.5 sec di turbo
+                clizia.distanceBehind = Math.min(285, clizia.distanceBehind + 42);
+                spawnParticles(item.x, item.y, 16, '#38bdf8');
+                addFloatingText(gabriello.x + 25, gabriello.y - 105, 'WI-FI TURBO! +100', '#38bdf8');
+                gabriello.speechText = "5G MAX! ⚡";
+                gabriello.speechTimer = 70;
+            } else if (item.type === 'coffee') {
+                score += 75;
+                gabriello.invincibleTimer = 260; // ~4.3 sec di scudo
+                spawnParticles(item.x, item.y, 16, '#fbbf24');
+                addFloatingText(gabriello.x + 25, gabriello.y - 105, 'SCUDO CAFFÈ!', '#fbbf24');
+                gabriello.speechText = "CARICO!! ☕";
+                gabriello.speechTimer = 70;
+            } else if (item.type === 'grade10') {
+                score += 150;
+                clizia.distanceBehind = Math.min(290, clizia.distanceBehind + 85);
+                spawnParticles(item.x, item.y, 18, '#34d399');
+                addFloatingText(gabriello.x + 25, gabriello.y - 105, 'VOTO 10! CLIZIA CALMA!', '#34d399');
+                clizia.say("Bravo... ma posa il telefono!", 110);
+            }
+
+            collectibles.splice(i, 1);
+            continue;
         }
-        items.splice(i, 1);
-        continue;
-      }
-      if (it.x + it.w < -60) items.splice(i, 1);
+
+        if (item.x + item.w < -60) {
+            collectibles.splice(i, 1);
+        }
     }
 
     updateHUD();
-  }
+}
 
-  function render() {
-    ctx.clearRect(0, 0, W, H);
+function updateHUD() {
+    document.getElementById('hud-score').textContent = Math.floor(score);
+    document.getElementById('hud-distance').textContent = Math.floor(distance) + 'm';
+    document.getElementById('hud-zone').textContent = environmentBlend === 0 ? '🏫 Scuola' : '🏠 Casa';
+
+    // Calcolo percentuale barra sicurezza (da 36px = 0% pericolo massimo a 265px = 100% sicuro)
+    const minSafe = 36;
+    const maxSafe = 265;
+    const ratio = Math.max(0, Math.min(1, (clizia.distanceBehind - minSafe) / (maxSafe - minSafe)));
+    const pct = Math.round(ratio * 100);
+
+    const bar = document.getElementById('clizia-bar');
+    const status = document.getElementById('danger-status');
+    const label = document.getElementById('danger-label');
+
+    bar.style.width = pct + '%';
+
+    if (pct < 28) {
+        status.textContent = 'PERICOLO!!';
+        status.className = 'text-[11px] font-black text-rose-500 danger-blink';
+        label.classList.add('danger-blink');
+    } else if (pct < 55) {
+        status.textContent = 'VICINA!';
+        status.className = 'text-[11px] font-black text-amber-400';
+        label.classList.remove('danger-blink');
+    } else {
+        status.textContent = 'SICURO';
+        status.className = 'text-[11px] font-black text-emerald-400';
+        label.classList.remove('danger-blink');
+    }
+
+    // Indicatori Power-up attivi
+    const puContainer = document.getElementById('active-powerups');
+    let badges = '';
+    if (gabriello.invincibleTimer > 0) {
+        const sec = (gabriello.invincibleTimer / 60).toFixed(1);
+        badges += `<div class="bg-amber-500/90 text-slate-950 font-black text-xs px-3 py-1 rounded-full border border-amber-200 shadow">☕ Scudo Caffè: ${sec}s</div>`;
+    }
+    if (gabriello.turboTimer > 0) {
+        const sec = (gabriello.turboTimer / 60).toFixed(1);
+        badges += `<div class="bg-sky-500/90 text-slate-950 font-black text-xs px-3 py-1 rounded-full border border-sky-200 shadow">📱 Wi-Fi Turbo: ${sec}s</div>`;
+    }
+    puContainer.innerHTML = badges;
+}
+
+function drawMenuScene(ctx) {
+    // Sfondo animato anche nel menu principale!
+    bgScroll += 3.2;
+    frameCount++;
+    drawBackground(ctx);
+
+    // Mostra Gabriello che scappa da Clizia al centro-basso dello schermo del menu
+    const demoCycle = frameCount * 0.22;
+    const gx = 540 + Math.sin(frameCount * 0.04) * 18;
+    const cx = 310 + Math.cos(frameCount * 0.04) * 18;
+
+    drawClizia(ctx, cx, GROUND_Y, 1.15, demoCycle, Math.sin(demoCycle * 1.4) * 0.65);
+    drawGabriello(ctx, gx, GROUND_Y, 1.15, {
+        runCycle: demoCycle,
+        isAirborne: false
+    });
+
+    // Fumettoni divertenti nel menu
+    drawSpeechBubble(ctx, cx + 25, GROUND_Y - 122, "GABRIELLO! POSA IL TELEFONO!", true);
+    drawSpeechBubble(ctx, gx + 25, GROUND_Y - 122, "STO FINENDO LA PARTITA! 📱", false);
+}
+
+function drawGameScene(ctx) {
     ctx.save();
-    if (shake > 0) {
-      ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
-      shake *= 0.85; if (shake < 0.5) shake = 0;
+    if (screenShake > 0) {
+        const sx = (Math.random() - 0.5) * screenShake;
+        const sy = (Math.random() - 0.5) * screenShake;
+        ctx.translate(sx, sy);
+        screenShake *= 0.85;
+        if (screenShake < 0.5) screenShake = 0;
     }
 
-    if (state === 'MENU') {
-      scroll += 3.2; frame++;
-      drawBackground();
-      const dc = frame * 0.22;
-      drawClizia(310 + Math.cos(frame * 0.04) * 18, GROUND, 1.15, dc, Math.sin(dc * 1.4) * 0.65);
-      drawGabriello(540 + Math.sin(frame * 0.04) * 18, GROUND, 1.15, { rc: dc });
-      drawBubble(335, GROUND - 124, 'GABRIELLO! POSA IL TELEFONO!', true);
-      drawBubble(565, GROUND - 124, 'STO FINENDO LA PARTITA! 📱', false);
-      ctx.restore();
-      return;
+    drawBackground(ctx);
+
+    // Disegna collezionabili
+    collectibles.forEach(item => drawCollectible(ctx, item));
+
+    // Disegna ostacoli
+    obstacles.forEach(obs => drawObstacle(ctx, obs));
+
+    // Disegna Clizia
+    drawClizia(ctx, clizia.x, clizia.y, 1.0, clizia.runCycle, clizia.armAngle);
+    if (clizia.speechTimer > 0) {
+        drawSpeechBubble(ctx, clizia.x + 25, clizia.y - 108, clizia.speechText, true);
     }
 
-    drawBackground();
-
-    // Ghost afterimages
-    for (let i = ghosts.length - 1; i >= 0; i--) {
-      const gh = ghosts[i];
-      ctx.save(); ctx.globalAlpha = gh.alpha;
-      drawGabriello(gh.x, gh.y, 1, { sliding: gh.sliding, turbo: true });
-      ctx.restore();
-      gh.x -= 6; gh.alpha -= 0.04;
-      if (gh.alpha <= 0) ghosts.splice(i, 1);
-    }
-
-    items.forEach(drawItem);
-    obstacles.forEach(drawObstacle);
-
-    drawClizia(clizia.x, clizia.y, 1, clizia.runCycle, clizia.arm);
-    if (clizia.speechT > 0) drawBubble(clizia.x + 25, clizia.y - 108, clizia.speech, true);
-
-    drawGabriello(gab.x, gab.y, 1, {
-      sliding: gab.sliding, rc: gab.runCycle, air: gab.y < GROUND,
-      shield: gab.shield > 0, turbo: gab.turbo > 0, hurt: gab.hurt > 0,
-      spin: gab.spin, sx: gab.sx, sy: gab.sy
-    });
-    if (gab.speechT > 0) drawBubble(gab.x + 25, gab.y - (gab.sliding ? 62 : 108), gab.speech, false);
-
-    // Particles
-    for (let i = particles.length - 1; i >= 0; i--) {
-      const p = particles[i];
-      p.x += p.vx; p.y += p.vy; p.l--;
-      if (p.l <= 0) { particles.splice(i, 1); continue; }
-      ctx.save(); ctx.globalAlpha = p.l / p.ml; ctx.fillStyle = p.c;
-      ctx.beginPath(); ctx.arc(p.x, p.y, p.s, 0, Math.PI * 2); ctx.fill(); ctx.restore();
-    }
-
-    // Popups
-    for (let i = popups.length - 1; i >= 0; i--) {
-      const pp = popups[i];
-      pp.y -= 1.4; pp.l--;
-      if (pp.l <= 0) { popups.splice(i, 1); continue; }
-      ctx.save(); ctx.globalAlpha = Math.min(1, pp.l / 15);
-      ctx.font = '900 18px Nunito, sans-serif'; ctx.textAlign = 'center';
-      ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 4; ctx.strokeText(pp.txt, pp.x, pp.y);
-      ctx.fillStyle = pp.c; ctx.fillText(pp.txt, pp.x, pp.y); ctx.restore();
-    }
-
-    // Warnings
-    warnings.forEach(w => {
-      ctx.save();
-      ctx.globalAlpha = 0.6 + Math.sin(frame * 0.5) * 0.4;
-      ctx.fillStyle = '#f43f5e'; ctx.beginPath(); ctx.roundRect(W - 68, w.y - 20, 56, 40, 12); ctx.fill();
-      ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
-      ctx.fillStyle = '#fff'; ctx.font = '900 18px Nunito, sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText('⚠️🩴', W - 40, w.y + 6); ctx.restore();
+    // Disegna Gabriello
+    drawGabriello(ctx, gabriello.x, gabriello.y, 1.0, {
+        isSliding: gabriello.isSliding,
+        runCycle: gabriello.runCycle,
+        isAirborne: gabriello.y < GROUND_Y,
+        invincible: gabriello.invincibleTimer > 0,
+        turbo: gabriello.turboTimer > 0,
+        hurt: gabriello.hurtTimer > 0
     });
 
-    // Red danger vignette
-    if (clizia.dist < 95 && state === 'PLAYING') {
-      const a = (1 - (clizia.dist - 36) / 59) * (0.28 + Math.sin(frame * 0.25) * 0.12);
-      const vg = ctx.createRadialGradient(W / 2, H / 2, W * 0.28, W / 2, H / 2, W * 0.65);
-      vg.addColorStop(0, 'rgba(244,63,94,0)'); vg.addColorStop(1, `rgba(225,29,72,${Math.max(0, a)})`);
-      ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+    if (gabriello.speechTimer > 0) {
+        const headOffset = gabriello.isSliding ? 62 : 108;
+        drawSpeechBubble(ctx, gabriello.x + 25, gabriello.y - headOffset, gabriello.speechText, false);
     }
+
+    updateAndDrawEffects(ctx);
 
     ctx.restore();
-  }
+}
 
-  function loop() {
-    if (state === 'PLAYING' && !paused) update();
-    render();
-    requestAnimationFrame(loop);
-  }
+function gameLoop() {
+    ctx.clearRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
 
-  // =========================================================
-  // 8. UI CONTROLLERS
-  // =========================================================
-  function updateHUD() {
-    document.getElementById('hud-score').textContent = Math.floor(score);
-    document.getElementById('hud-dist').textContent = Math.floor(dist) + 'm';
-    document.getElementById('hud-zone').textContent = ZONES[zone].name;
+    if (gameState === 'MENU') {
+        drawMenuScene(ctx);
+    } else if (gameState === 'PLAYING') {
+        if (!isPaused) {
+            updateGame();
+        }
+        drawGameScene(ctx);
+    } else if (gameState === 'GAMEOVER') {
+        drawGameScene(ctx);
+    }
 
-    const cEl = document.getElementById('hud-combo');
-    cEl.textContent = `x${combo}`;
-    cEl.classList.toggle('hidden', combo <= 1);
+    requestAnimationFrame(gameLoop);
+}
 
-    const pct = Math.round(Math.max(0, Math.min(1, (clizia.dist - 36) / (265 - 36))) * 100);
-    document.getElementById('clizia-bar').style.width = pct + '%';
+// ==========================================
+// 9. GESTIONE STATI UI, INPUT TASTIERA E TOUCH
+// ==========================================
+function resizeCanvas() {
+    canvas.width = LOGICAL_WIDTH;
+    canvas.height = LOGICAL_HEIGHT;
+}
 
-    const st = document.getElementById('danger-stat');
-    const lb = document.getElementById('danger-lbl');
-    if (pct < 28) { st.textContent = 'PERICOLO!!'; st.style.color = '#fb7185'; st.classList.add('blink'); lb.classList.add('blink'); }
-    else if (pct < 55) { st.textContent = 'VICINA!'; st.style.color = '#fbbf24'; st.classList.remove('blink'); lb.classList.remove('blink'); }
-    else { st.textContent = 'SICURO'; st.style.color = '#4ade80'; st.classList.remove('blink'); lb.classList.remove('blink'); }
+function setDifficulty(level) {
+    difficulty = level;
+    document.getElementById('diff-easy').className = 'diff-pill px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold' + (level === 'easy' ? ' active-easy' : '');
+    document.getElementById('diff-normal').className = 'diff-pill px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold' + (level === 'normal' ? ' active-normal' : '');
+    document.getElementById('diff-angry').className = 'diff-pill px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold' + (level === 'angry' ? ' active-angry' : '');
+    sound.playTone(520, 'sine', 0.08, 0.1);
+}
 
-    let pu = '';
-    if (gab.shield > 0) pu += `<span class="pu-chip" style="background:#fbbf24">☕ Scudo ${(gab.shield / 60).toFixed(1)}s</span>`;
-    if (gab.turbo > 0) pu += `<span class="pu-chip" style="background:#38bdf8">📱 5G ${(gab.turbo / 60).toFixed(1)}s</span>`;
-    document.getElementById('powerups-bar').innerHTML = pu;
-  }
+function toggleAudio() {
+    const isOn = sound.toggle();
+    document.getElementById('menu-audio-icon').textContent = isOn ? '🔊' : '🔇';
+    document.getElementById('menu-audio-text').textContent = isOn ? 'Audio ON' : 'Audio OFF';
+    document.getElementById('hud-audio-btn').textContent = isOn ? '🔊' : '🔇';
+}
 
-  function updateMenuStats() {
-    document.getElementById('menu-best').textContent = bestScore + ' PTS';
-    document.getElementById('menu-bat').textContent = totalBatteries;
-    document.getElementById('menu-ach-cnt').textContent = `${unlockedAch.size}/${ACH_DEFS.length}`;
-  }
+function toggleRulesModal(show) {
+    const modal = document.getElementById('rules-modal');
+    if (show) {
+        modal.classList.remove('hidden');
+        sound.playTone(440, 'sine', 0.08, 0.1);
+    } else {
+        modal.classList.add('hidden');
+    }
+}
 
-  function startGame() {
-    sfx.init();
-    const cfg = DIFFS[difficulty];
-    score = 0; dist = 0; speed = cfg.base; frame = 0; zone = 0; shake = 0; hitstop = 0;
-    combo = 1; comboTimer = 0; maxCombo = 1; runBatteries = 0; slippersDodged = 0; grade10s = 0;
-    obstacles = []; items = []; warnings = []; particles = []; popups = []; ghosts = [];
-    nextSpawn = 58; rageCooldown = 480;
+function startGame() {
+    sound.init();
+    const cfg = DIFFICULTIES[difficulty];
 
-    gab.reset(); clizia.reset();
-    state = 'PLAYING'; paused = false;
+    score = 0;
+    distance = 0;
+    gameSpeed = cfg.baseSpeed;
+    frameCount = 0;
+    screenShake = 0;
+    environmentBlend = 0;
+    obstacles = [];
+    collectibles = [];
+    particles = [];
+    floatingTexts = [];
+    nextSpawnTimer = 65;
 
-    document.getElementById('menu-overlay').classList.add('hidden');
+    gabriello.reset();
+    clizia.reset();
+
+    gameState = 'PLAYING';
+    isPaused = false;
+
+    document.getElementById('main-menu').classList.add('hidden');
     document.getElementById('gameover-overlay').classList.add('hidden');
     document.getElementById('pause-overlay').classList.add('hidden');
     document.getElementById('hud').classList.remove('hidden');
-    sfx.startMusic();
-  }
 
-  function endGame() {
-    state = 'GAMEOVER';
-    sfx.gameOver();
-    const fs = Math.floor(score), fd = Math.floor(dist);
-    const isNew = fs > bestScore && fs > 0;
-    if (fs > bestScore) bestScore = fs;
-    savePersist();
-    updateMenuStats();
+    sound.startMusic();
+}
 
-    document.getElementById('go-score').textContent = fs;
-    document.getElementById('go-dist').textContent = fd + 'm';
-    document.getElementById('go-combo').textContent = 'x' + maxCombo;
-    document.getElementById('go-best').textContent = bestScore;
-    document.getElementById('go-quote').textContent = GO_LINES[Math.floor(Math.random() * GO_LINES.length)];
-    document.getElementById('go-bat-earned').textContent = `+${runBatteries} 🔋 raccolte in questa corsa!`;
-    document.getElementById('go-new-rec').classList.toggle('hidden', !isNew);
+function togglePause() {
+    if (gameState !== 'PLAYING') return;
+    isPaused = !isPaused;
+    const overlay = document.getElementById('pause-overlay');
+    if (isPaused) {
+        overlay.classList.remove('hidden');
+        sound.stopMusic();
+    } else {
+        overlay.classList.add('hidden');
+        sound.startMusic();
+    }
+}
+
+function triggerGameOver() {
+    gameState = 'GAMEOVER';
+    sound.playGameOver();
+
+    const finalScore = Math.floor(score);
+    const finalDist = Math.floor(distance);
+    let isNewRecord = false;
+
+    if (finalScore > highScore) {
+        highScore = finalScore;
+        localStorage.setItem('scappa_da_clizia_highscore', highScore.toString());
+        isNewRecord = true;
+    }
+
+    document.getElementById('go-score').textContent = finalScore;
+    document.getElementById('go-distance').textContent = finalDist + 'm';
+    document.getElementById('go-highscore').textContent = highScore;
+    document.getElementById('menu-highscore').textContent = highScore + ' PTS';
+
+    const quote = GAMEOVER_QUOTES[Math.floor(Math.random() * GAMEOVER_QUOTES.length)];
+    document.getElementById('gameover-quote').textContent = quote;
+
+    const badge = document.getElementById('new-record-badge');
+    if (isNewRecord && finalScore > 0) {
+        badge.classList.remove('hidden');
+    } else {
+        badge.classList.add('hidden');
+    }
 
     document.getElementById('hud').classList.add('hidden');
     document.getElementById('gameover-overlay').classList.remove('hidden');
-  }
+}
 
-  function toMenu() {
-    state = 'MENU'; paused = false; zone = 0;
-    sfx.stopMusic();
+function returnToMenu() {
+    gameState = 'MENU';
+    isPaused = false;
+    sound.stopMusic();
+
     document.getElementById('gameover-overlay').classList.add('hidden');
     document.getElementById('pause-overlay').classList.add('hidden');
     document.getElementById('hud').classList.add('hidden');
-    document.getElementById('menu-overlay').classList.remove('hidden');
-    updateMenuStats();
-  }
+    document.getElementById('main-menu').classList.remove('hidden');
+    document.getElementById('menu-highscore').textContent = highScore + ' PTS';
+}
 
-  function togglePause() {
-    if (state !== 'PLAYING') return;
-    paused = !paused;
-    document.getElementById('pause-overlay').classList.toggle('hidden', !paused);
-    if (paused) sfx.stopMusic(); else sfx.startMusic();
-  }
-
-  function renderShop() {
-    document.getElementById('shop-bat').textContent = totalBatteries;
-    document.getElementById('shop-list').innerHTML = UPGRADE_DEFS.map(u => {
-      const lvl = upgrades[u.key] || 0;
-      const max = u.costs.length;
-      const cost = lvl < max ? u.costs[lvl] : null;
-      const canBuy = cost !== null && totalBatteries >= cost;
-      return `
-        <div class="upgrade-item">
-          <div class="upgrade-info">
-            <strong>${u.icon} ${u.name} <span style="color:var(--gold)">Lv.${lvl}/${max}</span></strong>
-            <span>${u.desc}</span>
-          </div>
-          <button class="buy-btn" ${canBuy ? '' : 'disabled'} onclick="buyUpgrade('${u.key}')">
-            ${cost === null ? 'MAX' : `🔋 ${cost}`}
-          </button>
-        </div>`;
-    }).join('');
-  }
-
-  window.buyUpgrade = (key) => {
-    const def = UPGRADE_DEFS.find(u => u.key === key);
-    const lvl = upgrades[key] || 0;
-    if (!def || lvl >= def.costs.length) return;
-    const cost = def.costs[lvl];
-    if (totalBatteries < cost) return;
-    totalBatteries -= cost;
-    upgrades[key] = lvl + 1;
-    savePersist();
-    sfx.ach();
-    updateMenuStats();
-    renderShop();
-  };
-
-  window.closeModals = () => {
-    ['shop-modal', 'ach-modal', 'rules-modal'].forEach(id => document.getElementById(id).classList.add('hidden'));
-  };
-
-  document.querySelectorAll('.diff-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      difficulty = btn.dataset.diff;
-      document.querySelectorAll('.diff-btn').forEach(b => b.className = 'diff-btn');
-      btn.classList.add('active-' + difficulty);
-      sfx.tone(520, 'sine', 0.08, 0.1);
-    });
-  });
-
-  document.getElementById('btn-start').onclick = startGame;
-  document.getElementById('btn-retry').onclick = startGame;
-  document.getElementById('btn-resume').onclick = togglePause;
-  document.getElementById('btn-quit').onclick = toMenu;
-  document.getElementById('btn-menu').onclick = toMenu;
-  document.getElementById('hud-pause').onclick = togglePause;
-  document.getElementById('btn-rules').onclick = () => document.getElementById('rules-modal').classList.remove('hidden');
-  document.getElementById('btn-shop').onclick = () => { renderShop(); document.getElementById('shop-modal').classList.remove('hidden'); };
-  document.getElementById('btn-ach').onclick = () => {
-    document.getElementById('ach-list').innerHTML = ACH_DEFS.map(a => {
-      const ok = unlockedAch.has(a.id);
-      return `<div class="ach-item" style="display:flex;gap:12px;align-items:center;opacity:${ok ? 1 : 0.55}">
-        <span style="font-size:24px">${a.icon}</span>
-        <div><strong style="font-family:var(--disp);color:${ok ? 'var(--gold)' : '#fff'}">${a.name}</strong><div style="font-size:12px;color:var(--muted)">${a.desc}</div></div>
-      </div>`;
-    }).join('');
-    document.getElementById('ach-modal').classList.remove('hidden');
-  };
-
-  const syncAudio = () => {
-    const on = sfx.toggle();
-    document.getElementById('menu-audio').textContent = on ? '🔊' : '🔇';
-    document.getElementById('hud-audio').textContent = on ? '🔊' : '🔇';
-  };
-  document.getElementById('menu-audio').onclick = syncAudio;
-  document.getElementById('hud-audio').onclick = syncAudio;
-
-  // Input
-  window.addEventListener('keydown', e => {
-    if (state !== 'PLAYING' || paused) {
-      if ((e.code === 'Escape' || e.code === 'KeyP') && state === 'PLAYING') togglePause();
-      return;
+// Event Listeners Tastiera
+window.addEventListener('keydown', (e) => {
+    if (gameState !== 'PLAYING' || isPaused) {
+        if (e.code === 'Escape' && gameState === 'PLAYING') {
+            togglePause();
+        }
+        return;
     }
-    if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') { e.preventDefault(); gab.requestJump(); }
-    else if (e.code === 'ArrowDown' || e.code === 'KeyS') { e.preventDefault(); gab.slide(true); }
-    else if (e.code === 'Escape' || e.code === 'KeyP') togglePause();
-  });
-  window.addEventListener('keyup', e => { if (e.code === 'ArrowDown' || e.code === 'KeyS') gab.slide(false); });
 
-  const padJ = document.getElementById('pad-jump'), padS = document.getElementById('pad-slide');
-  padJ.addEventListener('pointerdown', e => { e.preventDefault(); if (state === 'PLAYING' && !paused) gab.requestJump(); });
-  padS.addEventListener('pointerdown', e => { e.preventDefault(); if (state === 'PLAYING' && !paused) gab.slide(true); });
-  padS.addEventListener('pointerup', e => { e.preventDefault(); gab.slide(false); });
-  padS.addEventListener('pointerleave', () => gab.slide(false));
+    if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+        e.preventDefault();
+        gabriello.jump();
+    } else if (e.code === 'ArrowDown' || e.code === 'KeyS') {
+        e.preventDefault();
+        gabriello.setSlide(true);
+    } else if (e.code === 'Escape' || e.code === 'KeyP') {
+        togglePause();
+    }
+});
 
-  let ty = null;
-  canvas.addEventListener('pointerdown', e => {
-    if (state !== 'PLAYING' || paused) return;
-    ty = e.clientY;
-    const r = canvas.getBoundingClientRect();
-    if (e.clientX - r.left < r.width * 0.42) gab.slide(true);
-    else gab.requestJump();
-  });
-  canvas.addEventListener('pointermove', e => {
-    if (ty === null || state !== 'PLAYING' || paused) return;
-    const dy = e.clientY - ty;
-    if (dy > 34) { gab.slide(true); ty = null; }
-    else if (dy < -34) { gab.requestJump(); ty = null; }
-  });
-  canvas.addEventListener('pointerup', () => { ty = null; gab.slide(false); });
+window.addEventListener('keyup', (e) => {
+    if (e.code === 'ArrowDown' || e.code === 'KeyS') {
+        gabriello.setSlide(false);
+    }
+});
 
-  window.addEventListener('resize', resize);
-  resize();
-  updateMenuStats();
-  loop();
-})();
+// Event Listeners Pulsanti Esterni (Touch & Mouse)
+const btnJump = document.getElementById('btn-jump');
+const btnSlide = document.getElementById('btn-slide');
+
+btnJump.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    if (gameState === 'PLAYING' && !isPaused) gabriello.jump();
+});
+
+btnSlide.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    if (gameState === 'PLAYING' && !isPaused) gabriello.setSlide(true);
+});
+
+btnSlide.addEventListener('pointerup', (e) => {
+    e.preventDefault();
+    gabriello.setSlide(false);
+});
+
+btnSlide.addEventListener('pointerleave', () => {
+    gabriello.setSlide(false);
+});
+
+// Touch diretto sul Canvas (sinistra = scivola, destra = salta)
+canvas.addEventListener('pointerdown', (e) => {
+    if (gameState !== 'PLAYING' || isPaused) return;
+    const rect = canvas.getBoundingClientRect();
+    const tapX = e.clientX - rect.left;
+    if (tapX < rect.width * 0.45) {
+        gabriello.setSlide(true);
+    } else {
+        gabriello.jump();
+    }
+});
+
+canvas.addEventListener('pointerup', () => {
+    gabriello.setSlide(false);
+});
+
+// Avvio al caricamento finestra
+window.addEventListener('resize', resizeCanvas);
+window.onload = function () {
+    resizeCanvas();
+    document.getElementById('menu-highscore').textContent = highScore + ' PTS';
+    gameLoop();
+};
 </script>
 </body>
 </html>
