@@ -1155,7 +1155,8 @@
     fetch('games.json')
       .then(r => r.json())
       .then(d => {
-        games = d.map((g, i) => ({ id: g.id || 'g' + i, ...g }));
+        const list = Array.isArray(d) ? d : (d && typeof d === 'object' ? [d] : []);
+        games = list.map((g, i) => ({ id: g.id || 'g' + i, ...g }));
         if (!games.length) {
           $('msg').hidden = false;
           $('msg').innerHTML = '<strong>L’album è vuoto</strong>Aggiungi i giochi in <code>games.json</code> e i file HTML in <code>giochi/</code>.';
