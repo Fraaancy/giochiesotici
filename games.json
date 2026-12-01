@@ -1,16 +1,2 @@
-[
-  {
-    "id": "scappa-da-clizia",
-    "titolo": "Scappa da Clizia",
-    "file": "giochi/scappa-da-clizia.html",
-    "descrizione": "Endless runner arcade: aiuta Gabriello a salvare lo smartphone tra 4 ambientazioni, combo, power-up e ciabatte volanti!",
-    "durata": "3-5 min",
-    "icona": "🩴",
-    "categoria": "Arcade Runner",
-    "difficolta": "3 livelli",
-    "novita": true,
-    "inEvidenza": true,
-    "badge": "Nuovo & Potenziato",
-    "colori": ["#f43f5e", "#fb923c", "rgba(244, 63, 94, 0.22)"]
-  }
-]
+{ "id": "clizia", "titolo": "Scappa da Clizia", "file": "giochi/scappa-da-clizia.html",
+  "descrizione": "Scappa e basta.", "durata": "Potenzialmente infinito.", "icona": "😡" }
