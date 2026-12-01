@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Giochini Esotici</title>
+<meta name="description" content="Minigiochi da giocare nel browser, uno per francobollo.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23ffd23f'/><text x='50' y='72' font-size='70' text-anchor='middle'>🎲</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Familjen+Grotesk:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0e4a56;--ink:#0a2a31;--paper:#fffef9;--sun:#ffd23f;--red:#e63b2e;--blue:#2a5bd7;--disp:"Dela Gothic One",Impact,sans-serif}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;min-height:100vh;color:#eaf6f3;font:1.05rem/1.55 "Familjen Grotesk",system-ui,sans-serif;
+ border:14px solid transparent;
+ border-image:repeating-linear-gradient(-45deg,var(--red) 0 14px,var(--paper) 14px 28px,var(--blue) 28px 42px,var(--paper) 42px 56px) 14}
+:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+header,main{max-width:1200px;margin:0 auto;padding:0 clamp(16px,4vw,56px)}
+header{padding-top:clamp(28px,6vw,72px);padding-bottom:28px}
+.top{display:flex;align-items:center;gap:28px}
+h1{margin:0;font:400 clamp(3rem,11vw,7.5rem)/.9 var(--disp);color:var(--sun);letter-spacing:-.02em;text-shadow:4px 4px 0 var(--ink)}
+h1 span{display:block;margin-left:clamp(0px,6vw,90px)}
+.cancel{flex:1;min-width:0;height:80px;opacity:.45;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cg fill='none' stroke='white' stroke-width='2'%3E%3Cpath d='M0 6q10-6 20 0t20 0M0 16q10-6 20 0t20 0M0 26q10-6 20 0t20 0M0 36q10-6 20 0t20 0'/%3E%3C/g%3E%3C/svg%3E") repeat-x center}
+.sub{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-top:22px}
+.sub p{margin:0;max-width:34ch}
+#count{font:400 1rem var(--disp);color:var(--sun)}
+#msg{margin:0 0 20px;max-width:52ch;font-weight:600}
+#album{list-style:none;margin:0;padding:12px 0 72px;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));grid-auto-flow:dense;gap:26px}
+.slot{filter:drop-shadow(3px 4px 0 var(--ink));transform:rotate(var(--rot,0deg));transition:transform .2s}
+.slot:hover,.slot:focus-within{transform:rotate(0) translateY(-4px)}
+.slot.wide{grid-column:span 2}
+.stamp{--r:5px;--s:14px;
+ --m:radial-gradient(circle at 50% 0,#0000 var(--r),#000 calc(var(--r) + .5px)) top left/var(--s) var(--r) repeat-x,
+ radial-gradient(circle at 50% 100%,#0000 var(--r),#000 calc(var(--r) + .5px)) bottom left/var(--s) var(--r) repeat-x,
+ radial-gradient(circle at 0 50%,#0000 var(--r),#000 calc(var(--r) + .5px)) left top/var(--r) var(--s) repeat-y,
+ radial-gradient(circle at 100% 50%,#0000 var(--r),#000 calc(var(--r) + .5px)) right top/var(--r) var(--s) repeat-y,
+ linear-gradient(#000,#000) center/calc(100% - 2*var(--r)) calc(100% - 2*var(--r)) no-repeat;
+ -webkit-mask:var(--m);mask:var(--m);
+ display:block;width:100%;border:0;font:inherit;color:var(--ink);background:var(--paper);padding:14px 14px 12px;text-align:left;cursor:pointer;position:relative}
+.art{display:grid;place-items:center;aspect-ratio:1/1.05;position:relative;background:var(--a)}
+.wide .art{aspect-ratio:2.3/1}
+.p0 .art{background:repeating-radial-gradient(circle at 50% 60%,var(--a) 0 12px,var(--b) 12px 24px)}
+.p1 .art{background:repeating-linear-gradient(45deg,var(--a) 0 14px,var(--b) 14px 28px)}
+.p2 .art{background:radial-gradient(var(--b) 22%,#0000 23%) 0 0/24px 24px,var(--a)}
+.p3 .art{background:repeating-conic-gradient(from 0deg at 50% 70%,var(--a) 0 10deg,var(--b) 10deg 20deg)}
+.p4 .art{background:conic-gradient(var(--a) 25%,var(--b) 0 50%,var(--a) 0 75%,var(--b) 0) 0 0/40px 40px}
+.ico{width:4.2rem;height:4.2rem;border-radius:50%;background:var(--paper);border:3px solid var(--ink);display:grid;place-items:center;font:400 1.8rem/1 var(--disp)}
+.val{position:absolute;right:8px;top:8px;background:var(--ink);color:var(--paper);font:400 .75rem/1 var(--disp);padding:5px 8px;border-radius:99px}
+.name{display:block;margin-top:10px;font:400 1.05rem/1.15 var(--disp)}
+.desc{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:.88rem;line-height:1.35;margin-top:4px;opacity:.75}
+.pm{position:absolute;left:50%;top:38%;width:70%;margin:-35% 0 0 -35%;color:#1a1a1a;mix-blend-mode:multiply;opacity:0;pointer-events:none}
+.stamping .pm{animation:pm .38s cubic-bezier(.2,1.6,.4,1) forwards}
+@keyframes pm{from{opacity:0;transform:scale(2.4) rotate(-30deg)}to{opacity:.85;transform:scale(1) rotate(-14deg)}}
+.empty{aspect-ratio:1/1.3;border:2px dashed #ffffff55;display:grid;place-items:center;text-align:center;padding:12px;color:#ffffffaa;font-size:.9rem}
+#player{position:fixed;inset:0;z-index:10;background:var(--ink);display:flex;flex-direction:column}
+#player[hidden]{display:none}
+.bar{display:flex;align-items:center;gap:10px;padding:8px 14px;background:var(--bg);border-bottom:3px solid var(--sun)}
+.bar strong{flex:1;min-width:0;font:400 1rem var(--disp);color:var(--sun);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.btn{font:inherit;font-weight:600;font-size:.95rem;color:var(--ink);background:var(--sun);border:0;padding:8px 14px;border-radius:99px;cursor:pointer;text-decoration:none}
+iframe{flex:1;border:0;width:100%;background:#fff}
+@media(max-width:720px){.cancel{display:none}#album{gap:18px;grid-template-columns:repeat(2,1fr)}}
+@media(prefers-reduced-motion:reduce){.slot{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <h1>Giochini<span>Esotici</span></h1>
+    <div class="cancel" aria-hidden="true"></div>
+  </div>
+  <div class="sub">
+    <p>Minigiochi da giocare nel browser, uno per francobollo. Scegline uno e vai.</p>
+    <div id="count"></div>
+  </div>
+</header>
+<main>
+  <p id="msg" hidden></p>
+  <ul id="album"></ul>
+</main>
+<div id="player" role="dialog" aria-modal="true" aria-label="Gioco" hidden>
+  <div class="bar">
+    <strong id="ptitle"></strong>
+    <a class="btn" id="plink" target="_blank" rel="noopener">Apri da solo</a>
+    <button class="btn" id="pclose">Chiudi</button>
+  </div>
+  <iframe id="frame" title="Gioco" allow="fullscreen;autoplay;gamepad" allowfullscreen sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-pointer-lock"></iframe>
+</div>
+<script>
+const rot=[-1.2,.8,-.5,1.4,.3];
+const pal=[['#ff6b4a','#ffd23f'],['#8ad8ee','#2a5bd7'],['#a9e5a1','#0e7a4f'],['#ffa6c9','#c2185b'],['#ffd23f','#e63b2e']];
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const today=new Date().toLocaleDateString('it-IT');
+let games=[];
+
+function render(){
+  const n=games.length;
+  $('count').textContent=n===1?'1 gioco nell’album':n+' giochi nell’album';
+  const stamps=games.map((g,i)=>{
+    const [a,b]=pal[(i*3)%5];
+    return `<li class="slot${i%5===2?' wide':''}" style="--rot:${rot[i%5]}deg">
+<button class="stamp p${i%5}" style="--a:${a};--b:${b}" data-i="${i}">
+<span class="art"><span class="ico">${esc(g.icona||g.titolo[0])}</span>${g.durata?`<span class="val">${esc(g.durata)}</span>`:''}</span>
+<span class="name">${esc(g.titolo)}</span>${g.descrizione?`<span class="desc">${esc(g.descrizione)}</span>`:''}
+<svg class="pm" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="50" cy="50" r="38" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="50" y="52" text-anchor="middle" font-family="Dela Gothic One,Impact,sans-serif" font-size="15" fill="currentColor">GIOCATO</text><text x="50" y="66" text-anchor="middle" font-size="9" font-family="Familjen Grotesk,sans-serif" fill="currentColor">${today}</text></svg>
+</button></li>`}).join('');
+  const empties='<li class="empty">Posto libero</li>'.repeat(Math.max(0,6-n));
+  $('album').innerHTML=stamps+empties;
+}
+
+function openGame(g){
+  $('ptitle').textContent=g.titolo;
+  $('plink').href=g.file;
+  $('frame').src=g.file;
+  $('player').hidden=false;
+  document.body.style.overflow='hidden';
+  history.replaceState(null,'','#'+g.id);
+  $('pclose').focus();
+}
+function closeGame(){
+  $('player').hidden=true;
+  $('frame').src='about:blank';
+  document.body.style.overflow='';
+  history.replaceState(null,'',location.pathname);
+}
+
+$('album').addEventListener('click',e=>{
+  const btn=e.target.closest('.stamp');
+  if(!btn)return;
+  const g=games[btn.dataset.i];
+  if(reduce){openGame(g);return}
+  btn.classList.add('stamping');
+  setTimeout(()=>{openGame(g);btn.classList.remove('stamping')},420);
+});
+$('pclose').onclick=closeGame;
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('player').hidden)closeGame()});
+
+fetch('games.json').then(r=>r.json()).then(d=>{
+  games=d.map((g,i)=>({id:'g'+i,...g}));
+  if(!games.length){$('msg').hidden=false;$('msg').textContent='L’album è vuoto. Aggiungi i giochi in games.json e i file in giochi/.'}
+  render();
+  const g=games.find(x=>x.id===location.hash.slice(1));
+  if(g)openGame(g);
+}).catch(()=>{
+  $('msg').hidden=false;
+  $('msg').textContent='Non riesco a leggere games.json. Se hai aperto il file con doppio clic il browser lo blocca: avvia un server locale con python -m http.server.';
+  render();
+});
+</script>
+</body>
+</html>
