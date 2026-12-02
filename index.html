@@ -55,9 +55,7 @@
     }
 
     /*
-     * Stage wallpaper: linee fluide luminose + anelli sottili + griglia di puntini.
-     * Questi dettagli nitidi vengono campionati e piegati lungo i bordi curvi
-     * delle lenti Liquid Glass (Chrome, Safari/iOS e Firefox).
+     * Stage wallpaper: solo griglia di puntini + bagliori ambientali colorati.
      */
     .arcade-stage {
       position: relative;
@@ -65,7 +63,6 @@
       background-color: #060918;
       background-image:
         radial-gradient(rgba(224, 231, 255, 0.28) 1.35px, transparent 1.35px),
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 900' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='r1' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%236366f1' stop-opacity='0'/%3E%3Cstop offset='35%25' stop-color='%236366f1' stop-opacity='0.75'/%3E%3Cstop offset='65%25' stop-color='%23ec4899' stop-opacity='0.65'/%3E%3Cstop offset='100%25' stop-color='%2338bdf8' stop-opacity='0'/%3E%3C/linearGradient%3E%3ClinearGradient id='r2' x1='1' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%2310b981' stop-opacity='0'/%3E%3Cstop offset='40%25' stop-color='%2338bdf8' stop-opacity='0.65'/%3E%3Cstop offset='70%25' stop-color='%23a855f7' stop-opacity='0.58'/%3E%3Cstop offset='100%25' stop-color='%23f59e0b' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M-80 210 C 320 40, 620 420, 1020 190 S 1340 40, 1540 240' fill='none' stroke='url(%23r1)' stroke-width='5'/%3E%3Cpath d='M-80 245 C 320 75, 620 455, 1020 225 S 1340 75, 1540 275' fill='none' stroke='url(%23r1)' stroke-width='2' opacity='0.65'/%3E%3Cpath d='M-100 620 C 280 790, 640 390, 1040 620 S 1320 790, 1540 560' fill='none' stroke='url(%23r2)' stroke-width='5'/%3E%3Cpath d='M-100 585 C 280 755, 640 355, 1040 585 S 1320 755, 1540 525' fill='none' stroke='url(%23r2)' stroke-width='2' opacity='0.6'/%3E%3Ccircle cx='240' cy='190' r='90' fill='none' stroke='%23a5b4fc' stroke-width='1.5' opacity='0.32'/%3E%3Ccircle cx='1160' cy='310' r='125' fill='none' stroke='%23f472b6' stroke-width='1.5' opacity='0.28'/%3E%3Ccircle cx='720' cy='700' r='110' fill='none' stroke='%2338bdf8' stroke-width='1.5' opacity='0.28'/%3E%3C/svg%3E"),
         radial-gradient(520px 360px at 14% 8%, rgba(99, 102, 241, 0.56), transparent 66%),
         radial-gradient(480px 340px at 86% 12%, rgba(236, 72, 153, 0.48), transparent 66%),
         radial-gradient(520px 380px at 50% 34%, rgba(56, 189, 248, 0.28), transparent 68%),
@@ -75,7 +72,6 @@
         radial-gradient(540px 380px at 84% 96%, rgba(236, 72, 153, 0.28), transparent 70%);
       background-size:
         26px 26px,
-        100% 900px,
         100% 100%,
         100% 100%,
         100% 100%,
@@ -83,7 +79,7 @@
         100% 100%,
         100% 100%,
         100% 100%;
-      background-repeat: repeat, repeat-y, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat;
+      background-repeat: repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat;
     }
 
     :focus-visible {
@@ -1075,8 +1071,8 @@
       const h = Math.round(sr.height);
       const pos = `${-dx}px ${-dy}px`;
 
-      bgCopy.style.backgroundSize = `26px 26px, ${w}px 900px, ${w}px ${h}px, ${w}px ${h}px, ${w}px ${h}px, ${w}px ${h}px, ${w}px ${h}px, ${w}px ${h}px, ${w}px ${h}px`;
-      bgCopy.style.backgroundPosition = `${pos}, ${pos}, ${pos}, ${pos}, ${pos}, ${pos}, ${pos}, ${pos}, ${pos}`;
+      bgCopy.style.backgroundSize = `26px 26px, ${w}px ${h}px, ${w}px ${h}px, ${w}px ${h}px, ${w}px ${h}px, ${w}px ${h}px, ${w}px ${h}px, ${w}px ${h}px`;
+      bgCopy.style.backgroundPosition = `${pos}, ${pos}, ${pos}, ${pos}, ${pos}, ${pos}, ${pos}, ${pos}`;
     }
 
     function destroyLensesIn(root) {
