@@ -12,67 +12,79 @@
   <script type="module" src="https://liquidglass.dev/lib/components.js"></script>
   <style>
     :root {
-      --bg: #070913;
-      --surface: rgba(14, 19, 38, 0.56);
-      --border: rgba(255, 255, 255, 0.10);
-      --border-strong: rgba(255, 255, 255, 0.18);
+      --bg: #080b1a;
+      --surface: rgba(12, 16, 34, 0.44);
+      --border: rgba(255, 255, 255, 0.14);
+      --border-strong: rgba(255, 255, 255, 0.24);
       --text: #f8fafc;
-      --muted: #94a3b8;
+      --muted: #cbd5e1;
       --accent: #6366f1;
       --accent-2: #ec4899;
       --accent-3: #10b981;
       --warn: #f59e0b;
       --disp: 'Space Grotesk', system-ui, sans-serif;
       --body: 'Plus Jakarta Sans', system-ui, sans-serif;
-      --radius: 22px;
+      --radius: 24px;
 
-      /* Liquid Glass theme tokens */
+      /* iOS-style Liquid Glass tokens */
       --lg-accent: #6366f1;
-      --lg-on-glass: #f8fafc;
+      --lg-on-glass: #ffffff;
       --lg-surface: transparent;
-      --lg-tint: rgba(12, 16, 34, 0.30);
-      --lg-fallback: rgba(14, 19, 38, 0.62);
+      --lg-tint: rgba(10, 14, 32, 0.18);
+      --lg-fallback: rgba(12, 16, 36, 0.56);
     }
 
     * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; background: var(--bg); color-scheme: dark; }
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg);
+      color-scheme: dark;
+    }
 
     body {
       margin: 0;
       min-height: 100vh;
       font-family: var(--body);
       color: var(--text);
-      background: var(--bg);
-      overflow-x: hidden;
+      background:
+        radial-gradient(900px 500px at 15% 10%, rgba(99, 102, 241, 0.22), transparent 65%),
+        radial-gradient(800px 500px at 85% 85%, rgba(236, 72, 153, 0.16), transparent 65%),
+        var(--bg);
+      background-attachment: fixed;
       line-height: 1.5;
     }
 
     /*
-     * Stage con data-lg-backdrop: tutto ciò che è nel background CSS di questo
-     * contenitore viene campionato e rifratto in tempo reale dai <lg-panel>
-     * su Chrome, Edge, Safari e Firefox.
+     * Stage con data-lg-backdrop: i bagliori e la griglia coprono l'intera altezza
+     * fino al fondo pagina senza bande nere e vengono rifratti da card e chip.
      */
     .arcade-stage {
       position: relative;
       min-height: 100vh;
-      background-color: #070913;
+      background-color: #080b1a;
       background-image:
-        radial-gradient(rgba(199, 210, 254, 0.24) 1.25px, transparent 1.25px),
-        linear-gradient(125deg, transparent 18%, rgba(99, 102, 241, 0.16) 36%, rgba(236, 72, 153, 0.12) 50%, transparent 66%),
-        radial-gradient(460px 340px at 14% 7%, rgba(99, 102, 241, 0.44), transparent 68%),
-        radial-gradient(420px 320px at 86% 11%, rgba(236, 72, 153, 0.36), transparent 68%),
-        radial-gradient(500px 360px at 50% 26%, rgba(56, 189, 248, 0.20), transparent 70%),
-        radial-gradient(480px 360px at 22% 66%, rgba(16, 185, 129, 0.22), transparent 70%),
-        radial-gradient(520px 380px at 80% 78%, rgba(139, 92, 246, 0.30), transparent 70%);
+        radial-gradient(rgba(224, 231, 255, 0.28) 1.4px, transparent 1.4px),
+        linear-gradient(118deg, transparent 12%, rgba(99, 102, 241, 0.26) 30%, rgba(236, 72, 153, 0.22) 46%, rgba(56, 189, 248, 0.18) 60%, transparent 76%),
+        linear-gradient(235deg, transparent 20%, rgba(16, 185, 129, 0.18) 44%, rgba(245, 158, 11, 0.14) 58%, transparent 76%),
+        radial-gradient(520px 360px at 14% 8%, rgba(99, 102, 241, 0.58), transparent 65%),
+        radial-gradient(480px 340px at 86% 12%, rgba(236, 72, 153, 0.50), transparent 65%),
+        radial-gradient(520px 380px at 50% 34%, rgba(56, 189, 248, 0.30), transparent 68%),
+        radial-gradient(520px 380px at 18% 62%, rgba(16, 185, 129, 0.32), transparent 68%),
+        radial-gradient(560px 420px at 82% 74%, rgba(139, 92, 246, 0.44), transparent 68%),
+        radial-gradient(620px 420px at 35% 95%, rgba(99, 102, 241, 0.34), transparent 70%),
+        radial-gradient(540px 380px at 84% 96%, rgba(236, 72, 153, 0.28), transparent 70%);
       background-size:
-        26px 26px,
+        24px 24px,
+        100% 100%,
+        100% 100%,
+        100% 100%,
         100% 100%,
         100% 100%,
         100% 100%,
         100% 100%,
         100% 100%,
         100% 100%;
-      background-repeat: repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat;
+      background-repeat: repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat;
     }
 
     :focus-visible {
@@ -88,7 +100,7 @@
       padding: 0 clamp(16px, 4vw, 40px);
     }
 
-    /* Layer ottico <lg-panel> posizionato dietro al contenuto della card/barra */
+    /* Lente ottica <lg-panel> strettamente contenuta dentro il proprio elemento */
     .lg-layer {
       position: absolute !important;
       inset: 0 !important;
@@ -98,52 +110,59 @@
       padding: 0 !important;
       border: 0 !important;
       border-radius: inherit !important;
+      overflow: hidden !important;
       display: block !important;
       pointer-events: none !important;
       z-index: 0 !important;
     }
 
-    /* Fallback puro CSS finché components.js non carica o se offline */
+    /* Fallback CSS automatico finché components.js non si attiva */
     .search-box:has(> lg-panel:not(:defined)),
     .stat-chip:has(> lg-panel:not(:defined)),
     .featured-card:has(> lg-panel:not(:defined)),
     .game-card:has(> lg-panel:not(:defined)),
     .pexit:has(> lg-panel:not(:defined)) {
       background:
-        linear-gradient(135deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.03)),
+        linear-gradient(135deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.03)),
         var(--surface);
       border: 1px solid var(--border-strong);
-      backdrop-filter: blur(22px) saturate(170%);
-      -webkit-backdrop-filter: blur(22px) saturate(170%);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
     }
 
-    /* Floating search — Liquid Glass capsule */
+    /* Barra di ricerca flottante iPhone-style fissa in alto */
     .search-dock {
-      position: relative;
-      z-index: 5;
+      position: fixed;
+      top: clamp(12px, 2.5vw, 22px);
+      left: 0;
+      right: 0;
+      z-index: 30;
       display: flex;
       justify-content: center;
-      padding: clamp(22px, 4vw, 42px) 0 0;
+      padding: 0 clamp(16px, 4vw, 40px);
+      pointer-events: none;
     }
 
     .search-box {
-      --lg-tint: rgba(255, 255, 255, 0.06);
+      --lg-tint: rgba(14, 18, 38, 0.24);
+      --lg-fallback: rgba(14, 18, 38, 0.62);
+      pointer-events: auto;
       position: relative;
-      width: min(100%, 620px);
+      width: min(100%, 600px);
       border-radius: 999px;
       background: transparent;
       box-shadow:
-        0 18px 46px rgba(0, 0, 0, 0.38),
-        0 0 40px rgba(99, 102, 241, 0.14);
-      transition: box-shadow .2s ease, transform .2s ease;
+        0 20px 50px rgba(0, 0, 0, 0.48),
+        0 0 42px rgba(99, 102, 241, 0.18);
+      transition: transform .28s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow .22s ease;
     }
 
     .search-box:focus-within {
-      transform: translateY(-1px);
+      transform: scale(1.015);
       box-shadow:
-        0 20px 52px rgba(0, 0, 0, 0.44),
-        0 0 0 3px rgba(99, 102, 241, 0.25),
-        0 0 42px rgba(99, 102, 241, 0.24);
+        0 24px 56px rgba(0, 0, 0, 0.56),
+        0 0 0 3px rgba(165, 180, 252, 0.28),
+        0 0 46px rgba(99, 102, 241, 0.28);
     }
 
     .search-box svg {
@@ -154,8 +173,8 @@
       transform: translateY(-50%);
       width: 19px;
       height: 19px;
-      color: #c7d2fe;
-      filter: drop-shadow(0 0 8px rgba(165, 180, 252, .55));
+      color: #e0e7ff;
+      filter: drop-shadow(0 0 10px rgba(165, 180, 252, .7));
       pointer-events: none;
     }
 
@@ -167,15 +186,17 @@
       min-height: 58px;
       background: transparent;
       border: 0;
-      color: var(--text);
+      color: #fff;
       font: inherit;
       font-size: 1rem;
+      font-weight: 500;
+      text-shadow: 0 1px 8px rgba(4, 6, 16, 0.6);
       padding: 14px 24px 14px 56px;
       border-radius: inherit;
       outline: none;
     }
 
-    .search-box input::placeholder { color: rgba(226, 232, 240, .74); }
+    .search-box input::placeholder { color: rgba(241, 245, 249, .80); }
     .search-box input:focus { outline: none; }
 
     .btn-primary {
@@ -183,35 +204,35 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      background: linear-gradient(135deg, rgba(99, 102, 241, 0.92), rgba(139, 92, 246, 0.92));
-      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.88), rgba(139, 92, 246, 0.88));
+      border: 1px solid rgba(255, 255, 255, 0.36);
       color: #fff;
       font: inherit;
       font-size: 0.95rem;
       font-weight: 700;
       padding: 12px 22px;
-      border-radius: 14px;
+      border-radius: 999px;
       cursor: pointer;
       text-decoration: none;
       box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.35),
-        0 10px 26px rgba(99, 102, 241, 0.38);
-      transition: all 0.2s ease;
+        inset 0 1px 0 rgba(255, 255, 255, 0.45),
+        0 10px 26px rgba(99, 102, 241, 0.42);
+      transition: transform 0.26s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.18s ease, box-shadow 0.2s ease;
     }
 
     .btn-primary:hover {
       filter: brightness(1.1);
-      transform: translateY(-2px);
+      transform: translateY(-2px) scale(1.02);
       box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.42),
-        0 14px 32px rgba(99, 102, 241, 0.50);
+        inset 0 1px 0 rgba(255, 255, 255, 0.55),
+        0 16px 34px rgba(99, 102, 241, 0.55);
     }
 
-    .btn-primary:active { transform: translateY(0); }
+    .btn-primary:active { transform: scale(0.96); }
 
-    /* Hero Section */
+    /* Hero Section (spazio in alto per la barra flottante) */
     .hero {
-      padding: clamp(28px, 5vw, 52px) 0 24px;
+      padding: clamp(96px, 12vw, 120px) 0 24px;
       display: grid;
       grid-template-columns: 1.1fr 0.9fr;
       gap: 24px;
@@ -234,10 +255,11 @@
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.08em;
-      color: #c7d2fe;
-      background: rgba(99, 102, 241, 0.14);
-      border: 1px solid rgba(99, 102, 241, 0.32);
-      padding: 6px 12px;
+      color: #e0e7ff;
+      background: rgba(99, 102, 241, 0.18);
+      border: 1px solid rgba(165, 180, 252, 0.36);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      padding: 6px 13px;
       border-radius: 999px;
       margin-bottom: 16px;
     }
@@ -262,6 +284,7 @@
       font-size: clamp(2.25rem, 5vw, 3.8rem);
       line-height: 1.04;
       letter-spacing: -0.03em;
+      text-shadow: 0 2px 18px rgba(4, 6, 16, 0.55);
     }
 
     h1 .grad {
@@ -275,6 +298,7 @@
       color: var(--muted);
       font-size: 1.05rem;
       max-width: 48ch;
+      text-shadow: 0 1px 10px rgba(4, 6, 16, 0.65);
     }
 
     .hero-stats {
@@ -285,45 +309,46 @@
     }
 
     .stat-chip {
-      --lg-tint: rgba(14, 18, 38, 0.22);
+      --lg-tint: rgba(12, 16, 36, 0.16);
       position: relative;
       display: flex;
       align-items: center;
       gap: 10px;
-      padding: 10px 16px;
-      border-radius: 16px;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+      padding: 11px 17px;
+      border-radius: 18px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.34);
     }
 
     .stat-chip strong,
     .stat-chip span {
       position: relative;
       z-index: 2;
+      text-shadow: 0 1px 10px rgba(4, 6, 16, 0.65);
     }
 
     .stat-chip strong {
       font-family: var(--disp);
-      font-size: 1.15rem;
-      color: var(--text);
+      font-size: 1.18rem;
+      color: #fff;
     }
 
     .stat-chip span {
-      font-size: 0.82rem;
-      color: #cbd5e1;
+      font-size: 0.83rem;
+      color: #e2e8f0;
     }
 
-    /* Featured Card */
+    /* Featured iOS Widget Card */
     .featured-card {
-      --lg-tint: rgba(12, 16, 34, 0.34);
+      --lg-tint: rgba(10, 14, 32, 0.22);
       position: relative;
-      border-radius: 26px;
+      border-radius: 28px;
       padding: 24px;
       overflow: hidden;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       gap: 18px;
-      box-shadow: 0 26px 64px rgba(0, 0, 0, 0.48);
+      box-shadow: 0 28px 68px rgba(0, 0, 0, 0.52);
     }
 
     .featured-glow {
@@ -333,7 +358,7 @@
       right: -50px;
       top: -60px;
       border-radius: 50%;
-      background: radial-gradient(circle, var(--feat-color, rgba(244, 63, 94, 0.35)), transparent 70%);
+      background: radial-gradient(circle, var(--feat-color, rgba(244, 63, 94, 0.38)), transparent 70%);
       filter: blur(18px);
       pointer-events: none;
       z-index: 1;
@@ -356,28 +381,31 @@
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.06em;
-      padding: 5px 11px;
+      padding: 5px 12px;
       border-radius: 999px;
-      background: rgba(245, 158, 11, 0.16);
-      color: #fcd34d;
-      border: 1px solid rgba(245, 158, 11, 0.35);
+      background: rgba(245, 158, 11, 0.20);
+      color: #fde68a;
+      border: 1px solid rgba(251, 191, 36, 0.42);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
     }
 
     .featured-icon {
       width: 64px;
       height: 64px;
-      border-radius: 20px;
-      background: rgba(255, 255, 255, 0.07);
-      border: 1px solid var(--border-strong);
+      border-radius: 19px;
+      border: 1px solid rgba(255, 255, 255, 0.34);
       display: grid;
       place-items: center;
       font-size: 2.1rem;
-      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.3);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.45),
+        0 12px 24px rgba(0, 0, 0, 0.34);
     }
 
     .featured-body {
       position: relative;
       z-index: 2;
+      text-shadow: 0 1px 12px rgba(4, 6, 16, 0.7);
     }
 
     .featured-body h2 {
@@ -389,7 +417,7 @@
 
     .featured-body p {
       margin: 0;
-      color: #e2e8f0;
+      color: #f1f5f9;
       font-size: 0.94rem;
       line-height: 1.5;
     }
@@ -402,8 +430,8 @@
       justify-content: space-between;
       gap: 12px;
       flex-wrap: wrap;
-      padding-top: 10px;
-      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
     }
 
     .meta-pills {
@@ -415,11 +443,13 @@
     .pill {
       font-size: 0.76rem;
       font-weight: 600;
-      color: #e2e8f0;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid var(--border);
+      color: #f1f5f9;
+      background: rgba(255, 255, 255, 0.11);
+      border: 1px solid rgba(255, 255, 255, 0.20);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
       padding: 5px 10px;
       border-radius: 999px;
+      text-shadow: 0 1px 6px rgba(4, 6, 16, 0.55);
     }
 
     /* Catalog count */
@@ -439,14 +469,14 @@
     #album {
       list-style: none;
       margin: 0;
-      padding: 0 0 64px;
+      padding: 0 0 80px;
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr));
       gap: 20px;
     }
 
     .game-card {
-      --lg-tint: rgba(12, 16, 34, 0.30);
+      --lg-tint: rgba(10, 14, 32, 0.20);
       position: relative;
       display: flex;
       flex-direction: column;
@@ -454,8 +484,8 @@
       gap: 16px;
       padding: 20px;
       border-radius: var(--radius);
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.36);
-      transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.22s;
+      box-shadow: 0 20px 46px rgba(0, 0, 0, 0.42);
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s;
       overflow: hidden;
     }
 
@@ -464,16 +494,16 @@
       position: absolute;
       inset: 0;
       z-index: 1;
-      background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 0%), var(--card-glow, rgba(99, 102, 241, 0.22)), transparent 55%);
+      background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 0%), var(--card-glow, rgba(255, 255, 255, 0.18)), transparent 55%);
       opacity: 0;
       transition: opacity 0.25s ease;
       pointer-events: none;
     }
 
     .game-card:hover {
-      --lg-tint: rgba(18, 25, 52, 0.24);
-      transform: translateY(-4px);
-      box-shadow: 0 24px 52px rgba(0, 0, 0, 0.48);
+      --lg-tint: rgba(16, 22, 48, 0.14);
+      transform: translateY(-5px) scale(1.01);
+      box-shadow: 0 26px 56px rgba(0, 0, 0, 0.54);
     }
 
     .game-card:hover::before { opacity: 1; }
@@ -508,7 +538,7 @@
       left: 14px;
       bottom: 12px;
       padding: 6px 10px;
-      border: 1px solid rgba(255,255,255,.18);
+      border: 1px solid rgba(255,255,255,.22);
       border-radius: 999px;
       background: rgba(7,9,19,.62);
       color: #fff;
@@ -538,14 +568,15 @@
     .card-icon-wrap {
       width: 56px;
       height: 56px;
-      border-radius: 16px;
+      border-radius: 17px;
+      border: 1px solid rgba(255, 255, 255, 0.34);
       background: linear-gradient(135deg, var(--card-a, #6366f1), var(--card-b, #8b5cf6));
       display: grid;
       place-items: center;
       font-size: 1.85rem;
       box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.35),
-        0 10px 22px rgba(0, 0, 0, 0.28);
+        inset 0 1px 0 rgba(255, 255, 255, 0.45),
+        0 10px 22px rgba(0, 0, 0, 0.32);
       flex-shrink: 0;
     }
 
@@ -559,6 +590,7 @@
       position: relative;
       z-index: 2;
       flex: 1;
+      text-shadow: 0 1px 10px rgba(4, 6, 16, 0.72);
     }
 
     .card-title-row {
@@ -574,7 +606,7 @@
       font-family: var(--disp);
       font-size: 1.24rem;
       letter-spacing: -0.01em;
-      color: var(--text);
+      color: #fff;
     }
 
     .badge-new {
@@ -584,9 +616,9 @@
       letter-spacing: 0.05em;
       padding: 3px 8px;
       border-radius: 999px;
-      background: rgba(16, 185, 129, 0.18);
-      color: #6ee7b7;
-      border: 1px solid rgba(16, 185, 129, 0.35);
+      background: rgba(16, 185, 129, 0.22);
+      color: #a7f3d0;
+      border: 1px solid rgba(52, 211, 153, 0.42);
     }
 
     .badge-played {
@@ -594,15 +626,15 @@
       font-weight: 700;
       padding: 3px 8px;
       border-radius: 999px;
-      background: rgba(56, 189, 248, 0.14);
-      color: #7dd3fc;
-      border: 1px solid rgba(56, 189, 248, 0.3);
+      background: rgba(56, 189, 248, 0.18);
+      color: #bae6fd;
+      border: 1px solid rgba(56, 189, 248, 0.36);
     }
 
     .card-desc {
       margin: 0;
       font-size: 0.9rem;
-      color: #cbd5e1;
+      color: #e2e8f0;
       display: -webkit-box;
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
@@ -617,34 +649,36 @@
       justify-content: space-between;
       gap: 10px;
       padding-top: 12px;
-      border-top: 1px solid var(--border);
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
     }
 
     .play-card-btn {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      background: rgba(255, 255, 255, 0.10);
-      border: 1px solid var(--border-strong);
-      color: var(--text);
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #fff;
       font: inherit;
       font-size: 0.85rem;
       font-weight: 700;
-      padding: 8px 14px;
-      border-radius: 12px;
+      padding: 8px 16px;
+      border-radius: 999px;
       cursor: pointer;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
-      transition: all 0.18s ease;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.18s ease, box-shadow 0.18s ease;
     }
 
     .game-card:hover .play-card-btn {
       background: linear-gradient(135deg, var(--accent), #8b5cf6);
-      border-color: rgba(255, 255, 255, 0.30);
+      border-color: rgba(255, 255, 255, 0.38);
       color: #fff;
       box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.35),
-        0 6px 18px rgba(99, 102, 241, 0.38);
+        inset 0 1px 0 rgba(255, 255, 255, 0.45),
+        0 8px 20px rgba(99, 102, 241, 0.44);
     }
+
+    .play-card-btn:active { transform: scale(0.94); }
 
     /* Empty / Error states */
     .empty-state {
@@ -696,8 +730,8 @@
     #player:fullscreen .pexit-bar { display: flex; }
 
     .pexit {
-      --lg-tint: rgba(12, 16, 30, 0.48);
-      --lg-fallback: rgba(12, 16, 30, 0.78);
+      --lg-tint: rgba(12, 16, 30, 0.42);
+      --lg-fallback: rgba(12, 16, 30, 0.72);
       position: relative;
       overflow: hidden;
       display: inline-flex;
@@ -709,8 +743,8 @@
       font: inherit;
       font-size: 0.82rem;
       font-weight: 700;
-      padding: 8px 13px;
-      border-radius: 12px;
+      padding: 8px 14px;
+      border-radius: 999px;
       cursor: pointer;
     }
 
@@ -820,7 +854,7 @@
     }
 
     @media (max-width: 600px) {
-      .search-dock { padding-top: 20px; }
+      .hero { padding-top: 86px; }
       .search-box input { min-height: 54px; font-size: 0.95rem; }
       .pbtn span.hide-sm { display: none; }
       #album { grid-template-columns: 1fr; }
@@ -832,32 +866,30 @@
   </style>
 </head>
 <body>
-  <div class="arcade-stage" data-lg-backdrop>
-    <header class="container">
-      <div class="search-dock">
-        <div class="search-box">
-          <lg-panel
-            class="lg-layer"
-            aria-hidden="true"
-            radius="29"
-            refraction="38"
-            bevel="0.7"
-            curvature="4"
-            ior="1.5"
-            chroma="0.32"
-            blur="0"
-            specular="0.95"
-            specular-width="2.5"
-            light-angle="-65">
-          </lg-panel>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
-          </svg>
-          <input id="search" type="search" aria-label="Cerca un gioco" placeholder="Cerca un giochino..." autocomplete="off">
-        </div>
-      </div>
-    </header>
+  <header class="search-dock">
+    <div class="search-box">
+      <lg-panel
+        class="lg-layer"
+        aria-hidden="true"
+        radius="29"
+        refraction="46"
+        bevel="0.75"
+        curvature="4"
+        ior="1.52"
+        chroma="0.42"
+        blur="0"
+        specular="1"
+        specular-width="2.5"
+        light-angle="-55">
+      </lg-panel>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+      </svg>
+      <input id="search" type="search" aria-label="Cerca un gioco" placeholder="Cerca un giochino..." autocomplete="off">
+    </div>
+  </header>
 
+  <div class="arcade-stage" data-lg-backdrop>
     <main class="container">
       <section class="hero">
         <div class="hero-copy">
@@ -872,16 +904,16 @@
               <lg-panel
                 class="lg-layer"
                 aria-hidden="true"
-                radius="16"
-                refraction="28"
-                bevel="0.6"
+                radius="18"
+                refraction="34"
+                bevel="0.65"
                 curvature="4"
                 ior="1.5"
-                chroma="0.22"
+                chroma="0.30"
                 blur="0"
-                specular="0.85"
+                specular="0.95"
                 specular-width="2"
-                light-angle="-65">
+                light-angle="-55">
               </lg-panel>
               <strong id="stat-total">0</strong>
               <span>Giochi disponibili</span>
@@ -890,16 +922,16 @@
               <lg-panel
                 class="lg-layer"
                 aria-hidden="true"
-                radius="16"
-                refraction="28"
-                bevel="0.6"
+                radius="18"
+                refraction="34"
+                bevel="0.65"
                 curvature="4"
                 ior="1.5"
-                chroma="0.22"
+                chroma="0.30"
                 blur="0"
-                specular="0.85"
+                specular="0.95"
                 specular-width="2"
-                light-angle="-65">
+                light-angle="-55">
               </lg-panel>
               <strong id="stat-played">0</strong>
               <span>Giocati da te</span>
@@ -939,11 +971,11 @@
       <iframe id="frame" title="Gioco" allow="fullscreen;autoplay;gamepad" allowfullscreen sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-pointer-lock"></iframe>
       <div class="pexit-bar">
         <button id="prestart" class="pexit" type="button" title="Riavvia il gioco">
-          <lg-panel class="lg-layer" aria-hidden="true" radius="12" refraction="20" bevel="0.55" curvature="4" chroma="0.2" blur="1" specular="0.8"></lg-panel>
+          <lg-panel class="lg-layer" aria-hidden="true" radius="18" refraction="26" bevel="0.6" curvature="4" chroma="0.25" blur="0.5" specular="0.9"></lg-panel>
           <span>🔄 Riavvia</span>
         </button>
         <button id="pexit" class="pexit" type="button" title="Esci da schermo intero (Esc)">
-          <lg-panel class="lg-layer" aria-hidden="true" radius="12" refraction="20" bevel="0.55" curvature="4" chroma="0.2" blur="1" specular="0.8"></lg-panel>
+          <lg-panel class="lg-layer" aria-hidden="true" radius="18" refraction="26" bevel="0.6" curvature="4" chroma="0.25" blur="0.5" specular="0.9"></lg-panel>
           <span>✕ Esci</span>
         </button>
       </div>
@@ -952,11 +984,11 @@
 
   <script>
     const PALETTE = [
-      ['#f43f5e', '#fb923c', 'rgba(244, 63, 94, 0.22)'],
-      ['#6366f1', '#06b6d4', 'rgba(99, 102, 241, 0.24)'],
-      ['#10b981', '#14b8a6', 'rgba(16, 185, 129, 0.22)'],
-      ['#ec4899', '#8b5cf6', 'rgba(236, 72, 153, 0.22)'],
-      ['#f59e0b', '#ef4444', 'rgba(245, 158, 11, 0.22)']
+      ['#f43f5e', '#fb923c', 'rgba(244, 63, 94, 0.24)'],
+      ['#6366f1', '#06b6d4', 'rgba(99, 102, 241, 0.26)'],
+      ['#10b981', '#14b8a6', 'rgba(16, 185, 129, 0.24)'],
+      ['#ec4899', '#8b5cf6', 'rgba(236, 72, 153, 0.24)'],
+      ['#f59e0b', '#ef4444', 'rgba(245, 158, 11, 0.24)']
     ];
 
     const $ = id => document.getElementById(id);
@@ -986,16 +1018,16 @@
             <lg-panel
               class="lg-layer"
               aria-hidden="true"
-              radius="26"
-              refraction="34"
-              bevel="0.55"
+              radius="28"
+              refraction="40"
+              bevel="0.62"
               curvature="4"
               ior="1.5"
-              chroma="0.24"
-              blur="1"
-              specular="0.9"
-              specular-width="2"
-              light-angle="-65">
+              chroma="0.34"
+              blur="0.4"
+              specular="0.95"
+              specular-width="2.2"
+              light-angle="-55">
             </lg-panel>
             <div class="featured-body">
               <h2>Nessun gioco ancora</h2>
@@ -1012,16 +1044,16 @@
           <lg-panel
             class="lg-layer"
             aria-hidden="true"
-            radius="26"
-            refraction="34"
-            bevel="0.55"
+            radius="28"
+            refraction="40"
+            bevel="0.62"
             curvature="4"
             ior="1.5"
-            chroma="0.24"
-            blur="1"
-            specular="0.9"
-            specular-width="2"
-            light-angle="-65">
+            chroma="0.34"
+            blur="0.4"
+            specular="0.95"
+            specular-width="2.2"
+            light-angle="-55">
           </lg-panel>
           <div class="featured-glow"></div>
           <div class="featured-top">
@@ -1081,16 +1113,16 @@
             <lg-panel
               class="lg-layer"
               aria-hidden="true"
-              radius="22"
-              refraction="32"
-              bevel="0.55"
+              radius="24"
+              refraction="38"
+              bevel="0.60"
               curvature="4"
               ior="1.5"
-              chroma="0.24"
-              blur="1"
-              specular="0.88"
+              chroma="0.32"
+              blur="0.4"
+              specular="0.92"
               specular-width="2"
-              light-angle="-65">
+              light-angle="-55">
             </lg-panel>
             <div class="card-preview" aria-hidden="true"></div>
             <div class="card-head">
