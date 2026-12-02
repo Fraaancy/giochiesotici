@@ -682,16 +682,24 @@
 
     #player.is-immersive .player-bar { display: none; }
     #player.is-immersive .frame-wrap { flex: 1; }
-    #player.is-immersive .pexit { display: inline-flex; }
     #player:fullscreen .player-bar { display: none; }
     #player:fullscreen .frame-wrap { flex: 1; }
     #player:fullscreen iframe { width: 100vw; height: 100vh; }
-    .pexit {
+
+    .pexit-bar {
       position: absolute;
       top: 12px;
       right: 12px;
       z-index: 4;
       display: none;
+      gap: 8px;
+    }
+
+    #player.is-immersive .pexit-bar,
+    #player:fullscreen .pexit-bar { display: flex; }
+
+    .pexit {
+      display: inline-flex;
       align-items: center;
       gap: 6px;
       background: rgba(12, 16, 30, 0.82);
@@ -896,7 +904,10 @@
     <div class="frame-wrap">
       <div class="frame-loader">Caricamento del gioco...</div>
       <iframe id="frame" title="Gioco" allow="fullscreen;autoplay;gamepad" allowfullscreen sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-pointer-lock"></iframe>
-      <button id="pexit" class="pexit" type="button" title="Esci da schermo intero (Esc)">✕ Esci</button>
+      <div class="pexit-bar">
+        <button id="prestart" class="pexit" type="button" title="Riavvia il gioco">🔄 Riavvia</button>
+        <button id="pexit" class="pexit" type="button" title="Esci da schermo intero (Esc)">✕ Esci</button>
+      </div>
     </div>
   </div>
 
@@ -1035,6 +1046,45 @@
       }).join('');
     }
 
+    const FULL_BLEED_CSS = `
+      html, body {
+        height: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: hidden !important;
+        background: #05070e !important;
+      }
+      body {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+      }
+      #game-wrapper {
+        width: min(100vw, 177.78vh) !important;
+        height: min(100vh, 56.25vw) !important;
+        max-width: none !important;
+        max-height: none !important;
+        aspect-ratio: auto !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+      }
+      #game-wrapper canvas { width: 100% !important; height: 100% !important; }
+      #external-controls { display: none !important; }
+    `;
+
+    function makeFullBleed(frame) {
+      try {
+        const doc = frame.contentDocument;
+        if (!doc || !doc.head) return;
+        if (doc.getElementById('portal-fullbleed')) return;
+        const style = doc.createElement('style');
+        style.id = 'portal-fullbleed';
+        style.textContent = FULL_BLEED_CSS;
+        doc.head.appendChild(style);
+        frame.contentWindow.dispatchEvent(new Event('resize'));
+      } catch (_) { /* cross-origin game: leave its own layout alone */ }
+    }
+
     function openGame(g) {
       if (!g) return;
       currentGame = g;
@@ -1048,8 +1098,8 @@
       $('plink').href = g.file;
       $('frame').src = g.file;
       $('player').hidden = false;
-      $('pfull').title = 'Schermo intero';
-      $('pfull').innerHTML = '⛶ <span class="hide-sm">Schermo intero</span>';
+      $('player').classList.add('is-immersive');
+      syncFullButton();
       document.body.style.overflow = 'hidden';
       history.replaceState(null, '', '#' + encodeURIComponent(g.id));
       $('pclose').focus();
@@ -1194,6 +1244,9 @@
     $('preload').addEventListener('click', () => {
       if (currentGame) $('frame').src = currentGame.file;
     });
+    $('prestart').addEventListener('click', () => {
+      if (currentGame) $('frame').src = currentGame.file;
+    });
     const syncFullButton = () => {
       const active = $('player').classList.contains('is-immersive') || Boolean(document.fullscreenElement);
       $('pfull').title = active ? 'Esci da schermo intero (Esc)' : 'Schermo intero';
@@ -1214,7 +1267,10 @@
     });
     $('pexit').addEventListener('click', () => setImmersive(false));
     document.addEventListener('fullscreenchange', syncFullButton);
-    $('frame').addEventListener('load', () => $('frame').contentDocument?.addEventListener('fullscreenchange', syncFullButton));
+    $('frame').addEventListener('load', () => {
+      makeFullBleed($('frame'));
+      $('frame').contentDocument?.addEventListener('fullscreenchange', syncFullButton);
+    });
 
     addEventListener('keydown', e => {
       if (e.key === 'Escape' && !$('player').hidden) {
