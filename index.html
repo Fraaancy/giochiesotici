@@ -12,10 +12,10 @@
   <script type="module" src="https://liquidglass.dev/lib/components.js"></script>
   <style>
     :root {
-      --bg: #080b1a;
-      --surface: rgba(12, 16, 34, 0.44);
-      --border: rgba(255, 255, 255, 0.14);
-      --border-strong: rgba(255, 255, 255, 0.24);
+      --bg: #060918;
+      --surface: rgba(12, 16, 36, 0.50);
+      --border: rgba(255, 255, 255, 0.16);
+      --border-strong: rgba(255, 255, 255, 0.28);
       --text: #f8fafc;
       --muted: #cbd5e1;
       --accent: #6366f1;
@@ -26,12 +26,12 @@
       --body: 'Plus Jakarta Sans', system-ui, sans-serif;
       --radius: 24px;
 
-      /* iOS-style Liquid Glass tokens */
+      /* Liquid Glass Web Components tokens (barre flottanti) */
       --lg-accent: #6366f1;
       --lg-on-glass: #ffffff;
       --lg-surface: transparent;
-      --lg-tint: rgba(10, 14, 32, 0.18);
-      --lg-fallback: rgba(12, 16, 36, 0.56);
+      --lg-tint: rgba(12, 16, 36, 0.28);
+      --lg-fallback: rgba(12, 16, 36, 0.64);
     }
 
     * { box-sizing: border-box; }
@@ -55,28 +55,27 @@
     }
 
     /*
-     * Stage con data-lg-backdrop: i bagliori e la griglia coprono l'intera altezza
-     * fino al fondo pagina senza bande nere e vengono rifratti da card e chip.
+     * Stage wallpaper: linee fluide luminose + anelli sottili + griglia di puntini.
+     * Questi dettagli nitidi vengono campionati e piegati lungo i bordi curvi
+     * delle lenti Liquid Glass (Chrome, Safari/iOS e Firefox).
      */
     .arcade-stage {
       position: relative;
       min-height: 100vh;
-      background-color: #080b1a;
+      background-color: #060918;
       background-image:
-        radial-gradient(rgba(224, 231, 255, 0.28) 1.4px, transparent 1.4px),
-        linear-gradient(118deg, transparent 12%, rgba(99, 102, 241, 0.26) 30%, rgba(236, 72, 153, 0.22) 46%, rgba(56, 189, 248, 0.18) 60%, transparent 76%),
-        linear-gradient(235deg, transparent 20%, rgba(16, 185, 129, 0.18) 44%, rgba(245, 158, 11, 0.14) 58%, transparent 76%),
-        radial-gradient(520px 360px at 14% 8%, rgba(99, 102, 241, 0.58), transparent 65%),
-        radial-gradient(480px 340px at 86% 12%, rgba(236, 72, 153, 0.50), transparent 65%),
-        radial-gradient(520px 380px at 50% 34%, rgba(56, 189, 248, 0.30), transparent 68%),
-        radial-gradient(520px 380px at 18% 62%, rgba(16, 185, 129, 0.32), transparent 68%),
-        radial-gradient(560px 420px at 82% 74%, rgba(139, 92, 246, 0.44), transparent 68%),
+        radial-gradient(rgba(224, 231, 255, 0.28) 1.35px, transparent 1.35px),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 900' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='r1' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%236366f1' stop-opacity='0'/%3E%3Cstop offset='35%25' stop-color='%236366f1' stop-opacity='0.75'/%3E%3Cstop offset='65%25' stop-color='%23ec4899' stop-opacity='0.65'/%3E%3Cstop offset='100%25' stop-color='%2338bdf8' stop-opacity='0'/%3E%3C/linearGradient%3E%3ClinearGradient id='r2' x1='1' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%2310b981' stop-opacity='0'/%3E%3Cstop offset='40%25' stop-color='%2338bdf8' stop-opacity='0.65'/%3E%3Cstop offset='70%25' stop-color='%23a855f7' stop-opacity='0.58'/%3E%3Cstop offset='100%25' stop-color='%23f59e0b' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M-80 210 C 320 40, 620 420, 1020 190 S 1340 40, 1540 240' fill='none' stroke='url(%23r1)' stroke-width='5'/%3E%3Cpath d='M-80 245 C 320 75, 620 455, 1020 225 S 1340 75, 1540 275' fill='none' stroke='url(%23r1)' stroke-width='2' opacity='0.65'/%3E%3Cpath d='M-100 620 C 280 790, 640 390, 1040 620 S 1320 790, 1540 560' fill='none' stroke='url(%23r2)' stroke-width='5'/%3E%3Cpath d='M-100 585 C 280 755, 640 355, 1040 585 S 1320 755, 1540 525' fill='none' stroke='url(%23r2)' stroke-width='2' opacity='0.6'/%3E%3Ccircle cx='240' cy='190' r='90' fill='none' stroke='%23a5b4fc' stroke-width='1.5' opacity='0.32'/%3E%3Ccircle cx='1160' cy='310' r='125' fill='none' stroke='%23f472b6' stroke-width='1.5' opacity='0.28'/%3E%3Ccircle cx='720' cy='700' r='110' fill='none' stroke='%2338bdf8' stroke-width='1.5' opacity='0.28'/%3E%3C/svg%3E"),
+        radial-gradient(520px 360px at 14% 8%, rgba(99, 102, 241, 0.56), transparent 66%),
+        radial-gradient(480px 340px at 86% 12%, rgba(236, 72, 153, 0.48), transparent 66%),
+        radial-gradient(520px 380px at 50% 34%, rgba(56, 189, 248, 0.28), transparent 68%),
+        radial-gradient(520px 380px at 18% 64%, rgba(16, 185, 129, 0.30), transparent 68%),
+        radial-gradient(560px 420px at 82% 76%, rgba(139, 92, 246, 0.42), transparent 68%),
         radial-gradient(620px 420px at 35% 95%, rgba(99, 102, 241, 0.34), transparent 70%),
         radial-gradient(540px 380px at 84% 96%, rgba(236, 72, 153, 0.28), transparent 70%);
       background-size:
-        24px 24px,
-        100% 100%,
-        100% 100%,
+        26px 26px,
+        100% 900px,
         100% 100%,
         100% 100%,
         100% 100%,
@@ -84,7 +83,7 @@
         100% 100%,
         100% 100%,
         100% 100%;
-      background-repeat: repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat;
+      background-repeat: repeat, repeat-y, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat;
     }
 
     :focus-visible {
@@ -100,7 +99,58 @@
       padding: 0 clamp(16px, 4vw, 40px);
     }
 
-    /* Lente ottica <lg-panel> strettamente contenuta dentro il proprio elemento */
+    /* Motore lente ottica (createGlass) con copia allineata dello sfondo */
+    .lg-wrap {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .lg-lens-stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: inherit;
+      overflow: hidden;
+    }
+
+    .lg-bg-copy {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+    }
+
+    /* Riflesso vetroso interno iOS-style + tinta leggera sopra la lente */
+    .lg-tint-layer {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      z-index: 1;
+      background: linear-gradient(
+        152deg,
+        rgba(255, 255, 255, 0.14) 0%,
+        rgba(255, 255, 255, 0.03) 36%,
+        rgba(8, 12, 28, 0.24) 100%
+      );
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.36),
+        inset 1px 0 0 rgba(255, 255, 255, 0.14),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.10);
+      backdrop-filter: blur(18px) saturate(170%);
+      -webkit-backdrop-filter: blur(18px) saturate(170%);
+    }
+
+    /* Quando createGlass è attivo, disattiva il blur CSS per lasciare la lente pura e nitida */
+    html.has-lg-engine .lg-tint-layer {
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+
+    /* Layer <lg-panel> per le barre flottanti (sopra DOM dinamico) */
     .lg-layer {
       position: absolute !important;
       inset: 0 !important;
@@ -116,18 +166,14 @@
       z-index: 0 !important;
     }
 
-    /* Fallback CSS automatico finché components.js non si attiva */
     .search-box:has(> lg-panel:not(:defined)),
-    .stat-chip:has(> lg-panel:not(:defined)),
-    .featured-card:has(> lg-panel:not(:defined)),
-    .game-card:has(> lg-panel:not(:defined)),
-    .pexit:has(> lg-panel:not(:defined)) {
+    .player-dock:has(> lg-panel:not(:defined)) {
       background:
         linear-gradient(135deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.03)),
         var(--surface);
       border: 1px solid var(--border-strong);
-      backdrop-filter: blur(20px) saturate(180%);
-      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
     }
 
     /* Barra di ricerca flottante iPhone-style fissa in alto */
@@ -144,7 +190,7 @@
     }
 
     .search-box {
-      --lg-tint: rgba(14, 18, 38, 0.24);
+      --lg-tint: rgba(14, 18, 38, 0.22);
       --lg-fallback: rgba(14, 18, 38, 0.62);
       pointer-events: auto;
       position: relative;
@@ -152,17 +198,20 @@
       border-radius: 999px;
       background: transparent;
       box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.34),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.10),
         0 20px 50px rgba(0, 0, 0, 0.48),
-        0 0 42px rgba(99, 102, 241, 0.18);
+        0 0 42px rgba(99, 102, 241, 0.20);
       transition: transform .28s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow .22s ease;
     }
 
     .search-box:focus-within {
       transform: scale(1.015);
       box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.42),
         0 24px 56px rgba(0, 0, 0, 0.56),
         0 0 0 3px rgba(165, 180, 252, 0.28),
-        0 0 46px rgba(99, 102, 241, 0.28);
+        0 0 46px rgba(99, 102, 241, 0.30);
     }
 
     .search-box svg {
@@ -174,7 +223,7 @@
       width: 19px;
       height: 19px;
       color: #e0e7ff;
-      filter: drop-shadow(0 0 10px rgba(165, 180, 252, .7));
+      filter: drop-shadow(0 0 10px rgba(165, 180, 252, .75));
       pointer-events: none;
     }
 
@@ -190,13 +239,13 @@
       font: inherit;
       font-size: 1rem;
       font-weight: 500;
-      text-shadow: 0 1px 8px rgba(4, 6, 16, 0.6);
+      text-shadow: 0 1px 8px rgba(4, 6, 16, 0.65);
       padding: 14px 24px 14px 56px;
       border-radius: inherit;
       outline: none;
     }
 
-    .search-box input::placeholder { color: rgba(241, 245, 249, .80); }
+    .search-box input::placeholder { color: rgba(241, 245, 249, .82); }
     .search-box input:focus { outline: none; }
 
     .btn-primary {
@@ -204,8 +253,8 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      background: linear-gradient(135deg, rgba(99, 102, 241, 0.88), rgba(139, 92, 246, 0.88));
-      border: 1px solid rgba(255, 255, 255, 0.36);
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.90), rgba(139, 92, 246, 0.90));
+      border: 1px solid rgba(255, 255, 255, 0.38);
       color: #fff;
       font: inherit;
       font-size: 0.95rem;
@@ -215,8 +264,8 @@
       cursor: pointer;
       text-decoration: none;
       box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.45),
-        0 10px 26px rgba(99, 102, 241, 0.42);
+        inset 0 1px 0 rgba(255, 255, 255, 0.48),
+        0 10px 26px rgba(99, 102, 241, 0.44);
       transition: transform 0.26s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.18s ease, box-shadow 0.2s ease;
     }
 
@@ -224,13 +273,13 @@
       filter: brightness(1.1);
       transform: translateY(-2px) scale(1.02);
       box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.55),
-        0 16px 34px rgba(99, 102, 241, 0.55);
+        inset 0 1px 0 rgba(255, 255, 255, 0.56),
+        0 16px 34px rgba(99, 102, 241, 0.56);
     }
 
     .btn-primary:active { transform: scale(0.96); }
 
-    /* Hero Section (spazio in alto per la barra flottante) */
+    /* Hero Section */
     .hero {
       padding: clamp(96px, 12vw, 120px) 0 24px;
       display: grid;
@@ -258,7 +307,7 @@
       color: #e0e7ff;
       background: rgba(99, 102, 241, 0.18);
       border: 1px solid rgba(165, 180, 252, 0.36);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
       padding: 6px 13px;
       border-radius: 999px;
       margin-bottom: 16px;
@@ -309,21 +358,20 @@
     }
 
     .stat-chip {
-      --lg-tint: rgba(12, 16, 36, 0.16);
       position: relative;
       display: flex;
       align-items: center;
       gap: 10px;
       padding: 11px 17px;
       border-radius: 18px;
-      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.34);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.36);
     }
 
     .stat-chip strong,
     .stat-chip span {
       position: relative;
       z-index: 2;
-      text-shadow: 0 1px 10px rgba(4, 6, 16, 0.65);
+      text-shadow: 0 1px 10px rgba(4, 6, 16, 0.7);
     }
 
     .stat-chip strong {
@@ -339,7 +387,6 @@
 
     /* Featured iOS Widget Card */
     .featured-card {
-      --lg-tint: rgba(10, 14, 32, 0.22);
       position: relative;
       border-radius: 28px;
       padding: 24px;
@@ -348,7 +395,7 @@
       flex-direction: column;
       justify-content: space-between;
       gap: 18px;
-      box-shadow: 0 28px 68px rgba(0, 0, 0, 0.52);
+      box-shadow: 0 28px 68px rgba(0, 0, 0, 0.54);
     }
 
     .featured-glow {
@@ -383,29 +430,29 @@
       letter-spacing: 0.06em;
       padding: 5px 12px;
       border-radius: 999px;
-      background: rgba(245, 158, 11, 0.20);
+      background: rgba(245, 158, 11, 0.22);
       color: #fde68a;
-      border: 1px solid rgba(251, 191, 36, 0.42);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      border: 1px solid rgba(251, 191, 36, 0.44);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
     }
 
     .featured-icon {
       width: 64px;
       height: 64px;
       border-radius: 19px;
-      border: 1px solid rgba(255, 255, 255, 0.34);
+      border: 1px solid rgba(255, 255, 255, 0.36);
       display: grid;
       place-items: center;
       font-size: 2.1rem;
       box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.48),
         0 12px 24px rgba(0, 0, 0, 0.34);
     }
 
     .featured-body {
       position: relative;
       z-index: 2;
-      text-shadow: 0 1px 12px rgba(4, 6, 16, 0.7);
+      text-shadow: 0 1px 12px rgba(4, 6, 16, 0.72);
     }
 
     .featured-body h2 {
@@ -431,7 +478,7 @@
       gap: 12px;
       flex-wrap: wrap;
       padding-top: 12px;
-      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
     }
 
     .meta-pills {
@@ -444,9 +491,9 @@
       font-size: 0.76rem;
       font-weight: 600;
       color: #f1f5f9;
-      background: rgba(255, 255, 255, 0.11);
-      border: 1px solid rgba(255, 255, 255, 0.20);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
       padding: 5px 10px;
       border-radius: 999px;
       text-shadow: 0 1px 6px rgba(4, 6, 16, 0.55);
@@ -476,7 +523,6 @@
     }
 
     .game-card {
-      --lg-tint: rgba(10, 14, 32, 0.20);
       position: relative;
       display: flex;
       flex-direction: column;
@@ -484,7 +530,7 @@
       gap: 16px;
       padding: 20px;
       border-radius: var(--radius);
-      box-shadow: 0 20px 46px rgba(0, 0, 0, 0.42);
+      box-shadow: 0 20px 46px rgba(0, 0, 0, 0.44);
       transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s;
       overflow: hidden;
     }
@@ -494,16 +540,15 @@
       position: absolute;
       inset: 0;
       z-index: 1;
-      background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 0%), var(--card-glow, rgba(255, 255, 255, 0.18)), transparent 55%);
+      background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 0%), var(--card-glow, rgba(255, 255, 255, 0.20)), transparent 55%);
       opacity: 0;
       transition: opacity 0.25s ease;
       pointer-events: none;
     }
 
     .game-card:hover {
-      --lg-tint: rgba(16, 22, 48, 0.14);
-      transform: translateY(-5px) scale(1.01);
-      box-shadow: 0 26px 56px rgba(0, 0, 0, 0.54);
+      transform: scale(1.015);
+      box-shadow: 0 26px 56px rgba(0, 0, 0, 0.56);
     }
 
     .game-card:hover::before { opacity: 1; }
@@ -569,13 +614,13 @@
       width: 56px;
       height: 56px;
       border-radius: 17px;
-      border: 1px solid rgba(255, 255, 255, 0.34);
+      border: 1px solid rgba(255, 255, 255, 0.36);
       background: linear-gradient(135deg, var(--card-a, #6366f1), var(--card-b, #8b5cf6));
       display: grid;
       place-items: center;
       font-size: 1.85rem;
       box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.48),
         0 10px 22px rgba(0, 0, 0, 0.32);
       flex-shrink: 0;
     }
@@ -590,7 +635,7 @@
       position: relative;
       z-index: 2;
       flex: 1;
-      text-shadow: 0 1px 10px rgba(4, 6, 16, 0.72);
+      text-shadow: 0 1px 10px rgba(4, 6, 16, 0.75);
     }
 
     .card-title-row {
@@ -616,9 +661,9 @@
       letter-spacing: 0.05em;
       padding: 3px 8px;
       border-radius: 999px;
-      background: rgba(16, 185, 129, 0.22);
+      background: rgba(16, 185, 129, 0.24);
       color: #a7f3d0;
-      border: 1px solid rgba(52, 211, 153, 0.42);
+      border: 1px solid rgba(52, 211, 153, 0.44);
     }
 
     .badge-played {
@@ -626,9 +671,9 @@
       font-weight: 700;
       padding: 3px 8px;
       border-radius: 999px;
-      background: rgba(56, 189, 248, 0.18);
+      background: rgba(56, 189, 248, 0.20);
       color: #bae6fd;
-      border: 1px solid rgba(56, 189, 248, 0.36);
+      border: 1px solid rgba(56, 189, 248, 0.38);
     }
 
     .card-desc {
@@ -649,7 +694,7 @@
       justify-content: space-between;
       gap: 10px;
       padding-top: 12px;
-      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
     }
 
     .play-card-btn {
@@ -657,7 +702,7 @@
       align-items: center;
       gap: 6px;
       background: rgba(255, 255, 255, 0.14);
-      border: 1px solid rgba(255, 255, 255, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.30);
       color: #fff;
       font: inherit;
       font-size: 0.85rem;
@@ -665,16 +710,16 @@
       padding: 8px 16px;
       border-radius: 999px;
       cursor: pointer;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.38);
       transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.18s ease, box-shadow 0.18s ease;
     }
 
     .game-card:hover .play-card-btn {
       background: linear-gradient(135deg, var(--accent), #8b5cf6);
-      border-color: rgba(255, 255, 255, 0.38);
+      border-color: rgba(255, 255, 255, 0.40);
       color: #fff;
       box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.48),
         0 8px 20px rgba(99, 102, 241, 0.44);
     }
 
@@ -699,7 +744,7 @@
       margin-bottom: 6px;
     }
 
-    /* Fullscreen Game Player Modal */
+    /* Fullscreen Game Player (niente barra in alto; barra flottante in basso stile iPhone) */
     #player {
       position: fixed;
       inset: 0;
@@ -711,123 +756,12 @@
 
     #player[hidden] { display: none; }
 
-    #player.is-immersive .player-bar { display: none; }
-    #player.is-immersive .frame-wrap { flex: 1; }
-    #player:fullscreen .player-bar { display: none; }
-    #player:fullscreen .frame-wrap { flex: 1; }
-    #player:fullscreen iframe { width: 100vw; height: 100vh; }
-
-    .pexit-bar {
-      position: absolute;
-      top: 12px;
-      right: 12px;
-      z-index: 4;
-      display: none;
-      gap: 8px;
-    }
-
-    #player.is-immersive .pexit-bar,
-    #player:fullscreen .pexit-bar { display: flex; }
-
-    .pexit {
-      --lg-tint: rgba(12, 16, 30, 0.42);
-      --lg-fallback: rgba(12, 16, 30, 0.72);
-      position: relative;
-      overflow: hidden;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: transparent;
-      border: 0;
-      color: var(--text);
-      font: inherit;
-      font-size: 0.82rem;
-      font-weight: 700;
-      padding: 8px 14px;
-      border-radius: 999px;
-      cursor: pointer;
-    }
-
-    .pexit > span {
-      position: relative;
-      z-index: 2;
-    }
-
-    .pexit:hover { --lg-tint: rgba(244, 63, 94, 0.34); }
-
-    .player-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 10px 18px;
-      background: rgba(12, 16, 30, 0.96);
-      border-bottom: 1px solid var(--border-strong);
-    }
-
-    .player-title-wrap {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
-
-    .player-icon {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      background: rgba(255, 255, 255, 0.08);
-      display: grid;
-      place-items: center;
-      font-size: 1.15rem;
-      flex-shrink: 0;
-    }
-
-    #ptitle {
-      font-family: var(--disp);
-      font-size: 1.05rem;
-      color: var(--text);
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .player-controls {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-
-    .pbtn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: rgba(255, 255, 255, 0.07);
-      border: 1px solid var(--border);
-      color: var(--text);
-      font: inherit;
-      font-size: 0.85rem;
-      font-weight: 600;
-      padding: 8px 13px;
-      border-radius: 11px;
-      cursor: pointer;
-      text-decoration: none;
-      transition: background 0.15s;
-    }
-
-    .pbtn:hover { background: rgba(255, 255, 255, 0.14); }
-    .pbtn-close {
-      background: rgba(244, 63, 94, 0.18);
-      border-color: rgba(244, 63, 94, 0.45);
-      color: #fda4af;
-    }
-    .pbtn-close:hover { background: rgba(244, 63, 94, 0.32); color: #fff; }
-
     .frame-wrap {
       position: relative;
       flex: 1;
-      background: #0b0f1d;
+      width: 100%;
+      height: 100%;
+      background: #05070e;
     }
 
     .frame-loader {
@@ -849,6 +783,119 @@
       display: block;
     }
 
+    /* Barra in basso separata dal pavimento dello schermo, arrotondata e in Liquid Glass */
+    .player-dock-wrap {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: max(18px, env(safe-area-inset-bottom, 18px));
+      z-index: 60;
+      display: flex;
+      justify-content: center;
+      padding: 0 16px;
+      pointer-events: none;
+    }
+
+    .player-dock {
+      --lg-tint: rgba(10, 14, 30, 0.42);
+      --lg-fallback: rgba(10, 14, 30, 0.74);
+      pointer-events: auto;
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      max-width: min(100%, 620px);
+      padding: 8px 10px 8px 14px;
+      border-radius: 999px;
+      background: transparent;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.36),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.12),
+        0 18px 46px rgba(0, 0, 0, 0.56);
+    }
+
+    .player-dock-info,
+    .player-dock-actions {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+    }
+
+    .player-dock-info {
+      gap: 9px;
+      min-width: 0;
+      padding-right: 4px;
+    }
+
+    .player-dock-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      display: grid;
+      place-items: center;
+      font-size: 1.05rem;
+      flex-shrink: 0;
+    }
+
+    .player-dock-title {
+      font-family: var(--disp);
+      font-size: 0.95rem;
+      color: #fff;
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 210px;
+    }
+
+    .player-dock-actions {
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .dock-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 38px;
+      min-width: 38px;
+      padding: 0 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.11);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #f8fafc;
+      font: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.16s ease;
+    }
+
+    .dock-btn:hover {
+      background: rgba(255, 255, 255, 0.20);
+      transform: scale(1.05);
+    }
+
+    .dock-btn:active { transform: scale(0.94); }
+
+    .dock-btn-exit {
+      padding: 0 16px;
+      background: rgba(244, 63, 94, 0.34);
+      border-color: rgba(253, 164, 175, 0.50);
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .dock-btn-exit:hover {
+      background: rgba(244, 63, 94, 0.56);
+    }
+
     @media (max-width: 900px) {
       .hero { grid-template-columns: 1fr; }
     }
@@ -856,8 +903,9 @@
     @media (max-width: 600px) {
       .hero { padding-top: 86px; }
       .search-box input { min-height: 54px; font-size: 0.95rem; }
-      .pbtn span.hide-sm { display: none; }
       #album { grid-template-columns: 1fr; }
+      .player-dock-title { display: none; }
+      .player-dock { gap: 8px; padding: 7px 9px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -868,20 +916,7 @@
 <body>
   <header class="search-dock">
     <div class="search-box">
-      <lg-panel
-        class="lg-layer"
-        aria-hidden="true"
-        radius="29"
-        refraction="46"
-        bevel="0.75"
-        curvature="4"
-        ior="1.52"
-        chroma="0.42"
-        blur="0"
-        specular="1"
-        specular-width="2.5"
-        light-angle="-55">
-      </lg-panel>
+      <lg-panel class="lg-layer" aria-hidden="true" radius="29" blur="0"></lg-panel>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
       </svg>
@@ -889,7 +924,7 @@
     </div>
   </header>
 
-  <div class="arcade-stage" data-lg-backdrop>
+  <div id="arcade-stage" class="arcade-stage">
     <main class="container">
       <section class="hero">
         <div class="hero-copy">
@@ -900,39 +935,19 @@
           <h1>Gioca subito, <span class="grad">zero attese.</span></h1>
           <p>Una raccolta curata di minigiochi fatti a mano in HTML5, pronti da lanciare nel browser su desktop e mobile.</p>
           <div class="hero-stats">
-            <div class="stat-chip">
-              <lg-panel
-                class="lg-layer"
-                aria-hidden="true"
-                radius="18"
-                refraction="34"
-                bevel="0.65"
-                curvature="4"
-                ior="1.5"
-                chroma="0.30"
-                blur="0"
-                specular="0.95"
-                specular-width="2"
-                light-angle="-55">
-              </lg-panel>
+            <div class="stat-chip" data-lg-radius="18" data-lg-refraction="34" data-lg-bezel="0.7" data-lg-blur="0">
+              <div class="lg-wrap" aria-hidden="true">
+                <div class="lg-lens-stage"><div class="lg-bg-copy"></div></div>
+                <div class="lg-tint-layer"></div>
+              </div>
               <strong id="stat-total">0</strong>
               <span>Giochi disponibili</span>
             </div>
-            <div class="stat-chip">
-              <lg-panel
-                class="lg-layer"
-                aria-hidden="true"
-                radius="18"
-                refraction="34"
-                bevel="0.65"
-                curvature="4"
-                ior="1.5"
-                chroma="0.30"
-                blur="0"
-                specular="0.95"
-                specular-width="2"
-                light-angle="-55">
-              </lg-panel>
+            <div class="stat-chip" data-lg-radius="18" data-lg-refraction="34" data-lg-bezel="0.7" data-lg-blur="0">
+              <div class="lg-wrap" aria-hidden="true">
+                <div class="lg-lens-stage"><div class="lg-bg-copy"></div></div>
+                <div class="lg-tint-layer"></div>
+              </div>
               <strong id="stat-played">0</strong>
               <span>Giocati da te</span>
             </div>
@@ -954,30 +969,24 @@
   </div>
 
   <div id="player" role="dialog" aria-modal="true" aria-labelledby="ptitle" hidden>
-    <div class="player-bar">
-      <div class="player-title-wrap">
-        <div id="picon" class="player-icon" aria-hidden="true">🎮</div>
-        <strong id="ptitle">Gioco</strong>
-      </div>
-      <div class="player-controls">
-        <button id="preload" class="pbtn" type="button" title="Riavvia il gioco">🔄 <span class="hide-sm">Riavvia</span></button>
-        <button id="pfull" class="pbtn" type="button" title="Schermo intero">⛶ <span class="hide-sm">Schermo intero</span></button>
-        <a id="plink" class="pbtn" target="_blank" rel="noopener">↗ <span class="hide-sm">Apri da solo</span></a>
-        <button id="pclose" class="pbtn pbtn-close" type="button">✕ <span class="hide-sm">Chiudi</span></button>
-      </div>
-    </div>
     <div class="frame-wrap">
       <div class="frame-loader">Caricamento del gioco...</div>
       <iframe id="frame" title="Gioco" allow="fullscreen;autoplay;gamepad" allowfullscreen sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-pointer-lock"></iframe>
-      <div class="pexit-bar">
-        <button id="prestart" class="pexit" type="button" title="Riavvia il gioco">
-          <lg-panel class="lg-layer" aria-hidden="true" radius="18" refraction="26" bevel="0.6" curvature="4" chroma="0.25" blur="0.5" specular="0.9"></lg-panel>
-          <span>🔄 Riavvia</span>
-        </button>
-        <button id="pexit" class="pexit" type="button" title="Esci da schermo intero (Esc)">
-          <lg-panel class="lg-layer" aria-hidden="true" radius="18" refraction="26" bevel="0.6" curvature="4" chroma="0.25" blur="0.5" specular="0.9"></lg-panel>
-          <span>✕ Esci</span>
-        </button>
+    </div>
+
+    <div class="player-dock-wrap">
+      <div class="player-dock">
+        <lg-panel class="lg-layer" aria-hidden="true" radius="999" blur="1"></lg-panel>
+        <div class="player-dock-info">
+          <span id="picon" class="player-dock-icon" aria-hidden="true">🎮</span>
+          <strong id="ptitle" class="player-dock-title">Gioco</strong>
+        </div>
+        <div class="player-dock-actions">
+          <button id="preload" class="dock-btn" type="button" title="Riavvia il gioco" aria-label="Riavvia">🔄</button>
+          <button id="pfull" class="dock-btn" type="button" title="Schermo intero" aria-label="Schermo intero">⛶</button>
+          <a id="plink" class="dock-btn" target="_blank" rel="noopener" title="Apri in nuova scheda" aria-label="Apri da solo">↗</a>
+          <button id="pclose" class="dock-btn dock-btn-exit" type="button">✕ <span>Esci</span></button>
+        </div>
       </div>
     </div>
   </div>
@@ -1001,6 +1010,106 @@
     let searchQuery = '';
     let currentGame = null;
 
+    /*
+     * Engine ottico Liquid Glass (liquid-glass.js):
+     * crea lenti fisiche reali (refraction + bezel + curvature + chroma + specular)
+     * su una copia allineata dello sfondo di #arcade-stage, funzionante su Chrome, Safari e Firefox.
+     */
+    let createGlassFn = null;
+    const lensRegistry = new WeakMap();
+    const stageEl = $('arcade-stage');
+
+    import('https://liquidglass.dev/lib/liquid-glass.js')
+      .then(mod => {
+        if (typeof mod?.createGlass === 'function') {
+          createGlassFn = mod.createGlass;
+          document.documentElement.classList.add('has-lg-engine');
+          mountAllLenses(document);
+        }
+      })
+      .catch(() => { /* Fallback CSS automatico se offline */ });
+
+    function alignBgCopy(host, bgCopy) {
+      const sr = stageEl.getBoundingClientRect();
+      const hr = host.getBoundingClientRect();
+      if (!sr.width || !hr.width) return;
+
+      const stageStyle = getComputedStyle(stageEl);
+      if (!bgCopy.dataset.bgSynced) {
+        bgCopy.style.backgroundColor = stageStyle.backgroundColor;
+        bgCopy.style.backgroundImage = stageStyle.backgroundImage;
+        bgCopy.style.backgroundRepeat = stageStyle.backgroundRepeat;
+        bgCopy.dataset.bgSynced = '1';
+      }
+
+      const dx = hr.left - sr.left;
+      const dy = hr.top - sr.top;
+      const w = Math.round(sr.width);
+      const h = Math.round(sr.height);
+      const pos = `${-dx}px ${-dy}px`;
+
+      bgCopy.style.backgroundSize = `26px 26px, ${w}px 900px, ${w}px ${h}px, ${w}px ${h}px, ${w}px ${h}px, ${w}px ${h}px, ${w}px ${h}px, ${w}px ${h}px, ${w}px ${h}px`;
+      bgCopy.style.backgroundPosition = `${pos}, ${pos}, ${pos}, ${pos}, ${pos}, ${pos}, ${pos}, ${pos}, ${pos}`;
+    }
+
+    function destroyLensesIn(root) {
+      if (!root) return;
+      root.querySelectorAll('.lg-lens-stage').forEach(el => {
+        const inst = lensRegistry.get(el);
+        if (inst && typeof inst.destroy === 'function') {
+          try { inst.destroy(); } catch (_) {}
+        }
+        lensRegistry.delete(el);
+      });
+    }
+
+    function mountAllLenses(root = document) {
+      if (!root) return;
+      const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      root.querySelectorAll('[data-lg-radius]').forEach(host => {
+        const lensEl = host.querySelector('.lg-lens-stage');
+        const bgCopy = host.querySelector('.lg-bg-copy');
+        if (!lensEl || !bgCopy) return;
+
+        alignBgCopy(host, bgCopy);
+
+        if (!createGlassFn || reduced || lensRegistry.has(lensEl)) return;
+        const rect = lensEl.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+
+        try {
+          const inst = createGlassFn(lensEl, {
+            fit: true,
+            radius: Number(host.dataset.lgRadius) || 24,
+            refraction: Number(host.dataset.lgRefraction) || 40,
+            bezel: Number(host.dataset.lgBezel) || 0.65,
+            curvature: 4.5,
+            ior: 1.55,
+            chroma: 0.36,
+            blur: host.dataset.lgBlur !== undefined ? Number(host.dataset.lgBlur) : 0.4,
+            specular: 0.96,
+            specularWidth: 2.2,
+            lightAngle: -55
+          });
+          lensRegistry.set(lensEl, inst);
+        } catch (_) {}
+      });
+    }
+
+    function realignAllLenses() {
+      document.querySelectorAll('[data-lg-radius]').forEach(host => {
+        const bgCopy = host.querySelector('.lg-bg-copy');
+        if (bgCopy) alignBgCopy(host, bgCopy);
+      });
+    }
+
+    addEventListener('resize', () => {
+      requestAnimationFrame(() => {
+        realignAllLenses();
+        mountAllLenses(document);
+      });
+    });
+
     function saveStorage() {
       localStorage.setItem(LS_PLAYED, JSON.stringify([...playedSet]));
     }
@@ -1012,49 +1121,32 @@
 
     function renderFeatured() {
       const slot = $('featured-slot');
+      destroyLensesIn(slot);
+
       if (!games.length) {
         slot.innerHTML = `
-          <div class="featured-card">
-            <lg-panel
-              class="lg-layer"
-              aria-hidden="true"
-              radius="28"
-              refraction="40"
-              bevel="0.62"
-              curvature="4"
-              ior="1.5"
-              chroma="0.34"
-              blur="0.4"
-              specular="0.95"
-              specular-width="2.2"
-              light-angle="-55">
-            </lg-panel>
+          <div class="featured-card" data-lg-radius="28" data-lg-refraction="42" data-lg-bezel="0.62" data-lg-blur="0.4">
+            <div class="lg-wrap" aria-hidden="true">
+              <div class="lg-lens-stage"><div class="lg-bg-copy"></div></div>
+              <div class="lg-tint-layer"></div>
+            </div>
             <div class="featured-body">
               <h2>Nessun gioco ancora</h2>
               <p>Aggiungi i tuoi minigiochi in <code>games.json</code> e nella cartella <code>giochi/</code> per vederli apparire qui.</p>
             </div>
           </div>`;
+        requestAnimationFrame(() => mountAllLenses(slot));
         return;
       }
 
       const feat = games.find(g => g.inEvidenza) || games[0];
       const [c1, c2] = feat.colori || PALETTE[0];
       slot.innerHTML = `
-        <article class="featured-card" style="--feat-color: ${c1}55">
-          <lg-panel
-            class="lg-layer"
-            aria-hidden="true"
-            radius="28"
-            refraction="40"
-            bevel="0.62"
-            curvature="4"
-            ior="1.5"
-            chroma="0.34"
-            blur="0.4"
-            specular="0.95"
-            specular-width="2.2"
-            light-angle="-55">
-          </lg-panel>
+        <article class="featured-card" style="--feat-color: ${c1}55" data-lg-radius="28" data-lg-refraction="42" data-lg-bezel="0.62" data-lg-blur="0.4">
+          <div class="lg-wrap" aria-hidden="true">
+            <div class="lg-lens-stage"><div class="lg-bg-copy"></div></div>
+            <div class="lg-tint-layer"></div>
+          </div>
           <div class="featured-glow"></div>
           <div class="featured-top">
             <span class="featured-badge">⭐ ${esc(feat.badge || 'In Evidenza')}</span>
@@ -1074,6 +1166,7 @@
             </button>
           </div>
         </article>`;
+      requestAnimationFrame(() => mountAllLenses(slot));
     }
 
     function getFilteredGames() {
@@ -1085,18 +1178,21 @@
     }
 
     function renderCatalog() {
+      const album = $('album');
+      destroyLensesIn(album);
+
       const list = getFilteredGames();
       $('results-label').textContent = list.length === 1
         ? '1 gioco mostrato'
         : `${list.length} giochi mostrati`;
 
       if (!games.length) {
-        $('album').innerHTML = '';
+        album.innerHTML = '';
         return;
       }
 
       if (!list.length) {
-        $('album').innerHTML = `
+        album.innerHTML = `
           <li class="empty-state">
             <strong>Nessun risultato</strong>
             Prova a cercare un altro titolo.
@@ -1104,26 +1200,16 @@
         return;
       }
 
-      $('album').innerHTML = list.map((g, idx) => {
+      album.innerHTML = list.map((g, idx) => {
         const [a, b, glow] = g.colori || PALETTE[idx % PALETTE.length];
         const isPlayed = playedSet.has(g.id);
 
         return `
-          <li class="game-card" data-game-id="${esc(g.id)}" style="--card-a:${a};--card-b:${b};--card-glow:${glow}">
-            <lg-panel
-              class="lg-layer"
-              aria-hidden="true"
-              radius="24"
-              refraction="38"
-              bevel="0.60"
-              curvature="4"
-              ior="1.5"
-              chroma="0.32"
-              blur="0.4"
-              specular="0.92"
-              specular-width="2"
-              light-angle="-55">
-            </lg-panel>
+          <li class="game-card" data-game-id="${esc(g.id)}" style="--card-a:${a};--card-b:${b};--card-glow:${glow}" data-lg-radius="24" data-lg-refraction="40" data-lg-bezel="0.62" data-lg-blur="0.4">
+            <div class="lg-wrap" aria-hidden="true">
+              <div class="lg-lens-stage"><div class="lg-bg-copy"></div></div>
+              <div class="lg-tint-layer"></div>
+            </div>
             <div class="card-preview" aria-hidden="true"></div>
             <div class="card-head">
               <div class="card-icon-wrap">${esc(g.icona || g.titolo[0])}</div>
@@ -1148,6 +1234,8 @@
             </div>
           </li>`;
       }).join('');
+
+      requestAnimationFrame(() => mountAllLenses(album));
     }
 
     const FULL_BLEED_CSS = `
@@ -1202,7 +1290,6 @@
       $('plink').href = g.file;
       $('frame').src = g.file;
       $('player').hidden = false;
-      $('player').classList.add('is-immersive');
       syncFullButton();
       document.body.style.overflow = 'hidden';
       history.replaceState(null, '', '#' + encodeURIComponent(g.id));
@@ -1210,7 +1297,6 @@
     }
 
     function closeGame() {
-      $('player').classList.remove('is-immersive');
       $('player').hidden = true;
       $('frame').src = 'about:blank';
       document.body.style.overflow = '';
@@ -1336,28 +1422,21 @@
     $('preload').addEventListener('click', () => {
       if (currentGame) $('frame').src = currentGame.file;
     });
-    $('prestart').addEventListener('click', () => {
-      if (currentGame) $('frame').src = currentGame.file;
-    });
+
     const syncFullButton = () => {
-      const active = $('player').classList.contains('is-immersive') || Boolean(document.fullscreenElement);
-      $('pfull').title = active ? 'Esci da schermo intero (Esc)' : 'Schermo intero';
-      $('pfull').innerHTML = active ? '⛶ <span class="hide-sm">Esci da schermo intero</span>' : '⛶ <span class="hide-sm">Schermo intero</span>';
+      const isFull = Boolean(document.fullscreenElement);
+      $('pfull').title = isFull ? 'Esci da schermo intero' : 'Schermo intero';
+      $('pfull').textContent = isFull ? '🗗' : '⛶';
     };
-    const setImmersive = on => {
-      $('player').classList.toggle('is-immersive', on);
-      syncFullButton();
-      if (on) {
-        const frame = $('frame');
-        if (frame.requestFullscreen) frame.requestFullscreen().catch(() => {});
-      } else if (document.fullscreenElement) {
-        document.exitFullscreen().catch(() => {});
-      }
-    };
+
     $('pfull').addEventListener('click', () => {
-      setImmersive(!$('player').classList.contains('is-immersive'));
+      if (document.fullscreenElement) {
+        document.exitFullscreen().catch(() => {});
+      } else {
+        $('player').requestFullscreen?.().catch(() => {});
+      }
     });
-    $('pexit').addEventListener('click', () => setImmersive(false));
+
     document.addEventListener('fullscreenchange', syncFullButton);
     $('frame').addEventListener('load', () => {
       makeFullBleed($('frame'));
@@ -1366,13 +1445,11 @@
 
     addEventListener('keydown', e => {
       if (e.key === 'Escape' && !$('player').hidden) {
-        if ($('player').classList.contains('is-immersive')) {
-          setImmersive(false);
-          return;
-        }
         closeGame();
       }
     });
+
+    mountAllLenses(document);
 
     fetch('games.json')
       .then(r => r.json())
