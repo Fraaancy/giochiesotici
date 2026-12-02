@@ -3,63 +3,991 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#090d18">
-<title>Chi remigrare? — Il tribunale cosmico 3D</title>
+<meta name="theme-color" content="#070a15">
+<title>Chi remigrare? — Il Tribunale Cosmico 3D</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230d1426'/><text x='50' y='69' font-size='56' text-anchor='middle'>⚖️</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--gold:#ffd36a;--cream:#f5e9ce;--muted:#b8bfd1;--panel:#0d1524eF;--line:#fff2;--red:#f37b69;--teal:#79dfc2}*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#090d18;color:var(--cream);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}button{font:inherit;color:inherit}button:focus-visible{outline:3px solid #fff;outline-offset:3px}.world{position:fixed;inset:0;isolation:isolate;background:radial-gradient(ellipse at 50% 26%,#454050 0,#202333 25%,#0a101d 72%);overflow:hidden}#scene3d{position:absolute;inset:0;width:100%;height:100%;z-index:1}.stars,.horizon,.floor,.arch,.columns,.light,.scene,.judge,.desk{display:none}.stars:before,.stars:after{display:none}.stars,.stars:before,.stars:after{position:absolute;inset:0;content:"";pointer-events:none;background-image:radial-gradient(#ffe9bd99 1px,transparent 1px),radial-gradient(#b9d8ff66 1px,transparent 1px);background-size:113px 113px,179px 179px;background-position:13px 21px,67px 84px;opacity:.55}.stars:before{transform:translateY(-40px);opacity:.55}.horizon{position:absolute;inset:18% -20% 28%;background:radial-gradient(ellipse,#edbd6e22,transparent 60%);filter:blur(18px)}.floor{position:absolute;left:-30%;right:-30%;height:70%;bottom:-34%;transform:perspective(450px) rotateX(63deg);transform-origin:top center;background:repeating-linear-gradient(90deg,transparent 0 8.2vw,#c7b99b16 8.3vw 8.45vw),repeating-linear-gradient(0deg,#c7b99b12 0 1px,transparent 2px 8vh),linear-gradient(#252536,#0b1019 55%);box-shadow:0 -25px 85px #dcb96812}.arch{position:absolute;left:50%;top:17%;width:min(70vw,770px);height:58%;transform:translateX(-50%) perspective(600px) rotateY(var(--turn,0deg));border:clamp(5px,1.1vw,13px) solid #b7a47a29;border-bottom:0;border-radius:50% 50% 0 0/32% 32% 0 0;box-shadow:0 0 0 16px #171d2b7a,0 0 65px #eac66b14,inset 0 0 60px #eac66b0c;transition:transform .4s}.arch:after{content:"";position:absolute;inset:7% 7% 0;border:2px solid #e9d6a41b;border-bottom:0;border-radius:50% 50% 0 0/32% 32% 0 0}.columns{position:absolute;inset:28% 0 0;pointer-events:none}.column{position:absolute;bottom:0;width:clamp(20px,4vw,55px);height:65%;background:linear-gradient(90deg,#121927,#354052 40%,#172033 78%,#090e17);box-shadow:0 0 22px #0009;border-top:3px solid #d6bb7044}.column:after{content:"";position:absolute;left:-28%;right:-28%;top:-12px;height:14px;background:linear-gradient(#a68e5c,#504834);box-shadow:0 4px 8px #0008}.column.left{left:18%;transform:scale(.82);transform-origin:bottom}.column.right{right:18%;transform:scale(.82);transform-origin:bottom}.column.l2{left:4%;height:79%;opacity:.62}.column.r2{right:4%;height:79%;opacity:.62}.light{position:absolute;left:50%;top:16%;width:90px;height:180px;transform:translateX(-50%);background:radial-gradient(ellipse,#ffdd8b26,transparent 70%);filter:blur(10px)}.topbar{position:absolute;z-index:8;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:clamp(12px,2.2vh,24px) clamp(14px,3vw,38px);background:linear-gradient(#080d19d9,transparent)}.brand{display:flex;align-items:center;gap:12px}.seal{width:43px;height:43px;display:grid;place-items:center;border-radius:50%;border:1px solid #f7d78488;color:var(--gold);background:#f6cd5820;font-size:1.35rem}.kicker{font-size:.68rem;text-transform:uppercase;letter-spacing:.17em;color:var(--gold);font-weight:800}.brand h1{font:800 clamp(1.05rem,2.1vw,1.65rem)/1.1 Georgia,serif;margin:2px 0}.notice{text-align:right;color:#d9d3c6a8;font-size:clamp(.62rem,1vw,.75rem);max-width:330px}.round-pill{position:absolute;z-index:6;top:14%;left:50%;transform:translateX(-50%);padding:7px 15px;border:1px solid #ffdc8650;border-radius:999px;background:#101622b8;color:var(--gold);font-size:.72rem;font-weight:800;letter-spacing:.1em;white-space:nowrap}.scene{position:absolute;inset:0;perspective:1000px;perspective-origin:50% 43%;overflow:hidden}.npc{--coat:#75829b;--skin:#d7ad8c;--hair:#322a29;position:absolute;z-index:3;left:50%;top:25%;width:clamp(85px,14vw,166px);height:clamp(180px,39vh,350px);transform:translateX(-50%) translateZ(70px) scale(.82);transform-style:preserve-3d;transition:transform .65s cubic-bezier(.2,.75,.2,1),opacity .55s;filter:drop-shadow(0 18px 16px #0008)}.npc.enter{animation:arrive .8s cubic-bezier(.15,.7,.2,1) both}@keyframes arrive{from{opacity:0;transform:translateX(-50%) translateZ(-350px) scale(.22)}to{opacity:1;transform:translateX(-50%) translateZ(70px) scale(.82)}}.npc.turn-out{opacity:0;transform:translateX(90vw) translateZ(-200px) rotateY(-36deg) scale(.55)}.npc .head{position:absolute;left:28%;top:0;width:44%;height:22%;border-radius:46% 46% 43% 43%;background:radial-gradient(circle at 34% 25%,#fff5,#fff0 18%),linear-gradient(90deg,#0003,transparent 40%,#fff2),var(--skin);box-shadow:inset 0 -8px 0 #633c2d19;transform:translateZ(16px)}.npc .hair{position:absolute;z-index:2;left:25%;top:-1%;width:50%;height:11%;border-radius:55% 55% 30% 24%;background:var(--hair);box-shadow:inset 0 5px 4px #fff2;transform:translateZ(19px)}.npc .ear{position:absolute;top:9%;width:8%;height:7%;border-radius:50%;background:var(--skin)}.npc .ear.l{left:23%}.npc .ear.r{right:23%}.npc .neck{position:absolute;left:42%;top:19%;width:16%;height:8%;background:linear-gradient(90deg,#543e35,var(--skin),#684c3c);transform:translateZ(8px)}.npc .coat{position:absolute;left:10%;top:25%;width:80%;height:53%;background:linear-gradient(90deg,#0004,transparent 25%,#fff2 48%,transparent 60%,#0003),var(--coat);clip-path:polygon(23% 0,38% 5%,50% 12%,62% 5%,77% 0,100% 16%,87% 100%,13% 100%,0 16%);border-radius:20% 20% 5% 5%;transform:translateZ(4px)}.npc .shirt{position:absolute;left:40%;top:26%;width:20%;height:41%;background:linear-gradient(90deg,#eee,#fff,#c8c4bc);clip-path:polygon(0 0,50% 15%,100% 0,75% 100%,25% 100%);transform:translateZ(7px)}.npc .tie{position:absolute;left:47%;top:28%;width:7%;height:37%;background:#ad5545;clip-path:polygon(50% 0,100% 12%,75% 100%,50% 88%,25% 100%,0 12%);transform:translateZ(8px)}.npc .arm{position:absolute;top:31%;width:17%;height:47%;border-radius:30px;background:linear-gradient(90deg,#0004,#fff2,#0002),var(--coat);transform-origin:top}.npc .arm.l{left:0;transform:rotate(7deg) translateZ(3px)}.npc .arm.r{right:0;transform:rotate(-7deg) translateZ(3px)}.npc .hand{position:absolute;top:72%;width:15%;height:8%;border-radius:45%;background:var(--skin)}.npc .hand.l{left:1%}.npc .hand.r{right:1%}.npc .trousers{position:absolute;left:21%;top:73%;width:58%;height:26%;background:linear-gradient(90deg,#101522,#30384a 48%,#101522);clip-path:polygon(0 0,100% 0,90% 100%,53% 100%,48% 26%,42% 100%,5% 100%);transform:translateZ(1px)}.npc .shoes{position:absolute;left:15%;right:15%;bottom:-1%;height:5%;background:linear-gradient(#201b19,#090909);border-radius:50% 50% 22% 22%}.person-card{position:absolute;z-index:5;left:50%;bottom:clamp(88px,13vh,124px);transform:translateX(-50%);width:min(620px,92vw);padding:clamp(11px,1.8vh,17px) 20px;text-align:center;border:1px solid #f5d88c55;border-radius:18px;background:linear-gradient(140deg,#101928ec,#10121be6);box-shadow:0 16px 45px #0007,0 0 36px #efce7710;backdrop-filter:blur(12px);transition:opacity .25s,transform .25s}.person-card h2{font:700 clamp(1.2rem,2.5vw,1.8rem)/1.15 Georgia,serif;margin:4px 0 7px;color:#fff2d6}.person-card p{margin:0;color:#d1d4df;font-size:clamp(.8rem,1.35vw,1rem)}.person-tag{display:inline-block;color:var(--gold);font-size:.64rem;letter-spacing:.15em;text-transform:uppercase;font-weight:800}.scene-label{position:absolute;z-index:2;bottom:26px;left:clamp(14px,3vw,38px);color:#f1cf82a3;font:italic clamp(.7rem,1.1vw,.85rem) Georgia,serif;max-width:230px;text-shadow:0 2px 6px #000}.judge{position:absolute;z-index:4;left:50%;bottom:-8%;width:clamp(240px,37vw,450px);height:clamp(300px,55vh,560px);transform:translateX(-50%);filter:drop-shadow(0 4px 22px #000b);pointer-events:none}.judge .back-head{position:absolute;z-index:3;left:34%;top:0;width:32%;height:28%;border-radius:48% 48% 42% 42%;background:radial-gradient(ellipse at 50% 100%,#473429,#191719 67%);box-shadow:inset 0 9px 8px #ffffff10,0 -8px 18px #090b12}.judge .hair-back{position:absolute;z-index:4;left:31%;top:-2%;width:38%;height:24%;border-radius:50% 50% 35% 35%;background:radial-gradient(ellipse at 48% 16%,#877960,#453e34 38%,#19191b 78%);clip-path:polygon(4% 0,94% 0,100% 79%,83% 100%,77% 72%,68% 92%,54% 71%,40% 95%,28% 72%,18% 100%,2% 78%);filter:drop-shadow(0 4px 3px #000)}.judge .neck-back{position:absolute;left:43%;top:22%;width:14%;height:13%;background:linear-gradient(90deg,#342820,#725740,#33261e)}.judge .suit{position:absolute;left:4%;right:4%;top:31%;bottom:0;background:radial-gradient(ellipse at 50% 0,#657087,#333d51 40%,#1b2331 83%);clip-path:polygon(28% 0,43% 5%,50% 13%,57% 5%,72% 0,100% 22%,89% 100%,11% 100%,0 22%);border-radius:28% 28% 0 0}.judge .lapel{position:absolute;z-index:2;left:36%;top:31%;width:28%;height:45%;background:linear-gradient(90deg,#263044,#b6bbc4 48%,#293347);clip-path:polygon(0 0,50% 17%,100% 0,72% 100%,50% 67%,28% 100%)}.judge .shoulder{position:absolute;z-index:1;top:35%;width:38%;height:25%;border-radius:50%;background:#4e596d}.judge .shoulder.l{left:0;transform:rotate(-14deg)}.judge .shoulder.r{right:0;transform:rotate(14deg)}.desk{position:absolute;z-index:5;bottom:-12%;left:50%;width:min(70vw,770px);height:23%;transform:translateX(-50%) perspective(350px) rotateX(5deg);border-radius:45% 45% 0 0;background:linear-gradient(180deg,#574630,#30261f 25%,#16161c 100%);border-top:5px solid #d2ad694d;box-shadow:0 -10px 42px #0008;pointer-events:none}.desk:before{content:"✦   UFFICIO DELLE DESTINAZIONI   ✦";position:absolute;top:12%;left:0;right:0;text-align:center;color:#dabf7d8c;letter-spacing:.16em;font:700 .65rem Georgia,serif}.hud{display:none;position:absolute;z-index:7;top:22%;left:clamp(12px,3vw,42px);padding:12px 16px;border:1px solid var(--line);border-radius:14px;background:#0c1322c9;backdrop-filter:blur(9px)}.hud small{display:block;color:var(--muted);font-size:.64rem;text-transform:uppercase;letter-spacing:.13em}.hud strong{font:700 1.2rem Georgia,serif;color:var(--gold)}.decisions{position:absolute;z-index:9;left:50%;bottom:clamp(14px,4vh,44px);transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:12px;width:min(620px,94vw)}.decision{flex:1;max-width:265px;min-height:56px;border:1px solid #fff3;border-radius:14px;cursor:pointer;font-weight:900;letter-spacing:.035em;box-shadow:0 8px 22px #0006;transition:transform .16s,filter .16s,opacity .2s}.decision:hover{transform:translateY(-3px);filter:brightness(1.12)}.decision:active{transform:translateY(1px)}.no{background:linear-gradient(135deg,#34526b,#1b3045)}.yes{background:linear-gradient(135deg,#a14c43,#71342f)}.decision em{display:block;font-size:.65rem;opacity:.7;font-style:normal;font-weight:600}.veil{position:absolute;z-index:20;inset:0;display:grid;place-items:center;background:#080d18b8;backdrop-filter:blur(8px);padding:20px;transition:opacity .35s}.veil[hidden]{display:none}.dialog{width:min(540px,100%);padding:clamp(22px,5vw,40px);text-align:center;border:1px solid #eed28a52;border-radius:24px;background:linear-gradient(145deg,#1a2130f5,#101622fa);box-shadow:0 28px 90px #000c}.dialog .seal{margin:0 auto 12px;width:54px;height:54px;font-size:1.6rem}.dialog h2{font:700 clamp(1.7rem,4vw,2.5rem)/1.12 Georgia,serif;margin:4px 0 10px}.dialog p{color:var(--muted);margin:10px 0 23px}.primary{border:0;border-radius:12px;padding:13px 22px;background:linear-gradient(135deg,#f0d28a,#c2974b);color:#21190c;font-weight:900;cursor:pointer}.primary:hover{filter:brightness(1.08)}.help{position:absolute;z-index:8;right:clamp(12px,3vw,42px);top:22%;border:1px solid var(--line);border-radius:12px;background:#0c1322c9;padding:9px 12px;color:#e2d7bd;font-size:.75rem;cursor:pointer}.toast{position:absolute;z-index:12;left:50%;top:20%;transform:translate(-50%,-10px);opacity:0;padding:9px 16px;border-radius:999px;background:#f1d68e;color:#20190e;font-size:.8rem;font-weight:900;transition:.25s;pointer-events:none}.toast.show{opacity:1;transform:translate(-50%,0)}@media(max-width:700px){.notice{max-width:150px}.round-pill{top:12%}.hud{top:auto;left:12px;bottom:100px;padding:8px 11px}.help{top:auto;bottom:102px;right:12px}.person-card{bottom:84px;padding:12px 15px}.npc{top:23%;height:36vh;transform:translateX(-50%) translateZ(20px) scale(.74)}.npc.enter{animation:arriveMobile .8s cubic-bezier(.15,.7,.2,1) both}@keyframes arriveMobile{from{opacity:0;transform:translateX(-50%) translateZ(-250px) scale(.2)}to{opacity:1;transform:translateX(-50%) translateZ(20px) scale(.74)}}.scene-label{display:none}.judge{width:62vw;height:37vh;bottom:4%}.desk{width:100vw;height:16%;bottom:-8%}.decisions{bottom:14px;gap:8px}.decision{min-height:52px;padding:8px 5px;font-size:.82rem}.decision em{font-size:.58rem}.column.left{left:5%}.column.right{right:5%}.column.l2,.column.r2{display:none}}@media(max-height:600px) and (min-width:701px){.topbar{padding-top:8px}.round-pill{top:15%}.npc{top:28%;height:38vh}.person-card{top:28%;padding:10px 16px}.judge{height:40vh}.decisions{bottom:12px}.hud,.help{top:20%}.scene-label{bottom:19%}}@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+:root{
+  color-scheme:dark;
+  --gold:#f6cf72; --cream:#f8f1df; --muted:#9fb0cc;
+  --panel:rgba(10,15,30,.68); --line:rgba(255,255,255,.15);
+  --teal:#38bdf8; --red:#fb7185;
+  --disp:'Space Grotesk',system-ui,sans-serif;
+  --body:'Plus Jakarta Sans',system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#070a15;color:var(--cream);font-family:var(--body);
+  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid #7dd3fc;outline-offset:3px}
+
+.world{position:fixed;inset:0;overflow:hidden;background:#070a15}
+#scene3d{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1}
+
+/* Top bar */
+.topbar{
+  position:absolute;z-index:8;top:0;left:0;right:0;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:clamp(10px,2vh,20px) clamp(12px,3vw,34px);
+  background:linear-gradient(180deg,rgba(5,8,18,.86),transparent);
+  pointer-events:none;
+}
+.brand{display:flex;align-items:center;gap:11px;pointer-events:auto}
+.seal{
+  width:42px;height:42px;display:grid;place-items:center;border-radius:50%;
+  border:1px solid rgba(246,207,114,.52);color:var(--gold);
+  background:rgba(246,207,114,.14);font-size:1.3rem;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 6px 20px rgba(0,0,0,.4)
+}
+.kicker{font-size:.66rem;text-transform:uppercase;letter-spacing:.17em;color:var(--gold);font-weight:800}
+.brand h1{font-family:var(--disp);font-size:clamp(1.05rem,2.1vw,1.55rem);line-height:1.08;margin:2px 0}
+.top-actions{display:flex;align-items:center;gap:8px;pointer-events:auto}
+.pill-hud{
+  padding:7px 13px;border:1px solid rgba(246,207,114,.35);border-radius:999px;
+  background:var(--panel);color:var(--gold);font-family:var(--disp);font-size:.76rem;font-weight:700;letter-spacing:.08em;
+  backdrop-filter:blur(14px) saturate(160%);-webkit-backdrop-filter:blur(14px) saturate(160%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 8px 22px rgba(0,0,0,.38);white-space:nowrap
+}
+.icon-btn{
+  height:36px;min-width:36px;padding:0 11px;border:1px solid var(--line);border-radius:999px;
+  background:var(--panel);color:var(--cream);font-size:.8rem;font-weight:600;
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  backdrop-filter:blur(14px) saturate(160%);-webkit-backdrop-filter:blur(14px) saturate(160%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 8px 22px rgba(0,0,0,.35);
+  transition:transform .16s,background .16s
+}
+.icon-btn:hover{background:rgba(36,48,78,.85);transform:translateY(-1px)}
+
+/* Scheda del caso in alto per lasciare libero il centro della scena 3D */
+.person-card{
+  position:absolute;z-index:7;left:50%;top:clamp(64px,9.5vh,84px);transform:translateX(-50%);
+  width:min(610px,92vw);padding:clamp(11px,1.7vh,16px) 20px;text-align:center;
+  border:1px solid rgba(246,207,114,.34);border-radius:20px;
+  background:linear-gradient(150deg,rgba(14,21,42,.74),rgba(9,13,26,.82));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 18px 46px rgba(0,0,0,.52);
+  backdrop-filter:blur(16px) saturate(165%);-webkit-backdrop-filter:blur(16px) saturate(165%);
+  transition:opacity .25s,transform .28s cubic-bezier(.34,1.56,.64,1);
+}
+.person-tag{display:inline-block;color:var(--gold);font-size:.64rem;letter-spacing:.15em;text-transform:uppercase;font-weight:800}
+.person-card h2{font-family:var(--disp);font-size:clamp(1.15rem,2.3vw,1.65rem);line-height:1.15;margin:3px 0 6px;color:#fff6df}
+.person-card p{margin:0;color:#dbe2f0;font-size:clamp(.82rem,1.35vw,.96rem);line-height:1.45}
+
+/* Decision buttons in basso */
+.decisions{
+  position:absolute;z-index:9;left:50%;bottom:clamp(16px,3.6vh,34px);transform:translateX(-50%);
+  display:flex;align-items:center;justify-content:center;gap:12px;width:min(620px,94vw)
+}
+.decision{
+  flex:1;max-width:270px;min-height:58px;padding:9px 14px;border:1px solid rgba(255,255,255,.26);
+  border-radius:18px;font-family:var(--disp);font-weight:700;font-size:.96rem;letter-spacing:.03em;
+  backdrop-filter:blur(16px) saturate(160%);-webkit-backdrop-filter:blur(16px) saturate(160%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.34),0 12px 28px rgba(0,0,0,.5);
+  transition:transform .22s cubic-bezier(.34,1.56,.64,1),filter .16s,opacity .2s
+}
+.decision:hover{transform:translateY(-3px) scale(1.02);filter:brightness(1.1)}
+.decision:active{transform:scale(.96)}
+.decision:disabled{opacity:.5;cursor:default;transform:none}
+.no{background:linear-gradient(135deg,rgba(14,116,144,.86),rgba(30,58,138,.88))}
+.yes{background:linear-gradient(135deg,rgba(190,18,60,.86),rgba(153,27,27,.90))}
+.decision em{display:block;font-family:var(--body);font-size:.66rem;opacity:.82;font-style:normal;font-weight:600;margin-top:2px}
+
+/* Toast */
+.toast{
+  position:absolute;z-index:12;left:50%;top:48%;transform:translate(-50%,-10px) scale(.94);opacity:0;
+  padding:10px 20px;border-radius:999px;font-family:var(--disp);font-size:.88rem;font-weight:700;
+  border:1px solid rgba(255,255,255,.32);box-shadow:inset 0 1px 0 rgba(255,255,255,.38),0 14px 36px rgba(0,0,0,.55);
+  transition:.25s cubic-bezier(.34,1.56,.64,1);pointer-events:none;white-space:nowrap
+}
+.toast.stay{background:linear-gradient(135deg,#0284c7,#10b981);color:#fff}
+.toast.exile{background:linear-gradient(135deg,#e11d48,#f59e0b);color:#fff}
+.toast.show{opacity:1;transform:translate(-50%,0) scale(1)}
+
+/* Modali */
+.veil{
+  position:absolute;z-index:20;inset:0;display:grid;place-items:center;
+  background:radial-gradient(ellipse at 50% 25%,rgba(26,34,62,.52),rgba(5,8,18,.88));
+  backdrop-filter:blur(12px);padding:20px;transition:opacity .3s
+}
+.veil[hidden]{display:none}
+.dialog{
+  width:min(540px,100%);padding:clamp(22px,4.5vw,38px);text-align:center;
+  border:1px solid rgba(246,207,114,.34);border-radius:26px;
+  background:linear-gradient(155deg,rgba(22,30,54,.92),rgba(10,14,26,.97));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 28px 90px rgba(0,0,0,.72)
+}
+.dialog .seal{margin:0 auto 12px;width:54px;height:54px;font-size:1.6rem}
+.dialog h2{font-family:var(--disp);font-size:clamp(1.6rem,4vw,2.35rem);line-height:1.12;margin:4px 0 10px}
+.dialog p{color:#cad3e6;margin:10px 0 22px;font-size:.94rem;line-height:1.55}
+.primary{
+  border:1px solid rgba(255,255,255,.36);border-radius:999px;padding:13px 28px;
+  background:linear-gradient(135deg,#f6cf72,#c6923c);color:#1f1608;
+  font-family:var(--disp);font-weight:700;font-size:1rem;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 12px 30px rgba(246,207,114,.28);
+  transition:transform .2s cubic-bezier(.34,1.56,.64,1),filter .16s
+}
+.primary:hover{filter:brightness(1.08);transform:translateY(-2px) scale(1.02)}
+.primary:active{transform:scale(.96)}
+
+.summary-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 18px}
+.stat-box{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:16px;padding:12px}
+.stat-box small{display:block;font-size:.62rem;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);font-weight:700}
+.stat-box strong{font-family:var(--disp);font-size:1.5rem;color:#fff}
+
+@media(max-width:640px){
+  .brand p,.hide-sm{display:none}
+  .person-card{top:62px;padding:10px 14px}
+  .decisions{bottom:14px;gap:8px}
+  .decision{min-height:54px;font-size:.86rem;padding:8px}
+  .decision em{font-size:.6rem}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
-<div class="world" id="world">
-<canvas id="scene3d" aria-label="Sala 3D: un giudice visto di spalle e un personaggio in arrivo"></canvas>
-<div class="stars"></div><div class="horizon"></div><div class="floor"></div><div class="arch"></div><div class="light"></div>
-<div class="columns"><i class="column left"></i><i class="column right"></i><i class="column l2"></i><i class="column r2"></i></div>
-<header class="topbar"><div class="brand"><div class="seal">⚖</div><div><div class="kicker">Parodia fan-made • Omaggio satirico a Vannacci</div><h1>Chi remigrare?</h1></div></div><div class="notice">I personaggi e gli episodi sono inventati. Si giudicano solo azioni assurde, mai identità o provenienza.</div></header>
-<div id="round-pill" class="round-pill">DOSSIER 1 / 6</div><div id="hud" class="hud"><small>Verdetti emessi</small><strong><span id="score">0</span> / 6</strong></div><button id="help" class="help" type="button">? Regole</button>
-<div class="scene"><div class="npc" id="npc" aria-hidden="true"><div class="hair"></div><div class="head"></div><div class="ear l"></div><div class="ear r"></div><div class="neck"></div><div class="coat"></div><div class="shirt"></div><div class="tie"></div><div class="arm l"></div><div class="arm r"></div><div class="hand l"></div><div class="hand r"></div><div class="trousers"></div><div class="shoes"></div></div></div>
-<div class="person-card" id="person-card"><span class="person-tag">Caso <span id="case-number">01</span> • cittadino immaginario</span><h2 id="person-name">Il primo imputato</h2><p id="person-story">La storia apparirà qui.</p></div><div class="scene-label">La Sala delle Destinazioni • Oltre l’arco, l’Isola delle Idee Scomode</div>
-<div class="judge" aria-label="Figura del giudice vista di spalle"><div class="back-head"></div><div class="hair-back"></div><div class="neck-back"></div><div class="suit"></div><div class="shoulder l"></div><div class="shoulder r"></div><div class="lapel"></div></div><div class="desk"></div>
-<div class="decisions" id="decisions"><button class="decision no" id="keep" type="button">🕊️ NON REMIGRARE<em>Resta nel regno • tasto N</em></button><button class="decision yes" id="send" type="button">🚪 REMIGRARE<em>All’Isola delle Idee • tasto R</em></button></div><div id="toast" class="toast" role="status"></div>
-<div id="intro" class="veil"><div class="dialog"><div class="seal">⚖</div><div class="kicker">Un caso alla volta</div><h2>Il tribunale cosmico</h2><p>Vesti i panni di Vannacci, qui rappresentato di spalle in una sala fuori dal tempo. Davanti a te, persone completamente inventate raccontano una piccola marachella. Decidi se rimandarle all’Isola delle Idee Scomode oppure lasciarle andare. Sei verdetti, nessun criterio giusto: solo il tuo senso del ridicolo.</p><button id="start" class="primary">Entra in aula →</button><p style="font-size:.7rem;margin-bottom:0">Satira leggera: nomi, personaggi e storie sono di fantasia; non si giudicano nazionalità, etnie o gruppi reali.</p></div></div>
-<div id="finish" class="veil" hidden><div class="dialog"><div class="seal">📜</div><div class="kicker">Udienza conclusa</div><h2 id="finish-title">Il verdetto del cosmo</h2><p id="finish-copy"></p><button id="again" class="primary">Nuova udienza ↻</button></div></div>
-<div id="rules" class="veil" hidden><div class="dialog"><div class="seal">🧭</div><div class="kicker">Regole dell’aula</div><h2>Ascolta. Poi decidi.</h2><p>Ogni cittadino immaginario ha combinato una marachella buffa. Scegli <b>Remigrare</b> per spedirlo sull’Isola delle Idee Scomode o <b>Non remigrare</b> per lasciarlo libero. Non esistono risposte corrette. Puoi usare i tasti <b>R</b> e <b>N</b>.</p><button id="rules-close" class="primary">Ho capito</button></div></div>
+<div class="world">
+  <canvas id="scene3d" aria-label="Tribunale Cosmico 3D con Vannacci alla scrivania"></canvas>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="seal">⚖</div>
+      <div>
+        <div class="kicker">Parodia cosmica • Tribunale delle Destinazioni</div>
+        <h1>Chi remigrare?</h1>
+      </div>
+    </div>
+    <div class="top-actions">
+      <div id="round-pill" class="pill-hud">DOSSIER 1 / 6</div>
+      <button id="sound" class="icon-btn" type="button" aria-label="Attiva o disattiva audio">🔊</button>
+      <button id="help" class="icon-btn" type="button">? <span class="hide-sm">Regole</span></button>
+    </div>
+  </header>
+
+  <div class="person-card" id="person-card">
+    <span class="person-tag">Caso <span id="case-number">01</span> • cittadino immaginario</span>
+    <h2 id="person-name">In attesa dell'imputato...</h2>
+    <p id="person-story">La sua assurda marachella apparirà qui.</p>
+  </div>
+
+  <div class="decisions" id="decisions">
+    <button class="decision no" id="keep" type="button">🕊️ NON REMIGRARE<em>Resta in Paradiso • tasto N</em></button>
+    <button class="decision yes" id="send" type="button">🔥 REMIGRARE<em>All’Isola Esilio • tasto R</em></button>
+  </div>
+
+  <div id="toast" class="toast" role="status"></div>
+
+  <div id="intro" class="veil">
+    <div class="dialog">
+      <div class="seal">⚖</div>
+      <div class="kicker">Tribunale dell'Aldilà Satirico</div>
+      <h2>Il verdetto supremo</h2>
+      <p>Sei seduto alla grande scrivania di <b>Vannacci</b>, visto di spalle davanti al portale del cosmo.
+      Uno alla volta si presentano personaggi completamente inventati che confessano una buffa marachella:
+      batti il martelletto per decidere se lasciarli nel Regno oppure spedirli nell'Isola delle Idee Scomode.</p>
+      <button id="start" class="primary" type="button">Entra in aula →</button>
+      <p style="font-size:.72rem;color:var(--muted);margin-bottom:0">Satira leggera: tutti i personaggi e gli episodi sono di fantasia; si giudicano solo assurdità comiche.</p>
+    </div>
+  </div>
+
+  <div id="finish" class="veil" hidden>
+    <div class="dialog">
+      <div class="seal">📜</div>
+      <div class="kicker">Udienza conclusa</div>
+      <h2 id="finish-title">Il verdetto del cosmo</h2>
+      <div class="summary-stats">
+        <div class="stat-box"><small>🕊️ Restano</small><strong id="fin-no">0</strong></div>
+        <div class="stat-box"><small>🔥 Remigrati</small><strong id="fin-yes">0</strong></div>
+      </div>
+      <p id="finish-copy"></p>
+      <button id="again" class="primary" type="button">Nuova udienza ↻</button>
+    </div>
+  </div>
+
+  <div id="rules" class="veil" hidden>
+    <div class="dialog">
+      <div class="seal">🧭</div>
+      <div class="kicker">Regole dell'aula</div>
+      <h2>Ascolta. Poi batti il martelletto.</h2>
+      <p>Ogni imputato racconta una marachella assurda. Premi <b>Non remigrare</b> (tasto <b>N</b>) per farlo volare verso la luce celeste a sinistra, oppure <b>Remigrare</b> (tasto <b>R</b>) per spedirlo nel vortice a destra. Sei casi per udienza.</p>
+      <button id="rules-close" class="primary" type="button">Ho capito</button>
+    </div>
+  </div>
 </div>
+
 <script src="../assets/three.min.js"></script>
 <script>
-const cases=[
-{name:'Ada Pancarrè',story:'Ha messo l’ananas sulla pizza e poi ha difeso la sua scelta con una presentazione di 47 slide.',skin:'#d7aa86',hair:'#49322c',coat:'#52677f'},
-{name:'Tito Fracasso',story:'Alle 6:12 del mattino ha provato il trapano. Il muro era innocente, ma ora sa fare un buco.',skin:'#e5b998',hair:'#71604c',coat:'#6e4b55'},
-{name:'Mina Doppiosalto',story:'Ha risposto “arrivo” al messaggio e si è presentata quaranta minuti dopo con focaccia per tutti.',skin:'#bc8263',hair:'#241d20',coat:'#4c756a'},
-{name:'Lapo Parcheggi',story:'Ha parcheggiato il carrello della spesa nel posto riservato ai carrelli. Con grande precisione.',skin:'#efd0ab',hair:'#c5a77b',coat:'#63738d'},
-{name:'Gina Password',story:'Ha chiamato la rete Wi-Fi “LAN Solo”. Il router non ha capito la citazione.',skin:'#d8ad92',hair:'#544146',coat:'#705d83'},
-{name:'Piero Semaforo',story:'Ha salutato un manichino in vetrina. Il manichino non ha ricambiato: caso ancora aperto.',skin:'#a96f55',hair:'#252323',coat:'#8a6344'},
-{name:'Nora Biscotto',story:'Ha detto “ne prendo solo uno” davanti alla scatola dei biscotti. La scatola testimonia il contrario.',skin:'#f0c8a5',hair:'#6e4939',coat:'#526b78'},
-{name:'Rocco Spoiler',story:'Ha raccontato il finale della serie prima ancora di chiedere se l’avessi vista.',skin:'#c78d6c',hair:'#332b29',coat:'#79554e'},
-{name:'Cleo Campanello',story:'Ha suonato il campanello di casa sua perché aveva le mani occupate. Era già dentro.',skin:'#d8aa8e',hair:'#3d3435',coat:'#566b54'},
-{name:'Berto Parentesi',story:'Ha aperto una parentesi in chat e non l’ha mai chiusa. Sono passati tre giorni.',skin:'#e0b58c',hair:'#83705d',coat:'#5c5d79'}
-];
-const $=id=>document.getElementById(id);let order=[],round=0,yes=0,no=0,locked=false;const npc=$('npc');
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x111522);scene.fog=new THREE.Fog(0x111522,17,42);
-const camera=new THREE.PerspectiveCamera(39,innerWidth/innerHeight,.1,100);camera.position.set(0,3.2,13);camera.lookAt(0,2.5,-2);
-const renderer=new THREE.WebGLRenderer({canvas:$('scene3d'),antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.setSize(innerWidth,innerHeight);renderer.outputEncoding=THREE.sRGBEncoding;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-scene.add(new THREE.HemisphereLight(0xd9e4ff,0x17121a,1.35));const key=new THREE.DirectionalLight(0xffd28b,2.5);key.position.set(-4,9,7);key.castShadow=true;scene.add(key);const rim=new THREE.PointLight(0xffba58,26,20);rim.position.set(0,5,-4);scene.add(rim);const fill=new THREE.PointLight(0x7794d1,12,16);fill.position.set(5,5,4);scene.add(fill);
-const mat=(color,roughness=.75,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
-const floor=new THREE.Mesh(new THREE.PlaneGeometry(100,100),mat(0x20222e,.88));floor.rotation.x=-Math.PI/2;floor.position.y=-.12;floor.receiveShadow=true;scene.add(floor);
-const grid=new THREE.GridHelper(70,48,0x8d744e,0x5d5a58);grid.position.y=-.1;grid.material.transparent=true;grid.material.opacity=.25;scene.add(grid);
-const arch=new THREE.Mesh(new THREE.TorusGeometry(3.35,.22,12,80),new THREE.MeshStandardMaterial({color:0xc3a56c,metalness:.62,roughness:.32,emissive:0x34240c}));arch.position.set(0,3.1,-7);arch.castShadow=true;scene.add(arch);const portal=new THREE.Mesh(new THREE.PlaneGeometry(6.4,6.4),new THREE.MeshBasicMaterial({color:0x493b43,transparent:true,opacity:.44,side:THREE.DoubleSide}));portal.position.set(0,3.1,-7.12);scene.add(portal);
-for(const x of [-5.4,5.4]){for(const z of [-5.8,-1.5]){const pillar=new THREE.Mesh(new THREE.CylinderGeometry(.34,.48,6.5,16),mat(0x303747,.42,.35));pillar.position.set(x,3.15,z);pillar.castShadow=true;pillar.receiveShadow=true;scene.add(pillar);for(const y of [.25,5.7]){const cap=new THREE.Mesh(new THREE.CylinderGeometry(.58,.58,.22,16),mat(0xa48a59,.42,.55));cap.position.set(x,y,z);cap.castShadow=true;scene.add(cap)}}}
-const npc3d=new THREE.Group();scene.add(npc3d);function makePerson(c){while(npc3d.children.length){const o=npc3d.children.pop();o.traverse?.(x=>{x.geometry?.dispose();if(Array.isArray(x.material))x.material.forEach(m=>m.dispose());else x.material?.dispose()})}const coat=mat(c.coat,.62),skin=mat(c.skin,.78),hair=mat(c.hair,.92),shirt=mat(0xe6e1d8,.5),pants=mat(0x242b38,.8),shoe=mat(0x111319,.75);const mesh=(geo,m,x,y,z,sx=1,sy=1,sz=1)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;o.receiveShadow=true;npc3d.add(o);return o};mesh(new THREE.BoxGeometry(1.45,1.65,.72),coat,0,2.05,0,1,1,1);mesh(new THREE.BoxGeometry(.45,1.58,.12),shirt,0,2.03,.405);mesh(new THREE.BoxGeometry(.14,1.12,.13),mat(0x9d5142,.6),0,2.06,.49);mesh(new THREE.SphereGeometry(.57,24,18),skin,0,3.36,0,.83,1,.8);mesh(new THREE.SphereGeometry(.59,24,16),hair,0,3.72,-.04,.88,.5,.86);mesh(new THREE.CylinderGeometry(.16,.18,.28,12),skin,0,2.9,0);for(const side of [-1,1]){mesh(new THREE.BoxGeometry(.4,1.5,.46),coat,side*.98,2.1,0,1,1,1);mesh(new THREE.SphereGeometry(.2,12,10),skin,side*.98,1.25,.02);mesh(new THREE.BoxGeometry(.57,1.25,.62),pants,side*.34,.72,0);mesh(new THREE.BoxGeometry(.64,.24,.92),shoe,side*.34,.12,.14)}npc3d.position.set(0,0,-8);npc3d.scale.setScalar(.76)}
-const judge3d=new THREE.Group();scene.add(judge3d);function jmesh(g,m,x,y,z,sx=1,sy=1,sz=1){const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;o.receiveShadow=true;judge3d.add(o);return o}const suit=mat(0x303a4b,.48,.12),lapel=mat(0x9ba5b5,.42,.24),hairBack=mat(0x292621,.9),skinBack=mat(0x906d52,.78);jmesh(new THREE.BoxGeometry(3.35,3.65,1.3),suit,0,1.62,0,1,.92,1);jmesh(new THREE.SphereGeometry(.67,28,20),skinBack,0,4.05,.02,.88,1,.8);jmesh(new THREE.SphereGeometry(.7,28,18),hairBack,0,4.4,-.06,.96,.48,.9);jmesh(new THREE.BoxGeometry(.66,1.9,.14),lapel,0,2.48,.68,.8,1,1);for(const s of [-1,1])jmesh(new THREE.SphereGeometry(1,20,14),suit,s*1.45,2.63,.05,1.08,.68,.78);judge3d.position.set(-3.2,-.15,3.6);judge3d.scale.setScalar(1.05);
-const desk3d=new THREE.Mesh(new THREE.BoxGeometry(9,.72,2.1),mat(0x382c24,.38,.2));desk3d.position.set(0,.1,4.25);desk3d.castShadow=true;scene.add(desk3d);
-function resize3d(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));const portrait=innerWidth/innerHeight<1.05;judge3d.position.x=portrait?-1.45:-3.2;judge3d.position.z=portrait?2.4:3.6;judge3d.scale.setScalar(portrait?.74:1.05)}addEventListener('resize',resize3d);resize3d();
-let introTime=0;function animate3d(now){requestAnimationFrame(animate3d);const t=now*.001;npc3d.position.y=locked?npc3d.position.y:Math.sin(t*1.5)*.045;if(!locked)npc3d.rotation.y=Math.sin(t*.6)*.035;judge3d.rotation.y=Math.sin(t*.22)*.012;renderer.render(scene,camera)}requestAnimationFrame(animate3d);
+(function () {
+'use strict';
 
-function shuffle(){return [...cases.keys()].sort(()=>Math.random()-.5).slice(0,6)}
-function showCase(){const c=cases[order[round]];locked=false;$('round-pill').textContent=`DOSSIER ${round+1} / 6 · ${yes+no} verdetti`;$('case-number').textContent=String(round+1).padStart(2,'0');$('person-name').textContent=c.name;$('person-story').textContent=c.story;$('score').textContent=yes+no;$('person-card').style.opacity='1';makePerson(c);npc3d.position.set(0,0,-8);npc3d.scale.setScalar(.76);npc3d.rotation.y=0;npc3d.userData.targetZ=-2.7;requestAnimationFrame(()=>{npc3d.position.z=-2.7;npc3d.scale.setScalar(1)});$('person-card').style.transform='translateX(-50%)';}
-function begin(){order=shuffle();round=0;yes=0;no=0;$('intro').hidden=true;$('finish').hidden=true;showCase()}
-function decide(send){if(locked||$('intro').hidden===false||$('finish').hidden===false)return;locked=true;if(send)yes++;else no++;$('score').textContent=yes+no;$('round-pill').textContent=`DOSSIER ${round+1} / 6 · ${yes+no} verdetti`;$('person-card').style.opacity='.35';npc3d.userData.targetZ=-2.7;npc3d.position.x=send?2.2:-2.2;npc3d.position.z=-5.3;npc3d.rotation.y=send?-.3:.3;npc3d.scale.setScalar(.78);const t=$('toast');t.textContent=send?'Verdetto: Isola delle Idee Scomode!':'Verdetto: resta nel regno!';t.classList.add('show');setTimeout(()=>t.classList.remove('show'),850);setTimeout(()=>{round++;if(round<6)showCase();else finish()},550)}
-function finish(){ $('round-pill').textContent='UDIENZA CONCLUSA';$('finish-title').textContent=yes>no?'Il cosmo ha deciso: rotta verso l’isola!':no>yes?'Il cosmo ha concesso clemenza.':'Un verdetto perfettamente in equilibrio.';$('finish-copy').textContent=`Hai mandato ${yes} personaggi immaginari all’Isola delle Idee Scomode e lasciato liberi ${no}. Sei storie assurde, zero persone reali coinvolte.`;$('finish').hidden=false}
-$('start').addEventListener('click',begin);$('again').addEventListener('click',begin);$('send').addEventListener('click',()=>decide(true));$('keep').addEventListener('click',()=>decide(false));$('help').addEventListener('click',()=>$('rules').hidden=false);$('rules-close').addEventListener('click',()=>$('rules').hidden=true);addEventListener('keydown',e=>{if(e.key.toLowerCase()==='r')decide(true);if(e.key.toLowerCase()==='n')decide(false);if(e.key==='Escape'&&!$('rules').hidden)$('rules').hidden=true});
+if (!window.THREE) {
+  document.getElementById('intro').innerHTML =
+    '<div class="dialog"><h2>Ops!</h2><p>Impossibile caricare three.js. Controlla la cartella assets.</p></div>';
+  return;
+}
+
+const $ = id => document.getElementById(id);
+const TAU = Math.PI * 2;
+const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+const lerp = (a, b, t) => a + (b - a) * t;
+const damp = (cur, tgt, l, dt) => lerp(cur, tgt, 1 - Math.exp(-l * dt));
+const rand = (a, b) => a + Math.random() * (b - a);
+
+/* ----------------------------------------------------------------- Casi */
+const CASES = [
+  { name: 'Ada Pancarrè', story: 'Ha messo l’ananas sulla pizza e poi ha difeso la sua scelta con una presentazione di 47 slide.', skin: '#d8ab88', hair: '#4a322b', coat: '#466280', prop: 'pizza' },
+  { name: 'Tito Fracasso', story: 'Alle 6:12 del mattino di domenica ha testato il trapano a percussione. Il muro era innocente.', skin: '#e6ba98', hair: '#6d5c49', coat: '#724653', prop: 'drill' },
+  { name: 'Mina Doppiosalto', story: 'Ha scritto “sto scendendo” alle 20:00 ed è arrivata alle 21:05 portando però la focaccia calda.', skin: '#be8364', hair: '#211b1e', coat: '#3f7366', prop: 'bag' },
+  { name: 'Lapo Parcheggi', story: 'Ha messo il carrello della spesa esattamente al centro di due posti auto, e ne va fiero.', skin: '#efd0ab', hair: '#c5a77b', coat: '#596b88', prop: 'none' },
+  { name: 'Gina Password', story: 'Ha chiamato il Wi-Fi di casa “LAN Solo” e costringe gli ospiti a recitare la password in latino.', skin: '#d8ad92', hair: '#544146', coat: '#6c5684', prop: 'phone' },
+  { name: 'Piero Semaforo', story: 'Ha chiesto scusa a un manichino dopo averlo urtato in vetrina. Poi ha aspettato che rispondesse.', skin: '#aa7055', hair: '#232021', coat: '#8a6240', prop: 'none' },
+  { name: 'Nora Biscotto', story: 'Ha detto “ne prendo solo uno” davanti alla latta dei biscotti. La latta vuota chiede giustizia.', skin: '#f0c8a5', hair: '#734a39', coat: '#4b6b7a', prop: 'box' },
+  { name: 'Rocco Spoiler', story: 'Ha raccontato il finale della serie TV in ascensore a perfetti sconosciuti senza alcun preavviso.', skin: '#c78d6c', hair: '#302826', coat: '#7d4c48', prop: 'phone' },
+  { name: 'Cleo Campanello', story: 'Ha suonato il campanello di casa sua perché aveva le mani occupate. Era già dentro casa.', skin: '#d8aa8e', hair: '#3d3435', coat: '#526a50', prop: 'bag' },
+  { name: 'Berto Parentesi', story: 'Ha aperto una parentesi in un messaggio tre giorni fa (e non l’ha mai più chiusa.', skin: '#e0b58c', hair: '#83705d', coat: '#57587a', prop: 'phone' },
+  { name: 'Livia Audio', story: 'Al posto di scrivere “Ok” ha mandato un messaggio vocale di 9 minuti e 42 secondi.', skin: '#e4b996', hair: '#2f2226', coat: '#785068', prop: 'phone' },
+  { name: 'Ugo Termostato', story: 'Ha alzato il termosifone a 26°C ad agosto per “vedere se funziona ancora per l’inverno”.', skin: '#c99371', hair: '#5e5652', coat: '#4a5d73', prop: 'none' }
+];
+
+/* ------------------------------------------------------------------ Audio */
+const Sfx = (function () {
+  let ctx = null, master = null, muted = false;
+  function ensure() {
+    if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    try { ctx = new AC(); } catch (e) { return; }
+    master = ctx.createGain();
+    master.gain.value = muted ? 0 : 0.7;
+    master.connect(ctx.destination);
+  }
+  function gavel() {
+    ensure();
+    if (!ctx || muted) return;
+    const t = ctx.currentTime;
+    const o = ctx.createOscillator(); o.type = 'triangle';
+    o.frequency.setValueAtTime(160, t);
+    o.frequency.exponentialRampToValueAtTime(48, t + 0.14);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.45, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+    o.connect(g).connect(master); o.start(t); o.stop(t + 0.2);
+  }
+  function verdict(exile) {
+    ensure();
+    if (!ctx || muted) return;
+    const t = ctx.currentTime + 0.08;
+    const notes = exile ? [340, 260, 175] : [523, 659, 784];
+    notes.forEach((f, i) => {
+      const o = ctx.createOscillator(); o.type = exile ? 'sawtooth' : 'sine';
+      o.frequency.setValueAtTime(f, t + i * 0.07);
+      const flt = ctx.createBiquadFilter(); flt.type = 'lowpass'; flt.frequency.value = exile ? 1100 : 3200;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.001, t + i * 0.07);
+      g.gain.exponentialRampToValueAtTime(exile ? 0.11 : 0.14, t + i * 0.07 + 0.03);
+      g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.07 + 0.42);
+      o.connect(flt).connect(g).connect(master);
+      o.start(t + i * 0.07); o.stop(t + i * 0.07 + 0.45);
+    });
+  }
+  return {
+    ensure, gavel, verdict,
+    toggle() {
+      muted = !muted;
+      if (master) master.gain.value = muted ? 0 : 0.7;
+      return muted;
+    }
+  };
+})();
+
+/* ----------------------------------------------------------- Three.js Setup */
+const canvas = $('scene3d');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+renderer.setSize(innerWidth, innerHeight);
+if (THREE.sRGBEncoding) renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.08;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x090e1c);
+scene.fog = new THREE.FogExp2(0x0b1122, 0.022);
+
+const camera = new THREE.PerspectiveCamera(44, innerWidth / innerHeight, 0.1, 140);
+camera.position.set(0, 3.05, 8.6);
+camera.lookAt(0, 1.85, -2.5);
+
+/* ------------------------------------------------------------------- Luci */
+scene.add(new THREE.HemisphereLight(0xdbeafe, 0x191526, 0.85));
+scene.add(new THREE.AmbientLight(0xffffff, 0.22));
+
+const keyLight = new THREE.DirectionalLight(0xffe7bd, 1.55);
+keyLight.position.set(-4.5, 9.5, 6.5);
+keyLight.castShadow = true;
+keyLight.shadow.mapSize.set(1536, 1536);
+keyLight.shadow.camera.left = -12; keyLight.shadow.camera.right = 12;
+keyLight.shadow.camera.top = 12; keyLight.shadow.camera.bottom = -12;
+keyLight.shadow.bias = -0.0005;
+scene.add(keyLight);
+
+// Luce paradiso a sinistra (azzurro-oro) + luce esilio a destra (cremisi-ambra)
+const heavenLight = new THREE.PointLight(0x38bdf8, 2.2, 22, 1.8);
+heavenLight.position.set(-5.8, 3.8, -5.2);
+scene.add(heavenLight);
+
+const exileLight = new THREE.PointLight(0xf43f5e, 2.4, 22, 1.8);
+exileLight.position.set(5.8, 3.8, -5.2);
+scene.add(exileLight);
+
+// Luce calda sulla scrivania di Vannacci
+const deskLamp = new THREE.PointLight(0xffcf7d, 1.4, 10, 2);
+deskLamp.position.set(1.2, 2.5, 3.6);
+scene.add(deskLamp);
+
+/* ----------------------------------------------------- Texture procedurali */
+function makeCanvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+function marbleTex() {
+  const c = makeCanvas(512, 512), g = c.getContext('2d');
+  g.fillStyle = '#151c2e'; g.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 45; i++) {
+    g.strokeStyle = i % 3 === 0 ? 'rgba(246,207,114,0.10)' : 'rgba(148,163,184,0.08)';
+    g.lineWidth = rand(1, 3);
+    g.beginPath();
+    let x = rand(0, 512), y = 0; g.moveTo(x, y);
+    for (let s = 0; s < 6; s++) { x += rand(-70, 70); y += 90; g.lineTo(x, y); }
+    g.stroke();
+  }
+  g.strokeStyle = 'rgba(246,207,114,0.16)'; g.lineWidth = 3;
+  g.strokeRect(2, 2, 508, 508);
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(8, 8);
+  if (THREE.sRGBEncoding) t.encoding = THREE.sRGBEncoding;
+  return t;
+}
+function mahoganyTex() {
+  const c = makeCanvas(256, 256), g = c.getContext('2d');
+  g.fillStyle = '#42251a'; g.fillRect(0, 0, 256, 256);
+  for (let y = 0; y < 256; y += 3) {
+    g.fillStyle = y % 6 === 0 ? 'rgba(20,8,4,0.22)' : 'rgba(140,80,45,0.12)';
+    g.fillRect(0, y, 256, 2);
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 1);
+  if (THREE.sRGBEncoding) t.encoding = THREE.sRGBEncoding;
+  return t;
+}
+
+/* ----------------------------------------------------------- Sala & Portali */
+// Pavimento in marmo cosmico + tappeto rosso-oro centrale
+const floor = new THREE.Mesh(
+  new THREE.PlaneGeometry(70, 70),
+  new THREE.MeshStandardMaterial({ map: marbleTex(), roughness: 0.28, metalness: 0.22 })
+);
+floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true;
+scene.add(floor);
+
+const runner = new THREE.Mesh(
+  new THREE.BoxGeometry(2.6, 0.03, 14),
+  new THREE.MeshStandardMaterial({ color: 0x3b182c, roughness: 0.85 })
+);
+runner.position.set(0, 0.015, -1.5); runner.receiveShadow = true;
+scene.add(runner);
+[-1.24, 1.24].forEach(x => {
+  const trim = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.035, 14),
+    new THREE.MeshStandardMaterial({ color: 0xd4af5a, metalness: 0.65, roughness: 0.3 }));
+  trim.position.set(x, 0.016, -1.5); scene.add(trim);
+});
+
+// Stelle cosmiche sullo sfondo
+const starGeo = new THREE.BufferGeometry();
+const starCount = 900;
+const starPos = new Float32Array(starCount * 3);
+const starCol = new Float32Array(starCount * 3);
+for (let i = 0; i < starCount; i++) {
+  starPos[i * 3] = rand(-34, 34);
+  starPos[i * 3 + 1] = rand(1, 24);
+  starPos[i * 3 + 2] = rand(-36, -6);
+  const c = new THREE.Color(i % 3 === 0 ? 0xfef08a : i % 3 === 1 ? 0x93c5fd : 0xfda4af);
+  starCol[i * 3] = c.r; starCol[i * 3 + 1] = c.g; starCol[i * 3 + 2] = c.b;
+}
+starGeo.setAttribute('position', new THREE.Float32BufferAttribute(starPos, 3));
+starGeo.setAttribute('color', new THREE.Float32BufferAttribute(starCol, 3));
+const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ size: 0.16, vertexColors: true, transparent: true, opacity: 0.88 }));
+scene.add(stars);
+
+// Colonnato classico
+const colMat = new THREE.MeshStandardMaterial({ color: 0x2a334a, roughness: 0.45, metalness: 0.25 });
+const goldMat = new THREE.MeshStandardMaterial({ color: 0xdab45c, metalness: 0.72, roughness: 0.28 });
+[[-4.2, -3.5], [4.2, -3.5], [-5.8, -6.8], [5.8, -6.8]].forEach(([x, z]) => {
+  const col = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.40, 6.2, 18), colMat);
+  col.position.set(x, 3.1, z); col.castShadow = true; col.receiveShadow = true; scene.add(col);
+  [0.18, 6.0].forEach(y => {
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.52, 0.24, 18), goldMat);
+    cap.position.set(x, y, z); scene.add(cap);
+  });
+});
+
+// Arco centrale del Tribunale Cosmico
+const mainArch = new THREE.Mesh(new THREE.TorusGeometry(3.2, 0.22, 14, 64, Math.PI), goldMat);
+mainArch.position.set(0, 2.2, -7.2); scene.add(mainArch);
+[-3.2, 3.2].forEach(x => {
+  const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.25, 2.3, 14), goldMat);
+  leg.position.set(x, 1.15, -7.2); scene.add(leg);
+});
+
+// Portale SINISTRA: Paradiso / Resta (anello turchese-oro + colonna di luce)
+const heavenPortal = new THREE.Group();
+const hRing = new THREE.Mesh(new THREE.TorusGeometry(1.55, 0.11, 12, 48),
+  new THREE.MeshBasicMaterial({ color: 0x7dd3fc }));
+heavenPortal.add(hRing);
+const hGlow = new THREE.Mesh(new THREE.CircleGeometry(1.48, 36),
+  new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.22, side: THREE.DoubleSide }));
+heavenPortal.add(hGlow);
+heavenPortal.position.set(-5.6, 2.45, -5.6);
+heavenPortal.rotation.y = 0.42;
+scene.add(heavenPortal);
+
+// Portale DESTRA: Isola / Remigrare (vortice cremisi-ambra)
+const exilePortal = new THREE.Group();
+const eRing = new THREE.Mesh(new THREE.TorusGeometry(1.55, 0.11, 12, 48),
+  new THREE.MeshBasicMaterial({ color: 0xfb7185 }));
+exilePortal.add(eRing);
+const eInner = new THREE.Mesh(new THREE.TorusGeometry(1.05, 0.07, 10, 36),
+  new THREE.MeshBasicMaterial({ color: 0xf59e0b }));
+exilePortal.add(eInner);
+const eGlow = new THREE.Mesh(new THREE.CircleGeometry(1.48, 36),
+  new THREE.MeshBasicMaterial({ color: 0xe11d48, transparent: true, opacity: 0.24, side: THREE.DoubleSide }));
+exilePortal.add(eGlow);
+exilePortal.position.set(5.6, 2.45, -5.6);
+exilePortal.rotation.y = -0.42;
+scene.add(exilePortal);
+
+/* ----------------------------------------------------- Scrivania del Giudice */
+const deskGroup = new THREE.Group();
+const deskWood = new THREE.MeshStandardMaterial({ map: mahoganyTex(), roughness: 0.36, metalness: 0.12 });
+const deskTop = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.18, 1.75), deskWood);
+deskTop.position.set(0, 1.32, 0); deskTop.castShadow = true; deskTop.receiveShadow = true;
+deskGroup.add(deskTop);
+const deskTrim = new THREE.Mesh(new THREE.BoxGeometry(5.68, 0.06, 1.83), goldMat);
+deskTrim.position.set(0, 1.24, 0); deskGroup.add(deskTrim);
+const deskFront = new THREE.Mesh(new THREE.BoxGeometry(5.2, 1.2, 1.4), deskWood);
+deskFront.position.set(0, 0.62, 0); deskFront.castShadow = true; deskFront.receiveShadow = true;
+deskGroup.add(deskFront);
+
+// Bilancia della giustizia sulla scrivania (a destra)
+const scales = new THREE.Group();
+const sBase = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 0.08, 16), goldMat);
+scales.add(sBase);
+const sPole = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.04, 0.65, 10), goldMat);
+sPole.position.y = 0.34; scales.add(sPole);
+const sBeam = new THREE.Group();
+sBeam.position.y = 0.62;
+const beamBar = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.64, 8), goldMat);
+beamBar.rotation.z = Math.PI / 2; sBeam.add(beamBar);
+[-0.28, 0.28].forEach(x => {
+  const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.08, 0.04, 14), goldMat);
+  plate.position.set(x, -0.22, 0); sBeam.add(plate);
+  const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.22, 6), goldMat);
+  cord.position.set(x, -0.11, 0); sBeam.add(cord);
+});
+scales.add(sBeam);
+scales.position.set(1.55, 1.45, -0.15);
+scales.rotation.y = -0.35;
+deskGroup.add(scales);
+
+// Dossier aperto + base per martelletto al centro
+const dossier = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.035, 0.48),
+  new THREE.MeshStandardMaterial({ color: 0xf1e6cc, roughness: 0.85 }));
+dossier.position.set(-0.35, 1.425, 0.05); dossier.rotation.y = 0.08;
+deskGroup.add(dossier);
+const soundBlock = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 0.06, 16), deskWood);
+soundBlock.position.set(0.38, 1.44, 0.12);
+deskGroup.add(soundBlock);
+
+deskGroup.position.set(0, 0, 3.6);
+scene.add(deskGroup);
+
+/* ------------------------------------------- Vannacci seduto (dalla tua foto!) */
+function makeVannacci() {
+  const root = new THREE.Group();
+  const leather = new THREE.MeshStandardMaterial({ color: 0x1a1e2a, roughness: 0.55, metalness: 0.15 });
+  const shirtMat = new THREE.MeshStandardMaterial({ color: 0xf4f6fa, roughness: 0.68 }); // camicia bianca nitida
+  const shirtShadow = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.72 });
+  const skinMat = new THREE.MeshStandardMaterial({ color: 0xc9916d, roughness: 0.76 }); // pelle abbronzata
+  const hairDark = new THREE.MeshStandardMaterial({ color: 0x262120, roughness: 0.88 }); // capelli scuri corti
+  const hairSide = new THREE.MeshStandardMaterial({ color: 0x524e4d, roughness: 0.88 }); // sfumatura brizzolata ai lati
+  const chainMat = new THREE.MeshStandardMaterial({ color: 0xeab308, metalness: 0.85, roughness: 0.2 });
+
+  // Poltrona direzionale (schienale basso alle spalle così si vede bene lui di spalle)
+  const chair = new THREE.Group();
+  const cSeat = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.12, 0.72), leather);
+  cSeat.position.y = 0.78; chair.add(cSeat);
+  const cBack = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.68, 0.11), leather);
+  cBack.position.set(0, 1.15, 0.34); cBack.rotation.x = -0.08; chair.add(cBack);
+  [-0.45, 0.45].forEach(x => {
+    const armRest = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.08, 0.52), leather);
+    armRest.position.set(x, 1.05, 0.06); chair.add(armRest);
+  });
+  root.add(chair);
+
+  const body = new THREE.Group();
+
+  // Torace robusto in camicia bianca (visto di spalle / 3/4)
+  const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.28, 0.76, 20), shirtMat);
+  torso.scale.set(1.28, 1, 0.74);
+  torso.position.y = 1.38; torso.castShadow = true; body.add(torso);
+
+  // Colletto bianco ripiegato stile foto + catenina d'oro sul davanti
+  const collar = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.036, 10, 22), shirtShadow);
+  collar.rotation.x = Math.PI / 2; collar.position.set(0, 1.77, -0.02); body.add(collar);
+  const chain = new THREE.Mesh(new THREE.TorusGeometry(0.105, 0.008, 6, 20, Math.PI), chainMat);
+  chain.rotation.x = Math.PI / 2.2; chain.position.set(0, 1.73, -0.10); body.add(chain);
+
+  // Spalle & braccia articolate
+  [-1, 1].forEach(side => {
+    const sh = new THREE.Mesh(new THREE.SphereGeometry(0.135, 14, 12), shirtMat);
+    sh.position.set(side * 0.39, 1.68, 0); sh.castShadow = true; body.add(sh);
+  });
+
+  // Braccio sinistro poggiato verso la scrivania
+  const armL = new THREE.Group();
+  armL.position.set(-0.42, 1.66, 0);
+  const uL = new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.078, 0.42, 12), shirtMat);
+  uL.position.y = -0.20; uL.castShadow = true; armL.add(uL);
+  const fL = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.058, 0.38, 12), shirtMat);
+  fL.rotation.x = -1.15; fL.position.set(0.06, -0.42, -0.16); fL.castShadow = true; armL.add(fL);
+  const hL = new THREE.Mesh(new THREE.SphereGeometry(0.065, 10, 8), skinMat);
+  hL.position.set(0.1, -0.48, -0.34); armL.add(hL);
+  armL.rotation.x = -0.25; armL.rotation.z = 0.08;
+  body.add(armL);
+
+  // Braccio destro con MARTELLETTO da giudice
+  const armR = new THREE.Group();
+  armR.position.set(0.42, 1.66, 0);
+  const uR = new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.078, 0.42, 12), shirtMat);
+  uR.position.y = -0.20; uR.castShadow = true; armR.add(uR);
+  const foreR = new THREE.Group();
+  foreR.position.set(0, -0.38, 0);
+  const fR = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.058, 0.38, 12), shirtMat);
+  fR.rotation.x = -1.2; fR.position.set(-0.04, -0.06, -0.17); fR.castShadow = true; foreR.add(fR);
+  const hR = new THREE.Mesh(new THREE.SphereGeometry(0.065, 10, 8), skinMat);
+  hR.position.set(-0.06, -0.12, -0.36); foreR.add(hR);
+
+  // Martelletto legno + ottone
+  const gavel = new THREE.Group();
+  const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.022, 0.36, 8), deskWood);
+  handle.rotation.x = Math.PI / 2; handle.position.z = -0.12; gavel.add(handle);
+  const gHead = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.16, 12), deskWood);
+  gHead.rotation.z = Math.PI / 2; gHead.position.z = -0.30; gavel.add(gHead);
+  [-0.075, 0.075].forEach(x => {
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.058, 0.02, 12), goldMat);
+    band.rotation.z = Math.PI / 2; band.position.set(x, 0, -0.30); gavel.add(band);
+  });
+  gavel.position.set(-0.06, -0.10, -0.36);
+  foreR.add(gavel);
+  armR.add(foreR);
+  armR.rotation.x = -0.28; armR.rotation.z = -0.08;
+  body.add(armR);
+
+  // Collo & Testa (taglio corto + sfumatura brizzolata ai lati, come nella foto)
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.098, 0.112, 0.18, 14), skinMat);
+  neck.position.set(0, 1.84, -0.02); body.add(neck);
+
+  const head = new THREE.Group();
+  head.position.set(0, 2.04, -0.03);
+  const skull = new THREE.Mesh(new THREE.SphereGeometry(0.205, 24, 20), skinMat);
+  skull.scale.set(0.92, 1.12, 0.96); skull.castShadow = true; head.add(skull);
+
+  // Orecchie ben definite (visibili di spalle/3/4)
+  [-1, 1].forEach(side => {
+    const ear = new THREE.Mesh(new THREE.SphereGeometry(0.042, 10, 8), skinMat);
+    ear.scale.set(0.55, 1.15, 0.78);
+    ear.position.set(side * 0.188, -0.01, 0.01); head.add(ear);
+  });
+
+  // Capelli corti dritti sopra + lati sfumati brizzolati
+  const topHair = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.11, 0.34), hairDark);
+  topHair.position.set(0, 0.175, 0.01); topHair.castShadow = true; head.add(topHair);
+  const crownHair = new THREE.Mesh(new THREE.SphereGeometry(0.195, 20, 14, 0, TAU, 0, Math.PI * 0.42), hairDark);
+  crownHair.scale.set(0.95, 0.85, 0.98); crownHair.position.set(0, 0.065, 0.01); head.add(crownHair);
+  const backHair = new THREE.Mesh(new THREE.CylinderGeometry(0.175, 0.145, 0.18, 16, 1, false, -1.2, 2.4), hairSide);
+  backHair.position.set(0, 0.02, 0.035); head.add(backHair);
+
+  // Sopracciglia e tratti visibili se ruota di 3/4
+  [-0.068, 0.068].forEach(x => {
+    const brow = new THREE.Mesh(new THREE.BoxGeometry(0.062, 0.018, 0.02), hairDark);
+    brow.position.set(x, 0.045, -0.185); head.add(brow);
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.02, 8, 8), new THREE.MeshBasicMaterial({ color: 0x16161a }));
+    eye.position.set(x, 0.005, -0.185); head.add(eye);
+  });
+
+  body.add(head);
+  root.add(body);
+  return { root, body, head, armR, foreR };
+}
+
+const vannacci = makeVannacci();
+vannacci.root.position.set(-1.35, 0, 4.55);
+vannacci.root.rotation.y = -0.24; // guarda in avanti verso la scrivania e l'imputato
+scene.add(vannacci.root);
+
+/* ------------------------------------------------------ Imputati 3D animati */
+const witnessGroup = new THREE.Group();
+scene.add(witnessGroup);
+let curWitness = null;
+
+function disposeGroup(grp) {
+  while (grp.children.length) {
+    const o = grp.children.pop();
+    o.traverse?.(n => {
+      n.geometry?.dispose();
+      if (Array.isArray(n.material)) n.material.forEach(m => m.dispose());
+      else n.material?.dispose();
+    });
+  }
+}
+
+function buildWitness(c) {
+  disposeGroup(witnessGroup);
+  const g = new THREE.Group();
+  const coatMat = new THREE.MeshStandardMaterial({ color: c.coat, roughness: 0.72 });
+  const skinMat = new THREE.MeshStandardMaterial({ color: c.skin, roughness: 0.80 });
+  const hairMat = new THREE.MeshStandardMaterial({ color: c.hair, roughness: 0.88 });
+  const shirtMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.65 });
+  const pantsMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.82 });
+  const shoeMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.6 });
+
+  // Gambe animate
+  const legL = new THREE.Group(), legR = new THREE.Group();
+  [[-0.17, legL], [0.17, legR]].forEach(([x, leg]) => {
+    leg.position.set(x, 0.96, 0);
+    const p = new THREE.Mesh(new THREE.CylinderGeometry(0.125, 0.105, 0.86, 12), pantsMat);
+    p.position.y = -0.42; p.castShadow = true; leg.add(p);
+    const sh = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.13, 0.34), shoeMat);
+    sh.position.set(0, -0.89, 0.05); sh.castShadow = true; leg.add(sh);
+    g.add(leg);
+  });
+
+  // Torso + camicia + giacca
+  const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.29, 0.88, 16), coatMat);
+  torso.scale.set(1.18, 1, 0.72); torso.position.y = 1.40; torso.castShadow = true; g.add(torso);
+  const shirt = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.62, 0.08), shirtMat);
+  shirt.position.set(0, 1.48, 0.20); g.add(shirt);
+
+  // Braccia + eventuale oggetto buffo in mano
+  const armL = new THREE.Group(), armR = new THREE.Group();
+  armL.position.set(-0.42, 1.76, 0);
+  armR.position.set(0.42, 1.76, 0);
+  [armL, armR].forEach(arm => {
+    const sl = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.082, 0.64, 12), coatMat);
+    sl.position.y = -0.31; sl.castShadow = true; arm.add(sl);
+    const hd = new THREE.Mesh(new THREE.SphereGeometry(0.085, 10, 8), skinMat);
+    hd.position.y = -0.66; arm.add(hd);
+    g.add(arm);
+  });
+
+  if (c.prop === 'phone') {
+    const ph = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.20, 0.025),
+      new THREE.MeshBasicMaterial({ color: 0x7dd3fc }));
+    ph.position.set(0, -0.68, 0.08); armR.add(ph);
+  } else if (c.prop === 'pizza') {
+    const pbox = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.06, 0.44),
+      new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.8 }));
+    pbox.position.set(-0.04, -0.62, 0.24); armR.add(pbox);
+  } else if (c.prop === 'drill') {
+    const dr = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.14, 0.34),
+      new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.5 }));
+    dr.position.set(0, -0.64, 0.16); armR.add(dr);
+  } else if (c.prop === 'box') {
+    const tin = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.14, 14),
+      new THREE.MeshStandardMaterial({ color: 0x2563eb, metalness: 0.4, roughness: 0.4 }));
+    tin.position.set(-0.04, -0.62, 0.22); armL.add(tin);
+  }
+
+  // Testa espressiva
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.105, 0.16, 12), skinMat);
+  neck.position.y = 1.90; g.add(neck);
+  const head = new THREE.Group();
+  head.position.y = 2.15;
+  const skull = new THREE.Mesh(new THREE.SphereGeometry(0.24, 22, 18), skinMat);
+  skull.scale.set(0.92, 1.06, 0.94); skull.castShadow = true; head.add(skull);
+  [-1, 1].forEach(side => {
+    const ear = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 8), skinMat);
+    ear.position.set(side * 0.22, -0.01, 0); head.add(ear);
+  });
+  const cap = new THREE.Mesh(new THREE.SphereGeometry(0.255, 20, 14, 0, TAU, 0, Math.PI * 0.56), hairMat);
+  cap.position.y = 0.03; head.add(cap);
+
+  const eyeMat = new THREE.MeshBasicMaterial({ color: 0x111827 });
+  [-0.08, 0.08].forEach(x => {
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.03, 10, 8), eyeMat);
+    eye.position.set(x, 0.03, 0.215); head.add(eye);
+    const brow = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.018, 0.02), hairMat);
+    brow.position.set(x, 0.08, 0.215); head.add(brow);
+  });
+  const mouth = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.028, 0.025), new THREE.MeshBasicMaterial({ color: 0x4c1d24 }));
+  mouth.position.set(0, -0.09, 0.22); head.add(mouth);
+
+  g.add(head);
+  witnessGroup.add(g);
+  return { g, legL, legR, armL, armR, head, mouth };
+}
+
+/* ----------------------------------------------------------- Particelle esito */
+const sparks = [];
+const sparkGeo = new THREE.SphereGeometry(0.06, 8, 8);
+function burst(x, y, z, colorHex, count) {
+  for (let i = 0; i < count; i++) {
+    const m = new THREE.Mesh(sparkGeo, new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 1 }));
+    m.position.set(x, y, z);
+    scene.add(m);
+    const a = rand(0, TAU), sp = rand(1.2, 4.2);
+    sparks.push({ m, vx: Math.cos(a) * sp, vy: rand(0.8, 3.6), vz: Math.sin(a) * sp, t: 0, life: rand(0.5, 0.9) });
+  }
+}
+
+/* -------------------------------------------------------------- Stato di gioco */
+let order = [], round = 0, yes = 0, no = 0;
+let phase = 'idle'; // 'idle' | 'entering' | 'waiting' | 'exiting'
+let exitDir = 0, gavelAnim = 0, shakeT = 0, speakT = 0;
+const wPos = { x: 0.45, y: 0, z: -6.5, tx: 0.45, ty: 0, tz: 0.2 };
+
+function shuffleCases() {
+  return [...CASES.keys()].sort(() => Math.random() - 0.5).slice(0, 6);
+}
+
+function setButtonsEnabled(on) {
+  $('keep').disabled = !on;
+  $('send').disabled = !on;
+}
+
+function showCase() {
+  const c = CASES[order[round]];
+  $('round-pill').textContent = `DOSSIER ${round + 1} / 6`;
+  $('case-number').textContent = String(round + 1).padStart(2, '0');
+  $('person-name').textContent = c.name;
+  $('person-story').textContent = c.story;
+  $('person-card').style.opacity = '1';
+  $('person-card').style.transform = 'translateX(-50%) scale(1)';
+
+  curWitness = buildWitness(c);
+  wPos.x = 0.25; wPos.y = 0; wPos.z = -7.2;
+  wPos.tx = 0.42; wPos.ty = 0; wPos.tz = 0.35;
+  witnessGroup.position.set(wPos.x, wPos.y, wPos.z);
+  witnessGroup.rotation.set(0, 0, 0);
+  witnessGroup.scale.setScalar(1);
+
+  phase = 'entering';
+  speakT = 2.6;
+  setButtonsEnabled(true);
+}
+
+function begin() {
+  Sfx.ensure();
+  order = shuffleCases();
+  round = 0; yes = 0; no = 0;
+  $('intro').hidden = true;
+  $('finish').hidden = true;
+  showCase();
+}
+window.begin = begin;
+
+function decide(send) {
+  if (phase === 'idle' || phase === 'exiting' || !$('intro').hidden || !$('finish').hidden) return;
+  phase = 'exiting';
+  exitDir = send ? 1 : -1;
+  setButtonsEnabled(false);
+
+  if (send) yes++; else no++;
+
+  // Martelletto + scossa + particelle
+  gavelAnim = 1.0;
+  shakeT = 0.22;
+  Sfx.gavel();
+  Sfx.verdict(send);
+  burst(0.38, 1.5, 3.72, send ? 0xfb7185 : 0x7dd3fc, 16);
+
+  if (send) {
+    wPos.tx = 5.6; wPos.ty = 2.2; wPos.tz = -5.6; // verso portale esilio a destra
+  } else {
+    wPos.tx = -5.6; wPos.ty = 2.5; wPos.tz = -5.6; // verso portale celeste a sinistra
+  }
+
+  $('person-card').style.opacity = '0.35';
+  $('person-card').style.transform = 'translateX(-50%) scale(0.96)';
+
+  const t = $('toast');
+  t.className = 'toast show ' + (send ? 'exile' : 'stay');
+  t.textContent = send ? '🔥 REMIGRATO all’Isola delle Idee!' : '🕊️ GRAZIATO: resta nel Regno!';
+  setTimeout(() => t.classList.remove('show'), 950);
+
+  setTimeout(() => {
+    round++;
+    if (round < 6) showCase();
+    else finish();
+  }, 850);
+}
+
+function finish() {
+  phase = 'idle';
+  $('round-pill').textContent = 'UDIENZA CONCLUSA';
+  $('fin-no').textContent = no;
+  $('fin-yes').textContent = yes;
+  $('finish-title').textContent = yes > no
+    ? 'Il cosmo ha scelto: rotta verso l’Isola!'
+    : no > yes
+      ? 'Clemenza celeste su quasi tutti.'
+      : 'Giustizia perfettamente bilanciata.';
+  $('finish-copy').textContent = `Hai lasciato in Paradiso ${no} cittadini immaginari e ne hai remigrati ${yes} sull’Isola delle Idee Scomode.`;
+  $('finish').hidden = false;
+}
+
+/* -------------------------------------------------------------- Resize & Loop */
+function resize() {
+  camera.aspect = innerWidth / innerHeight;
+  const portrait = camera.aspect < 1.0;
+  camera.fov = portrait ? 58 : 44;
+  camera.position.set(0, portrait ? 3.35 : 3.05, portrait ? 9.8 : 8.6);
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  vannacci.root.position.x = portrait ? -0.95 : -1.35;
+}
+addEventListener('resize', resize);
+resize();
+
+const clock = new THREE.Clock();
+let elapsed = 0;
+
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(0.05, clock.getDelta());
+  elapsed += dt;
+
+  // Stelle e portali cosmici
+  stars.rotation.y = elapsed * 0.012;
+  heavenPortal.rotation.z = elapsed * 0.35;
+  exilePortal.rotation.z = -elapsed * 0.65;
+  eInner.rotation.z = elapsed * 1.1;
+  heavenLight.intensity = 2.1 + Math.sin(elapsed * 2.2) * 0.3;
+  exileLight.intensity = 2.3 + Math.sin(elapsed * 3.1) * 0.35;
+  sBeam.rotation.z = Math.sin(elapsed * 1.4) * 0.08 + (exitDir * 0.16);
+
+  // Movimento & animazione imputato
+  if (curWitness) {
+    if (phase === 'entering') {
+      wPos.x = damp(wPos.x, wPos.tx, 3.6, dt);
+      wPos.y = damp(wPos.y, wPos.ty, 4.0, dt);
+      wPos.z = damp(wPos.z, wPos.tz, 3.4, dt);
+      const dist = Math.hypot(wPos.tx - wPos.x, wPos.tz - wPos.z);
+      const walk = dist > 0.12 ? Math.sin(elapsed * 11) : 0;
+      curWitness.legL.rotation.x = walk * 0.45;
+      curWitness.legR.rotation.x = -walk * 0.45;
+      curWitness.armL.rotation.x = -walk * 0.35;
+      curWitness.armR.rotation.x = walk * 0.35;
+      if (dist <= 0.12) phase = 'waiting';
+    } else if (phase === 'waiting') {
+      wPos.y = Math.sin(elapsed * 2.2) * 0.025;
+      curWitness.legL.rotation.x = damp(curWitness.legL.rotation.x, 0, 10, dt);
+      curWitness.legR.rotation.x = damp(curWitness.legR.rotation.x, 0, 10, dt);
+      curWitness.head.rotation.y = Math.sin(elapsed * 1.4) * 0.14;
+      if (speakT > 0) {
+        speakT -= dt;
+        curWitness.mouth.scale.y = 0.6 + Math.abs(Math.sin(elapsed * 15)) * 1.4;
+        curWitness.armL.rotation.x = -0.35 + Math.sin(elapsed * 5) * 0.18;
+      } else {
+        curWitness.mouth.scale.y = damp(curWitness.mouth.scale.y, 0.5, 10, dt);
+        curWitness.armL.rotation.x = damp(curWitness.armL.rotation.x, 0, 8, dt);
+      }
+    } else if (phase === 'exiting') {
+      wPos.x = damp(wPos.x, wPos.tx, 4.2, dt);
+      wPos.y = damp(wPos.y, wPos.ty, 3.8, dt);
+      wPos.z = damp(wPos.z, wPos.tz, 4.2, dt);
+      witnessGroup.scale.setScalar(damp(witnessGroup.scale.x, 0.24, 4.0, dt));
+      if (exitDir > 0) {
+        witnessGroup.rotation.y += dt * 7.5;
+        witnessGroup.rotation.z += dt * 3.5;
+      } else {
+        witnessGroup.rotation.y = damp(witnessGroup.rotation.y, -0.45, 6, dt);
+        curWitness.armR.rotation.z = -2.4; // saluto riconoscente verso la luce
+      }
+    }
+    witnessGroup.position.set(wPos.x, wPos.y, wPos.z);
+  }
+
+  // Vannacci: respiro, sguardo e colpo di martelletto
+  vannacci.body.position.y = Math.sin(elapsed * 1.8) * 0.012;
+  vannacci.head.rotation.y = damp(vannacci.head.rotation.y, Math.sin(elapsed * 0.7) * 0.08 + (phase === 'exiting' ? -exitDir * 0.25 : 0), 7, dt);
+  if (gavelAnim > 0) {
+    gavelAnim = Math.max(0, gavelAnim - dt * 2.8);
+    const swing = gavelAnim > 0.65
+      ? -0.75 * ((1 - gavelAnim) / 0.35)
+      : -0.75 + 1.05 * (1 - gavelAnim / 0.65);
+    vannacci.foreR.rotation.x = swing;
+    vannacci.armR.rotation.x = -0.28 + swing * 0.35;
+  } else {
+    vannacci.foreR.rotation.x = damp(vannacci.foreR.rotation.x, 0, 12, dt);
+    vannacci.armR.rotation.x = damp(vannacci.armR.rotation.x, -0.28, 10, dt);
+  }
+
+  // Particelle
+  for (let i = sparks.length - 1; i >= 0; i--) {
+    const sp = sparks[i];
+    sp.t += dt;
+    const p = sp.t / sp.life;
+    sp.m.position.x += sp.vx * dt;
+    sp.m.position.y += sp.vy * dt;
+    sp.m.position.z += sp.vz * dt;
+    sp.vy -= 5.2 * dt;
+    sp.m.material.opacity = 1 - p;
+    sp.m.scale.setScalar(1 - p * 0.6);
+    if (p >= 1) {
+      scene.remove(sp.m); sp.m.material.dispose(); sparks.splice(i, 1);
+    }
+  }
+
+  // Micro-scossa della camera al colpo di martelletto
+  const baseZ = camera.aspect < 1.0 ? 9.8 : 8.6;
+  const baseY = camera.aspect < 1.0 ? 3.35 : 3.05;
+  if (shakeT > 0) {
+    shakeT -= dt;
+    camera.position.x = rand(-0.08, 0.08);
+    camera.position.y = baseY + rand(-0.06, 0.06);
+  } else {
+    camera.position.x = damp(camera.position.x, 0, 10, dt);
+    camera.position.y = damp(camera.position.y, baseY, 10, dt);
+    camera.position.z = baseZ;
+  }
+  camera.lookAt(0, 1.85, -2.5);
+
+  renderer.render(scene, camera);
+}
+animate();
+
+/* ------------------------------------------------------------------- Eventi */
+$('start').addEventListener('click', begin);
+$('again').addEventListener('click', begin);
+$('send').addEventListener('click', () => decide(true));
+$('keep').addEventListener('click', () => decide(false));
+$('help').addEventListener('click', () => $('rules').hidden = false);
+$('rules-close').addEventListener('click', () => $('rules').hidden = true);
+$('sound').addEventListener('click', () => {
+  Sfx.ensure();
+  $('sound').textContent = Sfx.toggle() ? '🔇' : '🔊';
+});
+
+addEventListener('keydown', e => {
+  const k = e.key.toLowerCase();
+  if (k === 'r') decide(true);
+  if (k === 'n') decide(false);
+  if (k === 'm') { Sfx.ensure(); $('sound').textContent = Sfx.toggle() ? '🔇' : '🔊'; }
+  if (k === 'enter' && (!$('intro').hidden || !$('finish').hidden)) begin();
+  if (e.key === 'Escape' && !$('rules').hidden) $('rules').hidden = true;
+});
+})();
 </script>
 </body>
 </html>
