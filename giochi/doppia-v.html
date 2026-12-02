@@ -1296,11 +1296,13 @@ function updateStudent(s, dt, t) {
 
 function updateVera(dt, t) {
   let mx = 0, mz = 0;
-  if (keys['a'] || keys['arrowleft']) mx -= 1;
-  if (keys['d'] || keys['arrowright']) mx += 1;
+  // la camera guarda verso +z, quindi lo schermo "destra" è -x nel mondo:
+  // gli input orizzontali vanno invertiti perché il movimento segua lo schermo
+  if (keys['a'] || keys['arrowleft']) mx += 1;
+  if (keys['d'] || keys['arrowright']) mx -= 1;
   if (keys['w'] || keys['arrowup']) mz += 1;
   if (keys['s'] || keys['arrowdown']) mz -= 1;
-  mx += stickVec.x; mz -= stickVec.y;
+  mx -= stickVec.x; mz -= stickVec.y;
   let len = Math.hypot(mx, mz);
   if (len > 1) { mx /= len; mz /= len; len = 1; }
 
