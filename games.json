@@ -30,12 +30,24 @@
     "id": "chi-remigrare",
     "titolo": "Chi remigrare?",
     "file": "giochi/chi-remigrare.html",
-    "descrizione": "Una parodia decisionale: scegli quali seccature immaginarie spedire sull’Isola delle Idee Scomode.",
+    "descrizione": "REMIGRIAMO I NERI!",
     "durata": "2 min",
     "icona": "🧭",
     "categoria": "Satira",
     "tech": "Vanilla JS",
     "novita": true,
     "inEvidenza": false
-  }
+  },
+  {
+  "id": "disegno-tecnico",
+  "titolo": "Tavola Mortale",
+  "file": "giochi/tavola-mortale.html",
+  "descrizione": "Devi fare quello schifo di disegno mentra Monia Secchi ti osserva.",
+  "durata": "2 min",
+  "icona": "📐",
+  "categoria": "Boh",
+  "tech": "Boh",
+  "novita": true,
+  "inEvidenza": false
+  }  
 ]
