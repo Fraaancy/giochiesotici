@@ -39,15 +39,15 @@
     "inEvidenza": false
   },
   {
-  "id": "disegno-tecnico",
-  "titolo": "Tavola Mortale",
-  "file": "giochi/tavola-mortale.html",
-  "descrizione": "Devi fare quello schifo di disegno mentra Monia Secchi ti osserva.",
-  "durata": "2 min",
-  "icona": "📐",
-  "categoria": "Boh",
-  "tech": "Boh",
-  "novita": true,
-  "inEvidenza": false
+    "id": "disegno-tecnico",
+    "titolo": "Tavola Mortale",
+    "file": "giochi/tavola-mortale.html",
+    "descrizione": "Devi fare quello schifo di disegno mentra Monia Secchi ti osserva.",
+    "durata": "2 min",
+    "icona": "📐",
+    "categoria": "Boh",
+    "tech": "Boh",
+    "novita": true,
+    "inEvidenza": false
   }  
 ]
