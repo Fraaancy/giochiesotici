@@ -1,0 +1,931 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080d1a">
+<title>Tavola Mortale — Disegno Tecnico con la Prof. Monia</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230f8a88'/><text x='50' y='69' font-size='56' text-anchor='middle'>📐</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#f8fafc; --muted:#9fb0cc; --panel:rgba(10,16,32,.72);
+  --line:rgba(255,255,255,.16); --teal:#14b8a6; --pink:#ec4899;
+  --bad:#f43f5e; --ok:#10b981; --warn:#f59e0b;
+  --disp:'Space Grotesk',system-ui,sans-serif;
+  --body:'Plus Jakarta Sans',system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#080d1a;color:var(--ink);font-family:var(--body);
+  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid #7dd3fc;outline-offset:2px}
+
+#scene3d{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:1}
+.red-flash{position:fixed;inset:0;z-index:4;pointer-events:none;opacity:0;
+  background:radial-gradient(circle at 50% 40%,rgba(244,63,94,.12),rgba(225,29,72,.52));
+  transition:opacity .15s}
+.red-flash.on{opacity:1}
+
+/* HUD superiore compatto */
+.hud{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;
+  padding:clamp(10px,1.8vh,16px) clamp(12px,2.4vw,24px);pointer-events:none}
+.hud[hidden]{display:none}
+.chips{display:flex;gap:8px;align-items:center;pointer-events:auto}
+.chip{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:7px 12px;text-align:center;min-width:64px;
+  backdrop-filter:blur(14px) saturate(160%);-webkit-backdrop-filter:blur(14px) saturate(160%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 10px 26px rgba(0,0,0,.4)}
+.chip small{display:block;font-size:.58rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:800}
+.chip strong{font-family:var(--disp);font-size:1.05rem;line-height:1.15}
+.chip.timer.low strong{color:#fda4af;animation:pulse .6s infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+.icon-btn{width:38px;height:38px;border-radius:13px;background:var(--panel);border:1px solid var(--line);display:grid;place-items:center;
+  backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 8px 20px rgba(0,0,0,.35)}
+.icon-btn:hover{background:rgba(36,50,82,.85)}
+
+/* Banco & Foglio F4 in primo piano in basso */
+.desk-area{position:fixed;left:0;right:0;bottom:clamp(14px,2.8vh,28px);z-index:8;display:flex;flex-direction:column;align-items:center;gap:10px;
+  padding:0 12px;pointer-events:none}
+.desk-area[hidden]{display:none}
+
+.sheet-status{pointer-events:auto;display:flex;align-items:center;gap:14px;padding:8px 16px;border-radius:999px;
+  background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(16px) saturate(160%);-webkit-backdrop-filter:blur(16px) saturate(160%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 10px 28px rgba(0,0,0,.45)}
+.bar-group{display:flex;align-items:center;gap:7px;font-size:.72rem;font-weight:700;color:#e2e8f0}
+.mini-bar{width:84px;height:8px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden}
+.mini-fill{height:100%;width:100%;border-radius:999px;transition:width .1s linear}
+.fill-int{background:linear-gradient(90deg,#f43f5e,#f59e0b 45%,#10b981)}
+.fill-prog{background:linear-gradient(90deg,#38bdf8,#14b8a6);width:0%}
+
+.sheet-wrap{
+  pointer-events:auto;position:relative;
+  width:min(490px,92vw);aspect-ratio:640/410;max-height:47vh;
+  background:linear-gradient(175deg,#fbfaf6,#f0ece1);
+  border-radius:10px;
+  border:1px solid rgba(255,255,255,.7);
+  box-shadow:
+    0 24px 55px rgba(0,0,0,.62),
+    0 4px 0 #d6cfc0,
+    inset 0 0 0 14px #f5f2e9,
+    inset 0 0 0 15px rgba(59,130,246,.22);
+  overflow:hidden;
+  touch-action:none;
+}
+/* Scotch agli angoli del foglio da disegno */
+.tape{position:absolute;width:44px;height:14px;background:rgba(253,230,138,.65);box-shadow:0 1px 3px rgba(0,0,0,.15);pointer-events:none;z-index:2}
+.tape.tl{top:4px;left:-10px;transform:rotate(-35deg)}
+.tape.tr{top:4px;right:-10px;transform:rotate(35deg)}
+.tape.bl{bottom:4px;left:-10px;transform:rotate(35deg)}
+.tape.br{bottom:4px;right:-10px;transform:rotate(-35deg)}
+
+.sheet-badge{position:absolute;left:18px;bottom:14px;z-index:2;pointer-events:none;
+  font-family:var(--disp);font-size:.66rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  color:#475569;background:rgba(255,255,255,.75);padding:3px 8px;border-radius:6px;border:1px solid #cbd5e1}
+
+#pad{position:relative;z-index:1;width:100%;height:100%;display:block;cursor:crosshair;touch-action:none}
+
+/* Banner & Overlays */
+.banner{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%) scale(.92);opacity:0;z-index:15;pointer-events:none;
+  padding:12px 26px;border-radius:999px;font-family:var(--disp);font-weight:800;font-size:clamp(1.1rem,3vw,1.65rem);
+  border:1px solid rgba(255,255,255,.35);box-shadow:0 18px 46px rgba(0,0,0,.6);
+  transition:opacity .24s,transform .28s cubic-bezier(.34,1.56,.64,1);white-space:nowrap}
+.banner.ok{background:linear-gradient(135deg,#059669,#14b8a6);color:#fff}
+.banner.bad{background:linear-gradient(135deg,#e11d48,#f97316);color:#fff}
+.banner.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+
+.veil{position:fixed;inset:0;z-index:25;display:grid;place-items:center;padding:18px;
+  background:radial-gradient(ellipse at 50% 25%,rgba(20,55,62,.52),rgba(5,9,20,.9));backdrop-filter:blur(12px)}
+.veil[hidden]{display:none}
+.card{width:min(560px,100%);max-height:92vh;overflow:auto;border-radius:28px;padding:clamp(22px,4vw,38px);text-align:center;
+  background:linear-gradient(155deg,rgba(18,28,50,.92),rgba(8,13,26,.97));border:1px solid rgba(255,255,255,.18);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 30px 90px rgba(0,0,0,.72)}
+.kicker{font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;font-weight:800;color:#5eead4}
+.card h1{font-family:var(--disp);font-size:clamp(1.75rem,4.8vw,2.6rem);line-height:1.06;margin:8px 0 8px}
+.card h1 .grad{background:linear-gradient(120deg,#5eead4,#f472b6 55%,#fbbf24);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.card h2{font-family:var(--disp);font-size:clamp(1.45rem,4vw,2.15rem);margin:6px 0 10px}
+.card p{color:#d1d9ec;font-size:.94rem;line-height:1.55;margin:10px 0}
+.tags{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:14px 0}
+.tag{font-size:.72rem;font-weight:700;color:#e2e8f0;background:rgba(255,255,255,.08);border:1px solid var(--line);padding:5px 11px;border-radius:999px}
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0 8px}
+.stat{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:16px;padding:12px 8px}
+.stat small{display:block;font-size:.58rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:800}
+.stat strong{font-family:var(--disp);font-size:1.35rem}
+.btn{border:1px solid rgba(255,255,255,.32);border-radius:999px;padding:14px 32px;font-family:var(--disp);font-weight:700;font-size:1rem;
+  background:linear-gradient(135deg,#0d9488,#6366f1);color:#fff;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 14px 34px rgba(13,148,136,.38);
+  transition:transform .2s cubic-bezier(.34,1.56,.64,1),filter .16s;margin-top:12px}
+.btn:hover{transform:translateY(-2px) scale(1.02);filter:brightness(1.08)}
+.btn:active{transform:scale(.96)}
+
+@media(max-width:600px){
+  .chip{min-width:52px;padding:5px 9px}
+  .mini-bar{width:64px}
+  .sheet-status{gap:10px;padding:6px 12px}
+  .sheet-wrap{max-height:43vh}
+}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<canvas id="scene3d" aria-label="Aula di disegno tecnico 3D con la Prof. Monia"></canvas>
+<div id="red-flash" class="red-flash"></div>
+
+<div id="hud" class="hud" hidden>
+  <div class="chips">
+    <div class="chip"><small>Tavola</small><strong id="hud-lvl">1/5</strong></div>
+    <div class="chip"><small>Punti</small><strong id="hud-score">0</strong></div>
+  </div>
+  <div class="chips">
+    <div class="chip timer" id="chip-timer"><small>Tempo</small><strong id="hud-time">26s</strong></div>
+    <button id="btn-sound" class="icon-btn" type="button" aria-label="Audio">🔊</button>
+  </div>
+</div>
+
+<div id="desk-area" class="desk-area" hidden>
+  <div class="sheet-status">
+    <div class="bar-group">
+      <span>Integrità</span>
+      <div class="mini-bar"><div id="fill-int" class="mini-fill fill-int"></div></div>
+    </div>
+    <div class="bar-group">
+      <span>Tracciato <b id="pct-txt">0%</b></span>
+      <div class="mini-bar"><div id="fill-prog" class="mini-fill fill-prog"></div></div>
+    </div>
+  </div>
+  <div class="sheet-wrap">
+    <i class="tape tl"></i><i class="tape tr"></i><i class="tape bl"></i><i class="tape br"></i>
+    <canvas id="pad"></canvas>
+    <div class="sheet-badge" id="sheet-badge">TAVOLA 01 • FABRIANO F4</div>
+  </div>
+</div>
+
+<div id="banner" class="banner ok">TAVOLA APPROVATA! 10/10</div>
+
+<div id="intro" class="veil">
+  <div class="card">
+    <div class="kicker">Squid Game Scolastico • Disegno Tecnico</div>
+    <h1>TAVOLA <span class="grad">MORTALE</span></h1>
+    <p>La <b>Prof. Monia</b> ha disegnato una figura geometrica alla lavagna.
+    Ricalca perfettamente il tracciato blu sul tuo <b>foglio F4</b> usando il mouse o il dito prima che scada il tempo.</p>
+    <div class="tags">
+      <span class="tag">📐 5 Tavole tecniche</span>
+      <span class="tag">✏️ Ricalca dentro i bordi</span>
+      <span class="tag">🚨 Se sbagli: 2 e fuori!</span>
+    </div>
+    <p style="font-size:.84rem;color:var(--muted)">Puoi sollevare la matita per disegnare i diversi lati, ma se sbavi fuori dal corridoio il foglio si rovina e la Prof ti elimina!</p>
+    <button id="btn-play" class="btn" type="button">✏️ Inizia la verifica</button>
+  </div>
+</div>
+
+<div id="over" class="veil" hidden>
+  <div class="card">
+    <div class="kicker" id="over-kicker" style="color:#fda4af">Allarme rosso in aula!</div>
+    <h2 id="over-title">ELIMINATO! 2 in Disegno</h2>
+    <p id="over-copy">La Prof. Monia ha visto il tuo foglio storto e ha attivato la squadretta laser.</p>
+    <div class="stat-grid">
+      <div class="stat"><small>Tavola</small><strong id="over-lvl">1/5</strong></div>
+      <div class="stat"><small>Punti</small><strong id="over-score">0</strong></div>
+      <div class="stat"><small>Record</small><strong id="over-best">0</strong></div>
+    </div>
+    <button id="btn-again" class="btn" type="button">↻ Nuova tavola</button>
+  </div>
+</div>
+
+<script src="../assets/three.min.js"></script>
+<script>
+(function () {
+'use strict';
+
+if (!window.THREE) {
+  document.getElementById('intro').innerHTML = '<div class="card"><h2>Ops!</h2><p>Impossibile caricare three.js.</p></div>';
+  return;
+}
+
+const $ = id => document.getElementById(id);
+const TAU = Math.PI * 2;
+const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+const lerp = (a, b, t) => a + (b - a) * t;
+const damp = (cur, tgt, l, dt) => lerp(cur, tgt, 1 - Math.exp(-l * dt));
+
+/* ------------------------------------------------------------------- Audio */
+const Sfx = (function () {
+  let ctx = null, master = null, muted = false, lastTick = 0;
+  function ensure() {
+    if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    try { ctx = new AC(); } catch (e) { return; }
+    master = ctx.createGain(); master.gain.value = muted ? 0 : 0.65; master.connect(ctx.destination);
+  }
+  function tone(f, dur, type, vol, when) {
+    if (!ctx || muted) return;
+    const t = ctx.currentTime + (when || 0);
+    const o = ctx.createOscillator(); o.type = type || 'sine';
+    o.frequency.setValueAtTime(f, t);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.exponentialRampToValueAtTime(vol || 0.12, t + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g).connect(master); o.start(t); o.stop(t + dur + 0.02);
+  }
+  return {
+    ensure,
+    toggle() { muted = !muted; if (master) master.gain.value = muted ? 0 : 0.65; return muted; },
+    scratch() {
+      if (!ctx || muted) return;
+      const now = ctx.currentTime;
+      if (now - lastTick < 0.055) return;
+      lastTick = now;
+      tone(1200 + Math.random() * 450, 0.035, 'triangle', 0.035);
+    },
+    err() {
+      if (!ctx || muted) return;
+      const now = ctx.currentTime;
+      if (now - lastTick < 0.12) return;
+      lastTick = now;
+      tone(165, 0.11, 'sawtooth', 0.09);
+    },
+    win() {
+      ensure();
+      [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.28, 'triangle', 0.14, i * 0.07));
+    },
+    eliminate() {
+      ensure();
+      tone(580, 0.18, 'sawtooth', 0.18, 0);
+      tone(220, 0.45, 'sawtooth', 0.22, 0.14);
+      tone(110, 0.55, 'square', 0.15, 0.22);
+    }
+  };
+})();
+
+/* ----------------------------------------------------- Definizione 5 Tavole */
+function polyCircle(cx, cy, r, sides, startAng) {
+  const pts = [];
+  for (let i = 0; i <= sides; i++) {
+    const a = startAng + (i / sides) * TAU;
+    pts.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]);
+  }
+  return pts;
+}
+
+function buildLevels() {
+  const cx = 320, cy = 205;
+  // 1. Triangolo equilatero
+  const tri = polyCircle(cx, cy + 20, 142, 3, -Math.PI / 2);
+
+  // 2. Esagono inscritto
+  const hex = polyCircle(cx, cy, 136, 6, 0);
+
+  // 3. Stella a 5 punte (Dalgona!)
+  const star = [];
+  for (let i = 0; i <= 10; i++) {
+    const a = -Math.PI / 2 + (i / 10) * TAU;
+    const r = i % 2 === 0 ? 148 : 62;
+    star.push([cx + Math.cos(a) * r, cy + 8 + Math.sin(a) * r]);
+  }
+
+  // 4. Cubo Isometrico 3D
+  const cubeOuter = polyCircle(cx, cy, 138, 6, -Math.PI / 2);
+  const cubeY1 = [[cx, cy], cubeOuter[3]];
+  const cubeY2 = [[cx, cy], cubeOuter[5]];
+  const cubeY3 = [[cx, cy], cubeOuter[1]];
+
+  // 5. L'Ombrello del Compasso
+  const dome = [];
+  for (let i = 0; i <= 26; i++) {
+    const a = Math.PI + (i / 26) * Math.PI;
+    dome.push([cx + Math.cos(a) * 136, (cy - 10) + Math.sin(a) * 132]);
+  }
+  const scallops = [];
+  const archW = (136 * 2) / 4;
+  for (let s = 0; s < 4; s++) {
+    const acx = (cx - 136) + archW * (s + 0.5);
+    for (let i = 0; i <= 10; i++) {
+      const a = Math.PI + (i / 10) * Math.PI;
+      scallops.push([acx + Math.cos(a) * (archW / 2), (cy - 10) + Math.sin(a) * 20]);
+    }
+  }
+  const stem = [[cx, cy - 10], [cx, cy + 120]];
+  for (let i = 1; i <= 14; i++) {
+    const a = Math.PI - (i / 14) * Math.PI;
+    stem.push([cx + 24 + Math.cos(a) * 24, (cy + 120) + Math.sin(a) * 24]);
+  }
+
+  return [
+    {
+      name: 'Triangolo Equilatero',
+      time: 26, tol: 20, target: 0.92,
+      paths: [tri],
+      guides: [{ type: 'circle', x: cx, y: cy + 20, r: 142 }, { type: 'cross', x: cx, y: cy + 20 }]
+    },
+    {
+      name: 'Esagono Inscritto',
+      time: 32, tol: 18, target: 0.93,
+      paths: [hex],
+      guides: [{ type: 'circle', x: cx, y: cy, r: 136 }, { type: 'cross', x: cx, y: cy }]
+    },
+    {
+      name: 'Stella Tecnica 5 Punte',
+      time: 36, tol: 17, target: 0.93,
+      paths: [star],
+      guides: [{ type: 'circle', x: cx, y: cy + 8, r: 148 }, { type: 'circle', x: cx, y: cy + 8, r: 62 }]
+    },
+    {
+      name: 'Cubo Isometrico 30°',
+      time: 42, tol: 16, target: 0.92,
+      paths: [cubeOuter, cubeY1, cubeY2, cubeY3],
+      guides: [{ type: 'circle', x: cx, y: cy, r: 138 }]
+    },
+    {
+      name: 'Ombrello del Compasso',
+      time: 48, tol: 15, target: 0.91,
+      paths: [dome, scallops, stem],
+      guides: [{ type: 'cross', x: cx, y: cy - 10 }]
+    }
+  ];
+}
+const LEVELS = buildLevels();
+
+/* ----------------------------------------------------------- Three.js Aula */
+const canvas3d = $('scene3d');
+const renderer = new THREE.WebGLRenderer({ canvas: canvas3d, antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+renderer.setSize(innerWidth, innerHeight);
+if (THREE.sRGBEncoding) renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0b1222);
+scene.fog = new THREE.FogExp2(0x0b1222, 0.025);
+
+const camera = new THREE.PerspectiveCamera(46, innerWidth / innerHeight, 0.1, 80);
+camera.position.set(0, 2.25, 4.9);
+camera.lookAt(0, 1.55, -2.5);
+
+scene.add(new THREE.HemisphereLight(0xdbeafe, 0x1e1b2e, 0.72));
+scene.add(new THREE.AmbientLight(0xffffff, 0.25));
+
+const keyLight = new THREE.DirectionalLight(0xfff1d6, 1.4);
+keyLight.position.set(4.5, 7.5, 4.5);
+keyLight.castShadow = true;
+keyLight.shadow.mapSize.set(1024, 1024);
+scene.add(keyLight);
+
+const alarmLight = new THREE.PointLight(0xf43f5e, 0, 16, 1.5);
+alarmLight.position.set(0, 4.2, -1.5);
+scene.add(alarmLight);
+
+// Aula: pavimento, pareti, finestre a destra
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(24, 24),
+  new THREE.MeshStandardMaterial({ color: 0x293042, roughness: 0.75 }));
+floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+
+const backWall = new THREE.Mesh(new THREE.PlaneGeometry(24, 10),
+  new THREE.MeshStandardMaterial({ color: 0xc8c2b4, roughness: 0.92 }));
+backWall.position.set(0, 5, -4.4); backWall.receiveShadow = true; scene.add(backWall);
+
+// Finestre luminose sulla destra
+[-1.2, 2.2].forEach(z => {
+  const win = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.8),
+    new THREE.MeshBasicMaterial({ color: 0xdbeafe }));
+  win.rotation.y = -Math.PI / 2; win.position.set(6.8, 3.2, z); scene.add(win);
+});
+
+// Lavagna verde con il disegno tecnico della tavola corrente!
+const boardCanvas = document.createElement('canvas');
+boardCanvas.width = 1024; boardCanvas.height = 460;
+const boardCtx = boardCanvas.getContext('2d');
+const boardTex = new THREE.CanvasTexture(boardCanvas);
+if (THREE.sRGBEncoding) boardTex.encoding = THREE.sRGBEncoding;
+
+const woodMat = new THREE.MeshStandardMaterial({ color: 0x6b472b, roughness: 0.75 });
+const boardFrame = new THREE.Mesh(new THREE.BoxGeometry(6.9, 3.2, 0.14), woodMat);
+boardFrame.position.set(0, 2.75, -4.32); scene.add(boardFrame);
+const boardMesh = new THREE.Mesh(new THREE.PlaneGeometry(6.5, 2.85),
+  new THREE.MeshStandardMaterial({ map: boardTex, roughness: 0.85 }));
+boardMesh.position.set(0, 2.75, -4.23); scene.add(boardMesh);
+
+function drawChalkBoard(lvlIdx) {
+  const lvl = LEVELS[lvlIdx];
+  const g = boardCtx;
+  g.fillStyle = '#1b382f'; g.fillRect(0, 0, 1024, 460);
+  for (let i = 0; i < 1800; i++) {
+    g.fillStyle = 'rgba(255,255,255,' + (Math.random() * 0.035) + ')';
+    g.fillRect(Math.random() * 1024, Math.random() * 460, 3, 2);
+  }
+  g.fillStyle = 'rgba(255,255,255,0.88)';
+  g.font = '800 38px "Space Grotesk", sans-serif';
+  g.fillText('TAVOLA 0' + (lvlIdx + 1) + ' — ' + lvl.name.toUpperCase(), 54, 68);
+  g.fillStyle = 'rgba(167,243,208,0.8)';
+  g.font = '600 24px "Plus Jakarta Sans", sans-serif';
+  g.fillText('Ricalca con precisione assoluta. Nessuna sbavatura!', 54, 106);
+
+  // Disegno in gessetto centrato a destra/centro
+  g.save();
+  g.translate(420, 95);
+  g.scale(0.85, 0.85);
+  g.strokeStyle = 'rgba(248,250,252,0.92)';
+  g.lineWidth = 6;
+  g.lineJoin = 'round'; g.lineCap = 'round';
+  lvl.paths.forEach(p => {
+    g.beginPath();
+    p.forEach(([x, y], i) => (i === 0 ? g.moveTo(x, y) : g.lineTo(x, y)));
+    g.stroke();
+  });
+  g.restore();
+  boardTex.needsUpdate = true;
+}
+
+// Banco scolastico dell'utente in basso in 3D (sotto il foglio canvas)
+const playerDesk = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.25, 2.4),
+  new THREE.MeshStandardMaterial({ color: 0xb08252, roughness: 0.72 }));
+playerDesk.position.set(0, 0.3, 2.3); playerDesk.receiveShadow = true; scene.add(playerDesk);
+
+/* ------------------------------------------- Prof. Monia 3D (dalla foto!) */
+function makeMonia() {
+  const root = new THREE.Group();
+  const skinMat = new THREE.MeshStandardMaterial({ color: 0xdfb18e, roughness: 0.76 });
+  // Maglietta ottanio/petrolio della foto + bordino verde acqua chiaro + canottiera nera sotto
+  const tealMat = new THREE.MeshStandardMaterial({ color: 0x0e8b88, roughness: 0.86 });
+  const trimMat = new THREE.MeshStandardMaterial({ color: 0x6ad0cc, roughness: 0.78 });
+  const underMat = new THREE.MeshStandardMaterial({ color: 0x161922, roughness: 0.9 });
+  const pantsMat = new THREE.MeshStandardMaterial({ color: 0x1f2533, roughness: 0.88 });
+  const hairMat = new THREE.MeshStandardMaterial({ color: 0x3b281f, roughness: 0.65, metalness: 0.06 });
+  const pinkBand = new THREE.MeshStandardMaterial({ color: 0xec4899, roughness: 0.6 });
+  const silverMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.85, roughness: 0.2 });
+
+  // Gambe
+  [-0.12, 0.12].forEach(x => {
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.072, 0.96, 12), pantsMat);
+    leg.position.set(x, 0.48, 0); leg.castShadow = true; root.add(leg);
+  });
+
+  // Torso maglietta ottanio + scollo arrotondato con bordino e canottiera scura
+  const upper = new THREE.Group();
+  upper.position.y = 0.96;
+  const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.20, 0.68, 18), tealMat);
+  torso.scale.set(1.22, 1, 0.72); torso.position.y = 0.34; torso.castShadow = true; upper.add(torso);
+
+  // Canottiera nera allo scollo + bordino ottanio chiaro
+  const neckTank = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.14, 0.12, 14), underMat);
+  neckTank.position.set(0, 0.65, 0.03); upper.add(neckTank);
+  const collarTrim = new THREE.Mesh(new THREE.TorusGeometry(0.135, 0.018, 8, 22), trimMat);
+  collarTrim.rotation.x = Math.PI / 2.3; collarTrim.position.set(0, 0.63, 0.055); upper.add(collarTrim);
+
+  // Braccio sinistro (orologio d'argento sul polso sinistro come in foto!)
+  const armL = new THREE.Group();
+  armL.position.set(0.29, 0.62, 0); // +x è sinistra dello spettatore? Attenzione: Monia guarda +z (verso di noi), quindi la SUA sinistra è +x!
+  const slL = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.068, 0.22, 12), tealMat);
+  slL.position.y = -0.09; slL.castShadow = true; armL.add(slL);
+  const trimL = new THREE.Mesh(new THREE.TorusGeometry(0.068, 0.01, 6, 14), trimMat);
+  trimL.rotation.x = Math.PI / 2; trimL.position.y = -0.19; armL.add(trimL);
+  const bareL = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.042, 0.34, 12), skinMat);
+  bareL.position.y = -0.35; bareL.castShadow = true; armL.add(bareL);
+  // Orologio d'argento
+  const watch = new THREE.Mesh(new THREE.CylinderGeometry(0.050, 0.050, 0.035, 12), silverMat);
+  watch.position.y = -0.46; armL.add(watch);
+  const handL = new THREE.Mesh(new THREE.SphereGeometry(0.054, 10, 8), skinMat);
+  handL.position.y = -0.54; armL.add(handL);
+  upper.add(armL);
+
+  // Braccio destro (braccialetto rosa/fucsia al polso destro + squadretta gialla!)
+  const armR = new THREE.Group();
+  armR.position.set(-0.29, 0.62, 0); // la SUA destra è -x quando guarda verso +z
+  const slR = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.068, 0.22, 12), tealMat);
+  slR.position.y = -0.09; slR.castShadow = true; armR.add(slR);
+  const trimR = new THREE.Mesh(new THREE.TorusGeometry(0.068, 0.01, 6, 14), trimMat);
+  trimR.rotation.x = Math.PI / 2; trimR.position.y = -0.19; armR.add(trimR);
+  const bareR = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.042, 0.34, 12), skinMat);
+  bareR.position.y = -0.35; bareR.castShadow = true; armR.add(bareR);
+  // Braccialetto rosa fucsia
+  const bracelet = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.048, 0.04, 12), pinkBand);
+  bracelet.position.y = -0.46; armR.add(bracelet);
+  const handR = new THREE.Mesh(new THREE.SphereGeometry(0.054, 10, 8), skinMat);
+  handR.position.y = -0.54; armR.add(handR);
+
+  // Squadretta tecnica gialla in mano
+  const ruler = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.56, 0.16),
+    new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.4, transparent: true, opacity: 0.9 }));
+  ruler.position.set(0, -0.56, 0.26); ruler.rotation.x = Math.PI / 2.2;
+  armR.add(ruler);
+  upper.add(armR);
+
+  // Collo & Testa
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.072, 0.13, 12), skinMat);
+  neck.position.y = 0.72; upper.add(neck);
+
+  const head = new THREE.Group();
+  head.position.y = 0.90;
+  const skull = new THREE.Mesh(new THREE.SphereGeometry(0.168, 24, 20), skinMat);
+  skull.scale.set(0.92, 1.08, 0.95); skull.castShadow = true; head.add(skull);
+
+  // Capelli castani lunghi alle spalle con riga leggermente laterale come nella foto
+  const hairTop = new THREE.Mesh(new THREE.SphereGeometry(0.184, 22, 16, 0, TAU, 0, Math.PI * 0.48), hairMat);
+  hairTop.position.set(0, 0.025, -0.01); hairTop.rotation.z = 0.08; hairTop.castShadow = true; head.add(hairTop);
+  const hairBack = new THREE.Mesh(new THREE.CylinderGeometry(0.175, 0.21, 0.48, 16, 1, false, Math.PI * 0.42, Math.PI * 1.16), hairMat);
+  hairBack.position.set(0, -0.14, -0.02); hairBack.castShadow = true; head.add(hairBack);
+  [-1, 1].forEach(side => {
+    const strand = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.038, 0.38, 10), hairMat);
+    strand.position.set(side * 0.155, -0.14, 0.04); strand.rotation.z = side * -0.10; strand.castShadow = true; head.add(strand);
+  });
+
+  // Viso (occhi, sopracciglia animate, sorriso)
+  const eyeMat = new THREE.MeshBasicMaterial({ color: 0x1e1614 });
+  const brows = [];
+  [-0.058, 0.058].forEach(x => {
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.020, 10, 8), eyeMat);
+    eye.position.set(x, 0.02, 0.152); head.add(eye);
+    const brow = new THREE.Mesh(new THREE.BoxGeometry(0.046, 0.011, 0.015), hairMat);
+    brow.position.set(x, 0.056, 0.152); head.add(brow);
+    brows.push(brow);
+  });
+  const nose = new THREE.Mesh(new THREE.ConeGeometry(0.016, 0.045, 8), skinMat);
+  nose.rotation.x = Math.PI / 2; nose.position.set(0, -0.015, 0.16); head.add(nose);
+  const smile = new THREE.Mesh(new THREE.TorusGeometry(0.036, 0.009, 6, 12, Math.PI),
+    new THREE.MeshBasicMaterial({ color: 0xfef2f2 }));
+  smile.rotation.z = Math.PI; smile.position.set(0, -0.06, 0.153); head.add(smile);
+
+  upper.add(head);
+  root.add(upper);
+  return { root, upper, head, armL, armR, brows, smile };
+}
+
+const monia = makeMonia();
+monia.root.position.set(-1.55, 0, -2.55);
+monia.root.rotation.y = 0.22;
+scene.add(monia.root);
+
+// Raggio laser rosso dalla squadretta per l'eliminazione!
+const laserMat = new THREE.MeshBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: 0 });
+const laserBeam = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.12, 6, 10), laserMat);
+laserBeam.rotation.x = Math.PI / 2;
+scene.add(laserBeam);
+
+/* ----------------------------------------------------- Logica Foglio F4 2D */
+const pad = $('pad');
+const ctx = pad.getContext('2d');
+const LW = 640, LH = 410;
+
+let state = 'intro'; // 'intro' | 'play' | 'clear' | 'over'
+let lvlIdx = 0, score = 0, best = 0;
+try { best = parseInt(localStorage.getItem('ge_monia_best') || '0', 10) || 0; } catch (e) {}
+
+let timeLeft = 26, integrity = 100;
+let checkpoints = [], strokes = [];
+let drawing = false, lastPt = null, laserAnim = 0;
+
+function sampleCheckpoints(lvl) {
+  const pts = [];
+  lvl.paths.forEach(poly => {
+    for (let i = 0; i < poly.length - 1; i++) {
+      const [x1, y1] = poly[i], [x2, y2] = poly[i + 1];
+      const dist = Math.hypot(x2 - x1, y2 - y1);
+      const steps = Math.max(1, Math.round(dist / 7));
+      for (let s = 0; s <= steps; s++) {
+        pts.push({ x: lerp(x1, x2, s / steps), y: lerp(y1, y2, s / steps), done: false });
+      }
+    }
+  });
+  return pts;
+}
+
+function distToSeg(px, py, x1, y1, x2, y2) {
+  const vx = x2 - x1, vy = y2 - y1;
+  const wx = px - x1, wy = py - y1;
+  const c1 = vx * wx + vy * wy;
+  if (c1 <= 0) return Math.hypot(px - x1, py - y1);
+  const c2 = vx * vx + vy * vy;
+  if (c2 <= c1) return Math.hypot(px - x2, py - y2);
+  const b = c1 / c2;
+  return Math.hypot(px - (x1 + b * vx), py - (y1 + b * vy));
+}
+
+function minDistToLevel(px, py, lvl) {
+  let bestD = 1e9;
+  for (const poly of lvl.paths) {
+    for (let i = 0; i < poly.length - 1; i++) {
+      const d = distToSeg(px, py, poly[i][0], poly[i][1], poly[i + 1][0], poly[i + 1][1]);
+      if (d < bestD) bestD = d;
+    }
+  }
+  return bestD;
+}
+
+function resizePad() {
+  const rect = pad.getBoundingClientRect();
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  pad.width = Math.max(1, Math.round(rect.width * dpr));
+  pad.height = Math.max(1, Math.round(rect.height * dpr));
+}
+
+function toLogical(e) {
+  const r = pad.getBoundingClientRect();
+  return [((e.clientX - r.left) / r.width) * LW, ((e.clientY - r.top) / r.height) * LH];
+}
+
+function processMove(x, y) {
+  if (!lastPt) { lastPt = [x, y]; return; }
+  const lvl = LEVELS[lvlIdx];
+  const dist = Math.hypot(x - lastPt[0], y - lastPt[1]);
+  const steps = Math.max(1, Math.ceil(dist / 4));
+  let hadErr = false, hadGood = false;
+
+  for (let s = 1; s <= steps; s++) {
+    const sx = lerp(lastPt[0], x, s / steps);
+    const sy = lerp(lastPt[1], y, s / steps);
+    const d = minDistToLevel(sx, sy, lvl);
+    const ok = d <= lvl.tol;
+    strokes.push({ x1: lastPt[0], y1: lastPt[1], x2: sx, y2: sy, ok });
+    lastPt = [sx, sy];
+
+    if (ok) {
+      hadGood = true;
+      for (let i = 0; i < checkpoints.length; i++) {
+        const cp = checkpoints[i];
+        if (!cp.done && Math.hypot(cp.x - sx, cp.y - sy) <= lvl.tol + 6) cp.done = true;
+      }
+    } else {
+      hadErr = true;
+      const pen = clamp((d - lvl.tol) * 0.42, 0.9, 9.5);
+      integrity = Math.max(0, integrity - pen);
+    }
+  }
+
+  if (hadErr) {
+    Sfx.err();
+    $('red-flash').classList.add('on');
+    setTimeout(() => $('red-flash').classList.remove('on'), 130);
+    if (integrity <= 0) eliminate('Troppi errori fuori riga! La Prof ha perso la pazienza.');
+  } else if (hadGood) {
+    Sfx.scratch();
+  }
+
+  const doneN = checkpoints.filter(c => c.done).length;
+  const pct = doneN / checkpoints.length;
+  updateHudBars(pct);
+  if (state === 'play' && pct >= lvl.target) passLevel();
+}
+
+function updateHudBars(pct) {
+  $('fill-int').style.width = integrity + '%';
+  $('fill-prog').style.width = Math.min(100, Math.round((pct / LEVELS[lvlIdx].target) * 100)) + '%';
+  $('pct-txt').textContent = Math.min(100, Math.round((pct / LEVELS[lvlIdx].target) * 100)) + '%';
+}
+
+function renderPad() {
+  const W = pad.width, H = pad.height;
+  ctx.save();
+  ctx.clearRect(0, 0, W, H);
+  ctx.scale(W / LW, H / LH);
+
+  // Griglia leggera da disegno tecnico
+  ctx.strokeStyle = 'rgba(148,163,184,0.16)';
+  ctx.lineWidth = 1;
+  for (let gx = 24; gx < LW; gx += 24) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, LH); ctx.stroke(); }
+  for (let gy = 24; gy < LH; gy += 24) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(LW, gy); ctx.stroke(); }
+
+  const lvl = LEVELS[lvlIdx];
+  // Linee di costruzione sottili
+  ctx.strokeStyle = 'rgba(56,189,248,0.28)';
+  ctx.lineWidth = 1.2;
+  ctx.setLineDash([5, 5]);
+  lvl.guides.forEach(gd => {
+    ctx.beginPath();
+    if (gd.type === 'circle') ctx.arc(gd.x, gd.y, gd.r, 0, TAU);
+    else { ctx.moveTo(gd.x - 165, gd.y); ctx.lineTo(gd.x + 165, gd.y); ctx.moveTo(gd.x, gd.y - 165); ctx.lineTo(gd.x, gd.y + 165); }
+    ctx.stroke();
+  });
+  ctx.setLineDash([]);
+
+  // Corridoio di tolleranza blu tenue
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.strokeStyle = 'rgba(20,184,166,0.16)';
+  ctx.lineWidth = lvl.tol * 2;
+  lvl.paths.forEach(p => {
+    ctx.beginPath();
+    p.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
+    ctx.stroke();
+  });
+
+  // Traccia guida tratteggiata principale
+  ctx.strokeStyle = '#334155';
+  ctx.lineWidth = 2.4;
+  ctx.setLineDash([8, 6]);
+  lvl.paths.forEach(p => {
+    ctx.beginPath();
+    p.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
+    ctx.stroke();
+  });
+  ctx.setLineDash([]);
+
+  // Punti di avanzamento completati (luce turchese/verde)
+  ctx.fillStyle = 'rgba(16,185,129,0.55)';
+  for (let i = 0; i < checkpoints.length; i += 2) {
+    const cp = checkpoints[i];
+    if (cp.done) { ctx.beginPath(); ctx.arc(cp.x, cp.y, 4.2, 0, TAU); ctx.fill(); }
+  }
+
+  // Tratto della matita dell'utente
+  ctx.lineWidth = 4.2;
+  for (let i = 0; i < strokes.length; i++) {
+    const st = strokes[i];
+    ctx.strokeStyle = st.ok ? '#0f172a' : '#e11d48';
+    ctx.beginPath(); ctx.moveTo(st.x1, st.y1); ctx.lineTo(st.x2, st.y2); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+/* ----------------------------------------------------------- Flow di gioco */
+function loadLevel(i) {
+  lvlIdx = i;
+  const lvl = LEVELS[lvlIdx];
+  timeLeft = lvl.time;
+  integrity = 100;
+  strokes = [];
+  drawing = false; lastPt = null;
+  checkpoints = sampleCheckpoints(lvl);
+
+  $('hud-lvl').textContent = (lvlIdx + 1) + '/' + LEVELS.length;
+  $('sheet-badge').textContent = 'TAVOLA 0' + (lvlIdx + 1) + ' • ' + lvl.name.toUpperCase();
+  $('hud-time').textContent = Math.ceil(timeLeft) + 's';
+  $('chip-timer').classList.remove('low');
+  updateHudBars(0);
+  drawChalkBoard(lvlIdx);
+  resizePad();
+  renderPad();
+}
+
+function startGame() {
+  Sfx.ensure();
+  state = 'play';
+  score = 0;
+  laserAnim = 0;
+  $('hud-score').textContent = '0';
+  $('intro').hidden = true;
+  $('over').hidden = true;
+  $('hud').hidden = false;
+  $('desk-area').hidden = false;
+  $('red-flash').classList.remove('on');
+  loadLevel(0);
+}
+window.startGame = startGame;
+
+function passLevel() {
+  state = 'clear';
+  drawing = false;
+  Sfx.win();
+  const bonus = Math.round(150 + timeLeft * 14 + integrity * 2);
+  score += bonus;
+  $('hud-score').textContent = score;
+  const b = $('banner');
+  b.className = 'banner ok show';
+  b.textContent = lvlIdx === LEVELS.length - 1 ? 'DIPLOMA SQUID-TECNICO! +' + bonus : 'TAVOLA APPROVATA! +' + bonus;
+
+  setTimeout(() => {
+    b.classList.remove('show');
+    if (lvlIdx < LEVELS.length - 1) {
+      state = 'play';
+      loadLevel(lvlIdx + 1);
+    } else {
+      victory();
+    }
+  }, 1550);
+}
+
+function victory() {
+  state = 'over';
+  if (score > best) { best = score; try { localStorage.setItem('ge_monia_best', String(best)); } catch (e) {} }
+  $('over-kicker').style.color = '#6ee7b7';
+  $('over-kicker').textContent = 'SOPRAVVISSUTO ALL’ORA DI DISEGNO!';
+  $('over-title').textContent = '10 e Lode dalla Prof. Monia!';
+  $('over-copy').textContent = 'Hai tracciato tutte e 5 le tavole tecniche senza far arrabbiare la Prof!';
+  $('over-lvl').textContent = '5/5';
+  $('over-score').textContent = score;
+  $('over-best').textContent = best;
+  $('hud').hidden = true;
+  $('desk-area').hidden = true;
+  $('over').hidden = false;
+}
+
+function eliminate(reason) {
+  if (state !== 'play') return;
+  state = 'over';
+  drawing = false;
+  laserAnim = 1.0;
+  Sfx.eliminate();
+  $('red-flash').classList.add('on');
+  if (score > best) { best = score; try { localStorage.setItem('ge_monia_best', String(best)); } catch (e) {} }
+
+  const b = $('banner');
+  b.className = 'banner bad show';
+  b.textContent = '🚨 ELIMINATO!';
+
+  setTimeout(() => {
+    b.classList.remove('show');
+    $('red-flash').classList.remove('on');
+    $('over-kicker').style.color = '#fda4af';
+    $('over-kicker').textContent = 'Allarme rosso in aula!';
+    $('over-title').textContent = 'ELIMINATO! 2 in Disegno';
+    $('over-copy').textContent = reason;
+    $('over-lvl').textContent = (lvlIdx + 1) + '/5';
+    $('over-score').textContent = score;
+    $('over-best').textContent = best;
+    $('hud').hidden = true;
+    $('desk-area').hidden = true;
+    $('over').hidden = false;
+  }, 1150);
+}
+
+/* ----------------------------------------------------------- Pointer Pad */
+pad.addEventListener('pointerdown', e => {
+  if (state !== 'play') return;
+  Sfx.ensure();
+  pad.setPointerCapture(e.pointerId);
+  drawing = true;
+  lastPt = toLogical(e);
+  processMove(lastPt[0], lastPt[1]);
+  renderPad();
+});
+pad.addEventListener('pointermove', e => {
+  if (!drawing || state !== 'play') return;
+  const [x, y] = toLogical(e);
+  processMove(x, y);
+  renderPad();
+});
+const stopDraw = () => { drawing = false; lastPt = null; };
+pad.addEventListener('pointerup', stopDraw);
+pad.addEventListener('pointercancel', stopDraw);
+
+/* ----------------------------------------------------------- Loop 3D + Timer */
+function resize() {
+  camera.aspect = innerWidth / innerHeight;
+  camera.fov = camera.aspect < 1 ? 58 : 46;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  monia.root.position.x = camera.aspect < 1 ? -1.15 : -1.55;
+  resizePad();
+  if (state === 'play') renderPad();
+}
+addEventListener('resize', resize);
+
+const clock = new THREE.Clock();
+let elapsed = 0;
+
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(0.05, clock.getDelta());
+  elapsed += dt;
+
+  if (state === 'play') {
+    timeLeft = Math.max(0, timeLeft - dt);
+    $('hud-time').textContent = Math.ceil(timeLeft) + 's';
+    $('chip-timer').classList.toggle('low', timeLeft <= 7);
+    if (timeLeft <= 0) eliminate('Tempo scaduto! La Prof. Monia ha ritirato il foglio.');
+  }
+
+  // Animazione Prof. Monia (controllo rigoroso + sorriso/cipiglio)
+  const tense = state === 'play' && (integrity < 55 || timeLeft < 8);
+  monia.upper.position.y = 0.96 + Math.sin(elapsed * (tense ? 4.5 : 1.8)) * 0.015;
+  monia.head.rotation.y = damp(monia.head.rotation.y, Math.sin(elapsed * 0.9) * 0.22 + (drawing ? 0.14 : 0), 6, dt);
+  monia.head.rotation.x = damp(monia.head.rotation.x, tense ? 0.12 : 0.04, 6, dt);
+  monia.armR.rotation.x = damp(monia.armR.rotation.x, laserAnim > 0 ? -1.45 : (tense ? -0.65 + Math.sin(elapsed * 12) * 0.18 : -0.25), 10, dt);
+  monia.armL.rotation.z = damp(monia.armL.rotation.z, state === 'clear' ? 1.8 : 0.12, 8, dt);
+
+  monia.brows[0].rotation.z = damp(monia.brows[0].rotation.z, (tense || laserAnim > 0) ? -0.26 : 0.04, 10, dt);
+  monia.brows[1].rotation.z = damp(monia.brows[1].rotation.z, (tense || laserAnim > 0) ? 0.26 : -0.04, 10, dt);
+
+  // Luce allarme & raggio squadretta laser
+  if (laserAnim > 0) {
+    laserAnim = Math.max(0, laserAnim - dt * 0.9);
+    alarmLight.intensity = 4.5;
+    laserMat.opacity = 0.85 * laserAnim;
+    laserBeam.position.set(monia.root.position.x + 0.4, 1.35, 0.2);
+    laserBeam.lookAt(0, 0.4, 2.3);
+  } else {
+    alarmLight.intensity = tense ? (1.2 + Math.sin(elapsed * 10) * 1.1) : 0;
+    laserMat.opacity = 0;
+  }
+
+  renderer.render(scene, camera);
+}
+
+drawChalkBoard(0);
+resize();
+animate();
+
+$('btn-play').addEventListener('click', startGame);
+$('btn-again').addEventListener('click', startGame);
+$('btn-sound').addEventListener('click', () => {
+  Sfx.ensure();
+  $('btn-sound').textContent = Sfx.toggle() ? '🔇' : '🔊';
+});
+})();
+</script>
+</body>
+</html>
