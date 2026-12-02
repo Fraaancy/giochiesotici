@@ -70,105 +70,83 @@
       padding: 0 clamp(16px, 4vw, 40px);
     }
 
-    /* Top Navigation */
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 30;
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      background: rgba(7, 9, 19, 0.78);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .topbar-inner {
+    /* Floating search — liquid glass */
+    .search-dock {
+      position: relative;
+      z-index: 5;
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      padding: 14px 0;
-      flex-wrap: wrap;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      text-decoration: none;
-      color: var(--text);
-    }
-
-    .brand-logo {
-      width: 42px;
-      height: 42px;
-      border-radius: 14px;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      display: grid;
-      place-items: center;
-      font-size: 1.35rem;
-      box-shadow: 0 8px 24px rgba(99, 102, 241, 0.35);
-      flex-shrink: 0;
-    }
-
-    .brand-text strong {
-      display: block;
-      font-family: var(--disp);
-      font-size: 1.2rem;
-      letter-spacing: -0.02em;
-      line-height: 1.1;
-    }
-
-    .brand-text span {
-      font-size: 0.75rem;
-      color: var(--muted);
-      font-weight: 500;
-    }
-
-    .nav-actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex: 1;
-      justify-content: flex-end;
-      min-width: 240px;
+      justify-content: center;
+      padding: clamp(22px, 4vw, 42px) 0 0;
     }
 
     .search-box {
       position: relative;
-      flex: 1;
-      max-width: 320px;
+      width: min(100%, 620px);
+      isolation: isolate;
+      border-radius: 999px;
+      background:
+        linear-gradient(135deg, rgba(255,255,255,.15), rgba(255,255,255,.035) 48%, rgba(99,102,241,.11)),
+        rgba(18, 22, 42, .58);
+      border: 1px solid rgba(255,255,255,.22);
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,.24),
+        inset 0 -1px 0 rgba(255,255,255,.04),
+        0 16px 42px rgba(0,0,0,.28),
+        0 0 40px rgba(99,102,241,.12);
+      backdrop-filter: blur(24px) saturate(165%);
+      -webkit-backdrop-filter: blur(24px) saturate(165%);
+      transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+    }
+
+    .search-box::before {
+      content: "";
+      position: absolute;
+      inset: 1px 18% auto 18%;
+      height: 1px;
+      border-radius: 50%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,.72), transparent);
+      opacity: .75;
+      pointer-events: none;
+    }
+
+    .search-box:focus-within {
+      transform: translateY(-1px);
+      border-color: rgba(165,180,252,.62);
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,.28),
+        0 18px 48px rgba(0,0,0,.34),
+        0 0 0 4px rgba(99,102,241,.14),
+        0 0 38px rgba(99,102,241,.2);
     }
 
     .search-box svg {
       position: absolute;
-      left: 14px;
+      left: 22px;
       top: 50%;
       transform: translateY(-50%);
-      width: 16px;
-      height: 16px;
-      color: var(--muted);
+      width: 19px;
+      height: 19px;
+      color: #c7d2fe;
+      filter: drop-shadow(0 0 8px rgba(165,180,252,.55));
       pointer-events: none;
     }
 
     .search-box input {
+      display: block;
       width: 100%;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid var(--border);
+      min-height: 58px;
+      background: transparent;
+      border: 0;
       color: var(--text);
       font: inherit;
-      font-size: 0.9rem;
-      padding: 10px 14px 10px 40px;
-      border-radius: 14px;
-      transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+      font-size: 1rem;
+      padding: 14px 24px 14px 56px;
+      border-radius: inherit;
+      outline: none;
     }
 
-    .search-box input::placeholder { color: var(--muted); }
-    .search-box input:focus {
-      outline: none;
-      background: rgba(255, 255, 255, 0.08);
-      border-color: rgba(99, 102, 241, 0.65);
-      box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
-    }
+    .search-box input::placeholder { color: rgba(226,232,240,.68); }
+    .search-box input:focus { outline: none; }
 
     .btn-ghost {
       display: inline-flex;
@@ -834,8 +812,8 @@
     }
 
     @media (max-width: 600px) {
-      .topbar-inner { gap: 10px; }
-      .search-box { max-width: none; }
+      .search-dock { padding-top: 20px; }
+      .search-box input { min-height: 54px; font-size: 0.95rem; }
       .pbtn span.hide-sm { display: none; }
       #album { grid-template-columns: 1fr; }
     }
@@ -846,32 +824,17 @@
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="container topbar-inner">
-      <a class="brand" href="./">
-        <div class="brand-logo" aria-hidden="true">🕹️</div>
-        <div class="brand-text">
-          <strong>Giochini Esotici</strong>
-          <span>Arcade &amp; Minigiochi HTML5</span>
-        </div>
-      </a>
-
-      <div class="nav-actions">
+      <div class="search-dock">
         <label class="search-box" aria-label="Cerca un gioco">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
           </svg>
           <input id="search" type="search" placeholder="Cerca un giochino..." autocomplete="off">
         </label>
-        <button id="random-btn" class="btn-ghost" type="button" title="Avvia un gioco casuale">
-          <span>🎲</span>
-          <span>A caso</span>
-        </button>
       </div>
-    </div>
-  </header>
+    </header>
 
-  <main class="container">
+    <main class="container">
     <section class="hero">
       <div class="hero-copy">
         <div class="eyebrow">
@@ -1165,11 +1128,6 @@
       renderCatalog();
     });
 
-    $('random-btn').addEventListener('click', () => {
-      if (!games.length) return;
-      const g = games[Math.floor(Math.random() * games.length)];
-      openGame(g);
-    });
 
     $('pclose').addEventListener('click', closeGame);
     $('preload').addEventListener('click', () => {
