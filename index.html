@@ -167,7 +167,8 @@
     }
 
     .search-box:has(> lg-panel:not(:defined)),
-    .player-dock:has(> lg-panel:not(:defined)) {
+    .player-dock:has(> lg-panel:not(:defined)),
+    .dock-toggle:has(> lg-panel:not(:defined)) {
       background:
         linear-gradient(135deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.03)),
         var(--surface);
@@ -744,7 +745,7 @@
       margin-bottom: 6px;
     }
 
-    /* Fullscreen Game Player (niente barra in alto; barra flottante in basso stile iPhone) */
+    /* Fullscreen Game Player (niente barra in alto; solo freccetta + barra dal basso con titolo e Esci) */
     #player {
       position: fixed;
       inset: 0;
@@ -783,7 +784,7 @@
       display: block;
     }
 
-    /* Barra in basso separata dal pavimento dello schermo, arrotondata e in Liquid Glass */
+    /* Barra in basso a comparsa con freccetta separata dal pavimento dello schermo */
     .player-dock-wrap {
       position: fixed;
       left: 0;
@@ -792,109 +793,139 @@
       z-index: 60;
       display: flex;
       justify-content: center;
+      align-items: flex-end;
       padding: 0 16px;
       pointer-events: none;
     }
 
-    .player-dock {
-      --lg-tint: rgba(10, 14, 30, 0.42);
-      --lg-fallback: rgba(10, 14, 30, 0.74);
+    /* Piccola freccia Liquid Glass sempre raggiungibile ma discreta */
+    .dock-toggle {
+      --lg-tint: rgba(10, 14, 30, 0.34);
+      --lg-fallback: rgba(10, 14, 30, 0.68);
       pointer-events: auto;
       position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 48px;
+      height: 26px;
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      color: rgba(248, 250, 252, 0.92);
+      cursor: pointer;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.38),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.12),
+        0 8px 24px rgba(0, 0, 0, 0.45);
+      opacity: 0.78;
+      transform: translateY(0);
+      transition:
+        transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1),
+        opacity 0.2s ease;
+    }
+
+    .dock-toggle:hover,
+    .dock-toggle:focus-visible {
+      opacity: 1;
+      transform: translateY(-2px) scale(1.06);
+    }
+
+    .dock-toggle svg {
+      position: relative;
+      z-index: 2;
+      width: 16px;
+      height: 16px;
+      transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .player-dock-wrap.is-open .dock-toggle {
+      opacity: 1;
+      transform: translateY(-64px);
+    }
+
+    .player-dock-wrap.is-open .dock-toggle:hover {
+      transform: translateY(-66px) scale(1.06);
+    }
+
+    .player-dock-wrap.is-open .dock-toggle svg {
+      transform: rotate(180deg);
+    }
+
+    /* Barra flottante con soli titolo + Esci, staccata dal fondo e coi bordi arrotondati */
+    .player-dock {
+      --lg-tint: rgba(10, 14, 30, 0.44);
+      --lg-fallback: rgba(10, 14, 30, 0.76);
+      pointer-events: none;
+      position: absolute;
+      bottom: 0;
       display: flex;
       align-items: center;
-      gap: 14px;
-      max-width: min(100%, 620px);
-      padding: 8px 10px 8px 14px;
+      justify-content: space-between;
+      gap: 16px;
+      max-width: min(calc(100vw - 32px), 460px);
+      padding: 8px 9px 8px 18px;
       border-radius: 999px;
       background: transparent;
       box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.36),
+        inset 0 1px 0 rgba(255, 255, 255, 0.38),
         inset 0 -1px 0 rgba(255, 255, 255, 0.12),
-        0 18px 46px rgba(0, 0, 0, 0.56);
+        0 18px 46px rgba(0, 0, 0, 0.58);
+      opacity: 0;
+      transform: translateY(calc(100% + 28px)) scale(0.94);
+      transition:
+        transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1),
+        opacity 0.22s ease;
     }
 
-    .player-dock-info,
-    .player-dock-actions {
-      position: relative;
-      z-index: 2;
-      display: flex;
-      align-items: center;
-    }
-
-    .player-dock-info {
-      gap: 9px;
-      min-width: 0;
-      padding-right: 4px;
-    }
-
-    .player-dock-icon {
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.14);
-      border: 1px solid rgba(255, 255, 255, 0.24);
-      display: grid;
-      place-items: center;
-      font-size: 1.05rem;
-      flex-shrink: 0;
+    .player-dock-wrap.is-open .player-dock {
+      pointer-events: auto;
+      opacity: 1;
+      transform: translateY(0) scale(1);
     }
 
     .player-dock-title {
+      position: relative;
+      z-index: 2;
       font-family: var(--disp);
-      font-size: 0.95rem;
+      font-size: 0.96rem;
+      font-weight: 700;
       color: #fff;
       text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6);
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-      max-width: 210px;
+      max-width: 55vw;
     }
 
-    .player-dock-actions {
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
-    .dock-btn {
+    .dock-btn-exit {
+      position: relative;
+      z-index: 2;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
       height: 38px;
-      min-width: 38px;
-      padding: 0 11px;
+      padding: 0 16px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.11);
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      color: #f8fafc;
+      background: rgba(244, 63, 94, 0.38);
+      border: 1px solid rgba(253, 164, 175, 0.52);
+      color: #fff;
       font: inherit;
-      font-size: 0.85rem;
-      font-weight: 600;
+      font-size: 0.86rem;
+      font-weight: 700;
       cursor: pointer;
-      text-decoration: none;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      flex-shrink: 0;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32);
       transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.16s ease;
     }
 
-    .dock-btn:hover {
-      background: rgba(255, 255, 255, 0.20);
-      transform: scale(1.05);
-    }
-
-    .dock-btn:active { transform: scale(0.94); }
-
-    .dock-btn-exit {
-      padding: 0 16px;
-      background: rgba(244, 63, 94, 0.34);
-      border-color: rgba(253, 164, 175, 0.50);
-      color: #fff;
-      font-weight: 700;
-    }
-
     .dock-btn-exit:hover {
-      background: rgba(244, 63, 94, 0.56);
+      background: rgba(244, 63, 94, 0.58);
+      transform: scale(1.04);
     }
+
+    .dock-btn-exit:active { transform: scale(0.94); }
 
     @media (max-width: 900px) {
       .hero { grid-template-columns: 1fr; }
@@ -904,8 +935,6 @@
       .hero { padding-top: 86px; }
       .search-box input { min-height: 54px; font-size: 0.95rem; }
       #album { grid-template-columns: 1fr; }
-      .player-dock-title { display: none; }
-      .player-dock { gap: 8px; padding: 7px 9px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -974,19 +1003,18 @@
       <iframe id="frame" title="Gioco" allow="fullscreen;autoplay;gamepad" allowfullscreen sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-pointer-lock"></iframe>
     </div>
 
-    <div class="player-dock-wrap">
-      <div class="player-dock">
+    <div id="pdock-wrap" class="player-dock-wrap">
+      <button id="ptoggle" class="dock-toggle" type="button" aria-expanded="false" aria-controls="pdock" aria-label="Mostra barra di uscita">
         <lg-panel class="lg-layer" aria-hidden="true" radius="999" blur="1"></lg-panel>
-        <div class="player-dock-info">
-          <span id="picon" class="player-dock-icon" aria-hidden="true">🎮</span>
-          <strong id="ptitle" class="player-dock-title">Gioco</strong>
-        </div>
-        <div class="player-dock-actions">
-          <button id="preload" class="dock-btn" type="button" title="Riavvia il gioco" aria-label="Riavvia">🔄</button>
-          <button id="pfull" class="dock-btn" type="button" title="Schermo intero" aria-label="Schermo intero">⛶</button>
-          <a id="plink" class="dock-btn" target="_blank" rel="noopener" title="Apri in nuova scheda" aria-label="Apri da solo">↗</a>
-          <button id="pclose" class="dock-btn dock-btn-exit" type="button">✕ <span>Esci</span></button>
-        </div>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m18 15-6-6-6 6"/>
+        </svg>
+      </button>
+
+      <div id="pdock" class="player-dock">
+        <lg-panel class="lg-layer" aria-hidden="true" radius="999" blur="1"></lg-panel>
+        <strong id="ptitle" class="player-dock-title">Gioco</strong>
+        <button id="pclose" class="dock-btn-exit" type="button">✕ Esci</button>
       </div>
     </div>
   </div>
@@ -1008,7 +1036,6 @@
     let games = [];
     let playedSet = new Set(JSON.parse(localStorage.getItem(LS_PLAYED) || '[]'));
     let searchQuery = '';
-    let currentGame = null;
 
     /*
      * Engine ottico Liquid Glass (liquid-glass.js):
@@ -1277,30 +1304,33 @@
       } catch (_) { /* cross-origin game: leave its own layout alone */ }
     }
 
+    function setDockOpen(open) {
+      $('pdock-wrap').classList.toggle('is-open', open);
+      $('ptoggle').setAttribute('aria-expanded', open ? 'true' : 'false');
+      $('ptoggle').setAttribute('aria-label', open ? 'Nascondi barra di uscita' : 'Mostra barra di uscita');
+    }
+
     function openGame(g) {
       if (!g) return;
-      currentGame = g;
       playedSet.add(g.id);
       saveStorage();
       updateStats();
       renderCatalog();
 
-      $('picon').textContent = g.icona || '🎮';
       $('ptitle').textContent = g.titolo;
-      $('plink').href = g.file;
       $('frame').src = g.file;
       $('player').hidden = false;
-      syncFullButton();
+      setDockOpen(false);
       document.body.style.overflow = 'hidden';
       history.replaceState(null, '', '#' + encodeURIComponent(g.id));
-      $('pclose').focus();
+      $('ptoggle').focus();
     }
 
     function closeGame() {
+      setDockOpen(false);
       $('player').hidden = true;
       $('frame').src = 'about:blank';
       document.body.style.overflow = '';
-      currentGame = null;
       if (document.fullscreenElement) {
         document.exitFullscreen().catch(() => {});
       }
@@ -1418,29 +1448,14 @@
       renderCatalog();
     });
 
+    $('ptoggle').addEventListener('click', () => {
+      setDockOpen(!$('pdock-wrap').classList.contains('is-open'));
+    });
+
     $('pclose').addEventListener('click', closeGame);
-    $('preload').addEventListener('click', () => {
-      if (currentGame) $('frame').src = currentGame.file;
-    });
 
-    const syncFullButton = () => {
-      const isFull = Boolean(document.fullscreenElement);
-      $('pfull').title = isFull ? 'Esci da schermo intero' : 'Schermo intero';
-      $('pfull').textContent = isFull ? '🗗' : '⛶';
-    };
-
-    $('pfull').addEventListener('click', () => {
-      if (document.fullscreenElement) {
-        document.exitFullscreen().catch(() => {});
-      } else {
-        $('player').requestFullscreen?.().catch(() => {});
-      }
-    });
-
-    document.addEventListener('fullscreenchange', syncFullButton);
     $('frame').addEventListener('load', () => {
       makeFullBleed($('frame'));
-      $('frame').contentDocument?.addEventListener('fullscreenchange', syncFullButton);
     });
 
     addEventListener('keydown', e => {
