@@ -407,53 +407,12 @@
       border-radius: 999px;
     }
 
-    .pill-tech {
-      color: #a5b4fc;
-      background: rgba(99, 102, 241, 0.14);
-      border-color: rgba(129, 140, 248, 0.35);
-      font-weight: 700;
-    }
 
-    /* Filter Toolbar */
+    /* Catalog count */
     .toolbar {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      margin: 18px 0 22px;
-      flex-wrap: wrap;
-    }
-
-    .filter-pills {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .filter-btn {
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      font: inherit;
-      font-size: 0.86rem;
-      font-weight: 600;
-      padding: 8px 14px;
-      border-radius: 999px;
-      cursor: pointer;
-      transition: all 0.18s ease;
-    }
-
-    .filter-btn:hover {
-      color: var(--text);
-      background: rgba(255, 255, 255, 0.08);
-    }
-
-    .filter-btn.active {
-      color: #fff;
-      background: rgba(99, 102, 241, 0.24);
-      border-color: rgba(129, 140, 248, 0.6);
-      box-shadow: 0 0 0 1px rgba(129, 140, 248, 0.25);
+      justify-content: flex-end;
+      margin: 8px 0 18px;
     }
 
     .results-label {
@@ -505,6 +464,54 @@
     }
 
     .game-card:hover::before { opacity: 1; }
+
+    .card-preview {
+      position: absolute;
+      z-index: 4;
+      inset: 0;
+      overflow: hidden;
+      opacity: 0;
+      background: #080b16;
+      transition: opacity .4s ease;
+      pointer-events: none;
+    }
+
+    .card-preview iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 1280px;
+      height: 720px;
+      display: block;
+      border: 0;
+      pointer-events: none;
+      background: #080b16;
+      transform-origin: top left;
+    }
+
+    .card-preview-label {
+      position: absolute;
+      z-index: 1;
+      left: 14px;
+      bottom: 12px;
+      padding: 6px 10px;
+      border: 1px solid rgba(255,255,255,.18);
+      border-radius: 999px;
+      background: rgba(7,9,19,.62);
+      color: #fff;
+      font-size: .75rem;
+      font-weight: 700;
+      backdrop-filter: blur(10px);
+    }
+
+    .card-preview::after {
+      content: "";
+      position: absolute;
+      inset: 45% 0 0;
+      background: linear-gradient(transparent, rgba(7,9,19,.72));
+    }
+
+    .game-card.is-previewing .card-preview { opacity: 1; }
 
     .card-head {
       display: flex;
@@ -864,7 +871,6 @@
 
     <section aria-label="Catalogo giochi">
       <div class="toolbar">
-        <div id="filters" class="filter-pills" role="tablist" aria-label="Filtra per categoria"></div>
         <div id="results-label" class="results-label"></div>
       </div>
 
@@ -955,7 +961,6 @@
           </div>
           <div class="featured-footer">
             <div class="meta-pills">
-              ${feat.categoria ? `<span class="pill">${esc(feat.categoria)}</span>` : ''}
               ${feat.durata ? `<span class="pill">⏱ ${esc(feat.durata)}</span>` : ''}
               ${feat.difficolta ? `<span class="pill">🔥 ${esc(feat.difficolta)}</span>` : ''}
             </div>
@@ -966,27 +971,11 @@
         </article>`;
     }
 
-    function renderFilters() {
-      const cats = ['Tutti'];
-      games.forEach(g => {
-        if (g.categoria && !cats.includes(g.categoria)) cats.push(g.categoria);
-      });
-      if (favsSet.size > 0) cats.push('❤️ Preferiti');
-
-      $('filters').innerHTML = cats.map(c =>
-        `<button class="filter-btn${activeFilter === c ? ' active' : ''}" type="button" data-filter="${esc(c)}">${esc(c)}</button>`
-      ).join('');
-    }
-
     function getFilteredGames() {
       return games.filter(g => {
-        if (activeFilter === '❤️ Preferiti' && !favsSet.has(g.id)) return false;
-        if (activeFilter !== 'Tutti' && activeFilter !== '❤️ Preferiti' && g.categoria !== activeFilter) return false;
-        if (searchQuery) {
-          const hay = `${g.titolo} ${g.descrizione || ''} ${g.categoria || ''}`.toLowerCase();
-          if (!hay.includes(searchQuery)) return false;
-        }
-        return true;
+        if (!searchQuery) return true;
+        const hay = `${g.titolo} ${g.descrizione || ''}`.toLowerCase();
+        return hay.includes(searchQuery);
       });
     }
 
@@ -1005,7 +994,7 @@
         $('album').innerHTML = `
           <li class="empty-state">
             <strong>Nessun risultato</strong>
-            Prova a cambiare filtro o a cercare un altro titolo.
+            Prova a cercare un altro titolo.
           </li>`;
         return;
       }
@@ -1016,7 +1005,8 @@
         const isPlayed = playedSet.has(g.id);
 
         return `
-          <li class="game-card" style="--card-a:${a};--card-b:${b};--card-glow:${glow}">
+          <li class="game-card" data-game-id="${esc(g.id)}" style="--card-a:${a};--card-b:${b};--card-glow:${glow}">
+            <div class="card-preview" aria-hidden="true"></div>
             <div class="card-head">
               <div class="card-icon-wrap">${esc(g.icona || g.titolo[0])}</div>
               <div class="card-actions-top">
@@ -1037,10 +1027,6 @@
             </div>
 
             <div class="card-foot">
-              <div class="meta-pills">
-                ${g.categoria ? `<span class="pill">${esc(g.categoria)}</span>` : ''}
-                ${g.tech ? `<span class="pill pill-tech">${esc(g.tech)}</span>` : ''}
-              </div>
               <button class="play-card-btn" type="button" data-open-id="${esc(g.id)}">
                 <span>▶</span> Gioca
               </button>
@@ -1097,15 +1083,6 @@
         else favsSet.add(id);
         saveStorage();
         updateStats();
-        renderFilters();
-        renderCatalog();
-        return;
-      }
-
-      const filterBtn = e.target.closest('[data-filter]');
-      if (filterBtn) {
-        activeFilter = filterBtn.dataset.filter;
-        renderFilters();
         renderCatalog();
       }
     });
@@ -1117,6 +1094,94 @@
       const r = card.getBoundingClientRect();
       card.style.setProperty('--mx', `${e.clientX - r.left}px`);
       card.style.setProperty('--my', `${e.clientY - r.top}px`);
+    });
+
+    const previewTimers = new WeakMap();
+    const previewFrames = new WeakMap();
+    const hoveredCards = new WeakSet();
+    const PREVIEW_DELAY = 3000;
+
+    function stopPreview(card) {
+      clearTimeout(previewTimers.get(card));
+      previewTimers.delete(card);
+      card.classList.remove('is-previewing');
+      const frame = previewFrames.get(card);
+      if (frame) {
+        frame.src = 'about:blank';
+        frame.remove();
+        previewFrames.delete(card);
+      }
+    }
+
+    function fitPreview(card) {
+      const frame = previewFrames.get(card);
+      if (!frame) return;
+      const scale = card.clientWidth / 1280;
+      frame.style.transform = `scale(${scale})`;
+    }
+
+    addEventListener('resize', () => {
+      document.querySelectorAll('.game-card.is-previewing').forEach(fitPreview);
+    });
+
+    function schedulePreview(card, isStillActive) {
+      if (previewTimers.has(card) || previewFrames.has(card)) return;
+      const game = games.find(g => g.id === card.dataset.gameId);
+      if (!game || !game.file) return;
+      previewTimers.set(card, setTimeout(() => {
+        previewTimers.delete(card);
+        if (!isStillActive()) return;
+        const preview = card.querySelector('.card-preview');
+        if (!preview) return;
+        const frame = document.createElement('iframe');
+        frame.src = game.file;
+        frame.title = `Anteprima di ${game.titolo}`;
+        frame.tabIndex = -1;
+        frame.setAttribute('aria-hidden', 'true');
+        frame.setAttribute('sandbox', 'allow-scripts allow-same-origin');
+        frame.addEventListener('load', () => {
+          if (!card.isConnected || !isStillActive()) return;
+          try {
+            const win = frame.contentWindow;
+            if (game.id === 'clizia' && typeof win.startGame === 'function') win.startGame();
+            else if (game.id === 'doppia-v') win.document.getElementById('btn-play')?.click();
+            else if (game.id === 'chi-remigrare') {
+              if (typeof win.begin === 'function') win.begin();
+              else win.document.getElementById('start')?.click();
+            }
+          } catch (_) { /* Keep the game's intro visible if autoplay is unavailable. */ }
+        }, { once: true });
+        preview.appendChild(frame);
+        preview.insertAdjacentHTML('beforeend', `<span class="card-preview-label">Anteprima · ${esc(game.titolo)}</span>`);
+        previewFrames.set(card, frame);
+        fitPreview(card);
+        card.classList.add('is-previewing');
+      }, PREVIEW_DELAY));
+    }
+
+    $('album').addEventListener('pointerover', e => {
+      if (e.pointerType === 'touch') return;
+      const card = e.target.closest('.game-card');
+      if (!card || card.contains(e.relatedTarget)) return;
+      hoveredCards.add(card);
+      schedulePreview(card, () => hoveredCards.has(card));
+    });
+
+    $('album').addEventListener('pointerout', e => {
+      const card = e.target.closest('.game-card');
+      if (!card || card.contains(e.relatedTarget)) return;
+      hoveredCards.delete(card);
+      stopPreview(card);
+    });
+
+    $('album').addEventListener('focusin', e => {
+      const card = e.target.closest('.game-card');
+      if (card) schedulePreview(card, () => card.contains(document.activeElement));
+    });
+
+    $('album').addEventListener('focusout', e => {
+      const card = e.target.closest('.game-card');
+      if (card && !card.contains(e.relatedTarget)) stopPreview(card);
     });
 
     $('search').addEventListener('input', e => {
@@ -1172,7 +1237,6 @@
         }
         updateStats();
         renderFeatured();
-        renderFilters();
         renderCatalog();
 
         const hashId = decodeURIComponent(location.hash.slice(1));
