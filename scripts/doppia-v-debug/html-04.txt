@@ -1,0 +1,366 @@
+g){
+    var wave=Math.sin(state.time*18);
+    d.armL.rotation.z=damp(d.armL.rotation.z,-1.18+wave*.16,15,dt);
+    d.armR.rotation.z=damp(d.armR.rotation.z,1.18-wave*.16,15,dt);
+    d.armL.rotation.x=damp(d.armL.rotation.x,-.45,12,dt);
+    d.armR.rotation.x=damp(d.armR.rotation.x,-.45,12,dt);
+
+    d.handL.position.set(-.92+wave*.08,1.55,-.22);
+    d.handR.position.set(.92-wave*.08,1.55,-.22);
+  }else{
+    var walk=moving?Math.sin(d.phase)*.23:0;
+    d.armL.rotation.z=damp(d.armL.rotation.z,-.13+walk,8,dt);
+    d.armR.rotation.z=damp(d.armR.rotation.z,.13-walk,8,dt);
+    d.armL.rotation.x=damp(d.armL.rotation.x,0,8,dt);
+    d.armR.rotation.x=damp(d.armR.rotation.x,0,8,dt);
+    d.handL.position.x=damp(d.handL.position.x,-.53,9,dt);
+    d.handL.position.y=damp(d.handL.position.y,1.06,9,dt);
+    d.handL.position.z=damp(d.handL.position.z,-.02,9,dt);
+    d.handR.position.x=damp(d.handR.position.x,.53,9,dt);
+    d.handR.position.y=damp(d.handR.position.y,1.06,9,dt);
+    d.handR.position.z=damp(d.handR.position.z,-.02,9,dt);
+  }
+}
+
+function updateCamera(dt){
+  var portrait=innerWidth<innerHeight;
+  var offsetZ=portrait?-8.9:-10.8;
+  var height=portrait?8.5:7.1;
+
+  var targetX=player.position.x*.54;
+  var targetZ=player.position.z+offsetZ;
+
+  camera.position.x=damp(camera.position.x,targetX,3.8,dt);
+  camera.position.y=damp(camera.position.y,height,3.8,dt);
+  camera.position.z=damp(camera.position.z,targetZ,3.8,dt);
+
+  var look=new THREE.Vector3(
+    player.position.x*.66,
+    1.05,
+    player.position.z+2.4
+  );
+
+  camera.lookAt(look);
+}
+
+function updateParticles(dt){
+  dust.rotation.y+=dt*.006;
+  dust.position.y=Math.sin(state.time*.12)*.05;
+
+  shhParticles.position.set(player.position.x,.12,player.position.z);
+  shhParticles.material.opacity=state.shushing?.48:0;
+
+  if(state.shushing){
+    var arr=particleGeometry.attributes.position.array;
+
+    for(var i=0;i<particleCount;i++){
+      var x=arr[i*3];
+      var z=arr[i*3+2];
+      var length=Math.sqrt(x*x+z*z)||1;
+
+      arr[i*3]+=x/length*dt*1.9;
+      arr[i*3+2]+=z/length*dt*1.9;
+      arr[i*3+1]+=dt*.22;
+
+      if(length>4.6){
+        var a=Math.random()*TAU;
+        var r=rand(.2,1);
+        arr[i*3]=Math.cos(a)*r;
+        arr[i*3+1]=rand(.1,2.6);
+        arr[i*3+2]=Math.sin(a)*r;
+      }
+    }
+
+    particleGeometry.attributes.position.needsUpdate=true;
+  }
+}
+
+function updateGame(dt){
+  state.time+=dt;
+  state.shushing=false;
+
+  if(performShh.cooldown>0){
+    performShh.cooldown-=dt;
+  }
+
+  if(input.shh&&state.breath>0){
+    performShh(dt);
+  }else{
+    state.breath=clamp(state.breath+dt*17,0,100);
+  }
+
+  updatePlayer(dt);
+  updateStudents(dt);
+  updatePulses(dt);
+  updateParticles(dt);
+  updateCamera(dt);
+
+  var talking=27-quietCount();
+  var difficulty=1+state.level*.1;
+  state.noise+=dt*(1.1+talking*.075)*difficulty;
+
+  if(state.shushing){
+    state.noise-=dt*1.6;
+  }
+
+  state.noise=clamp(state.noise,0,100);
+  audio.setNoise(state.noise);
+
+  if(quietCount()===27){
+    nextLevel();
+  }
+
+  if(state.noise>=100){
+    endGame();
+  }
+
+  if(state.comboTimer>0){
+    state.comboTimer-=dt;
+
+    if(state.comboTimer<=0){
+      $("combo").classList.remove("show");
+    }
+  }
+
+  updateHUD();
+}
+
+function updateHUD(){
+  var quiet=quietCount();
+
+  $("levelText").textContent=state.level;
+  $("scoreText").textContent=Math.floor(state.score);
+  $("quietText").textContent=quiet;
+  $("noiseText").textContent=Math.round(state.noise)+"%";
+  $("breathText").textContent=Math.round(state.breath)+"%";
+  $("noiseFill").style.width=state.noise+"%";
+  $("breathFill").style.width=state.breath+"%";
+  $("noiseBox").classList.toggle("danger",state.noise>=78);
+
+  if(state.time>8){
+    $("objective").style.opacity="0";
+  }
+}
+
+function startGame(){
+  audio.init();
+  audio.resume();
+
+  state.running=true;
+  state.paused=false;
+  state.ended=false;
+  state.level=1;
+  state.score=0;
+  state.noise=16;
+  state.breath=100;
+  state.time=0;
+  state.comboTimer=0;
+
+  player.position.set(0,0,-7.5);
+  player.rotation.set(0,0,0);
+  resetStudents();
+
+  $("intro").hidden=true;
+  $("endOverlay").hidden=true;
+  $("pauseOverlay").hidden=true;
+  $("hud").hidden=false;
+  $("touchUI").hidden=!MOBILE;
+  $("objective").style.opacity=".88";
+
+  clock.getDelta();
+}
+
+function togglePause(force){
+  if(!state.running||state.ended) return;
+
+  state.paused=typeof force==="boolean"?force:!state.paused;
+  $("pauseOverlay").hidden=!state.paused;
+
+  if(!state.paused){
+    audio.resume();
+    clock.getDelta();
+  }
+}
+
+function endGame(){
+  if(state.ended) return;
+
+  state.ended=true;
+  state.running=false;
+  state.shushing=false;
+  input.shh=false;
+
+  state.best=Math.max(state.best,Math.floor(state.score));
+  localStorage.setItem("doppia-v-v2-best",state.best);
+
+  audio.lose();
+
+  $("endScore").textContent=Math.floor(state.score);
+  $("endLevel").textContent=state.level;
+  $("endBest").textContent=state.best;
+  $("endOverlay").hidden=false;
+  $("hud").hidden=true;
+  $("touchUI").hidden=true;
+}
+
+function animate(){
+  requestAnimationFrame(animate);
+
+  var dt=Math.min(clock.getDelta(),.04);
+
+  if(state.running&&!state.paused&&!state.ended){
+    updateGame(dt);
+  }else{
+    var idle=performance.now()*.001;
+    dust.rotation.y+=dt*.004;
+
+    students.forEach(function(student,index){
+      if(!state.running){
+        student.rotation.z=Math.sin(idle*1.2+index)*.015;
+      }
+    });
+
+    if(!state.running){
+      camera.position.x=Math.sin(idle*.12)*1.2;
+      camera.lookAt(0,1.2,3.5);
+    }
+  }
+
+  renderer.render(scene,camera);
+}
+
+function setKey(code,value){
+  if(code==="KeyW"||code==="ArrowUp") input.up=value;
+  if(code==="KeyS"||code==="ArrowDown") input.down=value;
+  if(code==="KeyA"||code==="ArrowLeft") input.left=value;
+  if(code==="KeyD"||code==="ArrowRight") input.right=value;
+  if(code==="Space") input.shh=value;
+}
+
+addEventListener("keydown",function(event){
+  if([
+    "KeyW","KeyA","KeyS","KeyD",
+    "ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"
+  ].indexOf(event.code)>=0){
+    event.preventDefault();
+  }
+
+  setKey(event.code,true);
+
+  if((event.code==="Escape"||event.code==="KeyP")&&!event.repeat){
+    togglePause();
+  }
+
+  if(event.code==="KeyM"&&!event.repeat){
+    toggleSound();
+  }
+});
+
+addEventListener("keyup",function(event){
+  setKey(event.code,false);
+});
+
+addEventListener("blur",function(){
+  if(state.running&&!state.ended){
+    togglePause(true);
+  }
+});
+
+function toggleSound(){
+  state.muted=!state.muted;
+
+  if(audio.master){
+    audio.master.gain.value=state.muted?0:.6;
+  }
+
+  $("soundButton").style.opacity=state.muted?".45":"1";
+}
+
+$("playButton").addEventListener("click",startGame);
+$("restartButton").addEventListener("click",startGame);
+$("restartPauseButton").addEventListener("click",startGame);
+$("resumeButton").addEventListener("click",function(){ togglePause(false); });
+$("pauseButton").addEventListener("click",function(){ togglePause(); });
+$("soundButton").addEventListener("click",toggleSound);
+
+var touchShh=$("touchShh");
+
+function pressShh(event){
+  event.preventDefault();
+  input.shh=true;
+  audio.resume();
+}
+
+function releaseShh(event){
+  if(event) event.preventDefault();
+  input.shh=false;
+}
+
+touchShh.addEventListener("pointerdown",pressShh);
+touchShh.addEventListener("pointerup",releaseShh);
+touchShh.addEventListener("pointercancel",releaseShh);
+touchShh.addEventListener("pointerleave",releaseShh);
+
+var joystick=$("joystick");
+var knob=$("knob");
+var activePointer=null;
+
+function updateJoystick(event){
+  var rect=joystick.getBoundingClientRect();
+  var cx=rect.left+rect.width/2;
+  var cy=rect.top+rect.height/2;
+  var dx=event.clientX-cx;
+  var dy=event.clientY-cy;
+  var max=rect.width*.31;
+  var length=Math.sqrt(dx*dx+dy*dy);
+
+  if(length>max){
+    dx=dx/length*max;
+    dy=dy/length*max;
+  }
+
+  knob.style.transform="translate("+dx+"px,"+dy+"px)";
+  input.joyX=dx/max;
+  input.joyY=dy/max;
+}
+
+joystick.addEventListener("pointerdown",function(event){
+  event.preventDefault();
+  activePointer=event.pointerId;
+  joystick.setPointerCapture(event.pointerId);
+  updateJoystick(event);
+});
+
+joystick.addEventListener("pointermove",function(event){
+  if(event.pointerId===activePointer){
+    updateJoystick(event);
+  }
+});
+
+function resetJoystick(event){
+  if(activePointer===null) return;
+  if(event&&event.pointerId!==activePointer) return;
+
+  activePointer=null;
+  input.joyX=0;
+  input.joyY=0;
+  knob.style.transform="translate(0,0)";
+}
+
+joystick.addEventListener("pointerup",resetJoystick);
+joystick.addEventListener("pointercancel",resetJoystick);
+
+addEventListener("resize",function(){
+  camera.aspect=innerWidth/innerHeight;
+  camera.fov=innerWidth<innerHeight?68:55;
+  camera.updateProjectionMatrix();
+
+  renderer.setSize(innerWidth,innerHeight);
+  renderer.setPixelRatio(Math.min(devicePixelRatio||1,MOBILE?1.35:1.8));
+});
+
+animate();
+})();
+</script>
+</body>
+</html>

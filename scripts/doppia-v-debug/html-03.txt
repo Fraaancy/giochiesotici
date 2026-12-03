@@ -1,0 +1,505 @@
+413);
+  eye2.position.set(.16,2.69,-.413);
+
+  var nose=new THREE.Mesh(new THREE.ConeGeometry(.065,.2,8),skin);
+  nose.rotation.x=Math.PI/2;
+  nose.position.set(0,2.58,-.43);
+
+  var mouth=new THREE.Mesh(
+    new THREE.TorusGeometry(.09,.021,7,20,Math.PI),
+    new THREE.MeshBasicMaterial({color:0x9c4058})
+  );
+  mouth.rotation.z=Math.PI;
+  mouth.position.set(0,2.46,-.424);
+
+  var armMaterial=blazer;
+  var armL=new THREE.Mesh(new THREE.CapsuleGeometry(.13,.76,6,10),armMaterial);
+  var armR=armL.clone();
+  armL.position.set(-.53,1.6,-.02);
+  armR.position.set(.53,1.6,-.02);
+
+  var handL=sphere(.15,skin);
+  var handR=sphere(.15,skin);
+  handL.position.set(-.53,1.06,-.02);
+  handR.position.set(.53,1.06,-.02);
+
+  var legMaterial=new THREE.MeshStandardMaterial({color:0xd5b18f,roughness:.72});
+  var legL=new THREE.Mesh(new THREE.CapsuleGeometry(.11,.58,5,8),legMaterial);
+  var legR=legL.clone();
+  legL.position.set(-.2,.25,0);
+  legR.position.set(.2,.25,0);
+
+  var shoeL=box(.28,.15,.47,shoe,-.2,.05,-.08);
+  var shoeR=box(.28,.15,.47,shoe,.2,.05,-.08);
+
+  group.add(
+    torso,shirtFront,lower,neck,head,hairBack,facePatch,bun,
+    glass1,glass2,bridge,eye1,eye2,nose,mouth,
+    armL,armR,handL,handR,legL,legR,shoeL,shoeR
+  );
+
+  group.position.set(0,0,-7.5);
+  group.userData={
+    armL:armL,
+    armR:armR,
+    handL:handL,
+    handR:handR,
+    body:torso,
+    phase:0,
+    velocity:new THREE.Vector3()
+  };
+
+  world.add(group);
+  return group;
+}
+
+createRoom();
+createClass();
+var player=createTeacher();
+
+var dustGeometry=new THREE.BufferGeometry();
+var dustCount=MOBILE?90:180;
+var dustPositions=new Float32Array(dustCount*3);
+
+for(var i=0;i<dustCount;i++){
+  dustPositions[i*3]=rand(-12,12);
+  dustPositions[i*3+1]=rand(.2,7.2);
+  dustPositions[i*3+2]=rand(-10,15.5);
+}
+
+dustGeometry.setAttribute("position",new THREE.BufferAttribute(dustPositions,3));
+
+var dust=new THREE.Points(
+  dustGeometry,
+  new THREE.PointsMaterial({
+    color:0xffe9c1,
+    size:.035,
+    transparent:true,
+    opacity:.35,
+    depthWrite:false
+  })
+);
+
+scene.add(dust);
+
+var pulseMaterial=new THREE.MeshBasicMaterial({
+  color:0x76eaff,
+  transparent:true,
+  opacity:0,
+  side:THREE.DoubleSide,
+  depthWrite:false,
+  blending:THREE.AdditiveBlending
+});
+
+var pulseRings=[];
+
+for(i=0;i<4;i++){
+  var ring=new THREE.Mesh(
+    new THREE.RingGeometry(.92,1.04,64),
+    pulseMaterial.clone()
+  );
+  ring.rotation.x=-Math.PI/2;
+  ring.visible=false;
+  scene.add(ring);
+  pulseRings.push({mesh:ring,age:0,active:false});
+}
+
+var particleGeometry=new THREE.BufferGeometry();
+var particleCount=MOBILE?80:150;
+var particlePositions=new Float32Array(particleCount*3);
+particleGeometry.setAttribute("position",new THREE.BufferAttribute(particlePositions,3));
+
+var shhParticles=new THREE.Points(
+  particleGeometry,
+  new THREE.PointsMaterial({
+    color:0x8eedff,
+    size:.095,
+    transparent:true,
+    opacity:0,
+    blending:THREE.AdditiveBlending,
+    depthWrite:false
+  })
+);
+
+scene.add(shhParticles);
+
+function resetParticles(){
+  for(var i=0;i<particleCount;i++){
+    var a=Math.random()*TAU;
+    var r=Math.random()*4;
+    particlePositions[i*3]=Math.cos(a)*r;
+    particlePositions[i*3+1]=rand(.1,2.8);
+    particlePositions[i*3+2]=Math.sin(a)*r;
+  }
+  particleGeometry.attributes.position.needsUpdate=true;
+}
+
+resetParticles();
+
+var audio={
+  ctx:null,
+  master:null,
+  noiseBuffer:null,
+  chatterGain:null,
+  initialized:false,
+
+  init:function(){
+    if(this.initialized) return;
+
+    var AudioContext=window.AudioContext||window.webkitAudioContext;
+    if(!AudioContext) return;
+
+    this.ctx=new AudioContext();
+    this.master=this.ctx.createGain();
+    this.master.gain.value=.6;
+    this.master.connect(this.ctx.destination);
+
+    var length=this.ctx.sampleRate*2;
+    this.noiseBuffer=this.ctx.createBuffer(1,length,this.ctx.sampleRate);
+    var data=this.noiseBuffer.getChannelData(0);
+
+    for(var i=0;i<length;i++){
+      data[i]=Math.random()*2-1;
+    }
+
+    var chatter=this.ctx.createBufferSource();
+    chatter.buffer=this.noiseBuffer;
+    chatter.loop=true;
+
+    var filter=this.ctx.createBiquadFilter();
+    filter.type="bandpass";
+    filter.frequency.value=760;
+    filter.Q.value=.55;
+
+    this.chatterGain=this.ctx.createGain();
+    this.chatterGain.gain.value=.018;
+
+    chatter.connect(filter);
+    filter.connect(this.chatterGain);
+    this.chatterGain.connect(this.master);
+    chatter.start();
+
+    this.initialized=true;
+  },
+
+  resume:function(){
+    if(this.ctx&&this.ctx.state==="suspended") this.ctx.resume();
+  },
+
+  setNoise:function(value){
+    if(this.chatterGain&&!state.muted){
+      this.chatterGain.gain.value=.005+value/100*.055;
+    }
+  },
+
+  shh:function(){
+    if(!this.ctx||state.muted) return;
+
+    var now=this.ctx.currentTime;
+    var src=this.ctx.createBufferSource();
+    src.buffer=this.noiseBuffer;
+
+    var high=this.ctx.createBiquadFilter();
+    high.type="highpass";
+    high.frequency.value=1100;
+
+    var band=this.ctx.createBiquadFilter();
+    band.type="bandpass";
+    band.frequency.setValueAtTime(1800,now);
+    band.frequency.exponentialRampToValueAtTime(4100,now+.5);
+    band.Q.value=.7;
+
+    var gain=this.ctx.createGain();
+    gain.gain.setValueAtTime(.0001,now);
+    gain.gain.exponentialRampToValueAtTime(.26,now+.04);
+    gain.gain.exponentialRampToValueAtTime(.0001,now+.68);
+
+    src.connect(high);
+    high.connect(band);
+    band.connect(gain);
+    gain.connect(this.master);
+    src.start(now);
+    src.stop(now+.72);
+  },
+
+  tone:function(freq,duration,delay){
+    if(!this.ctx||state.muted) return;
+
+    var now=this.ctx.currentTime+(delay||0);
+    var osc=this.ctx.createOscillator();
+    var gain=this.ctx.createGain();
+
+    osc.type="triangle";
+    osc.frequency.value=freq;
+    gain.gain.setValueAtTime(.0001,now);
+    gain.gain.exponentialRampToValueAtTime(.12,now+.02);
+    gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
+
+    osc.connect(gain);
+    gain.connect(this.master);
+    osc.start(now);
+    osc.stop(now+duration+.05);
+  },
+
+  success:function(){
+    this.tone(620,.28,0);
+    this.tone(780,.3,.09);
+    this.tone(980,.34,.18);
+  },
+
+  lose:function(){
+    this.tone(280,.35,0);
+    this.tone(210,.45,.14);
+    this.tone(145,.6,.3);
+  }
+};
+
+function spawnPulse(){
+  var slot=null;
+
+  for(var i=0;i<pulseRings.length;i++){
+    if(!pulseRings[i].active){
+      slot=pulseRings[i];
+      break;
+    }
+  }
+
+  if(!slot) slot=pulseRings[0];
+
+  slot.active=true;
+  slot.age=0;
+  slot.mesh.visible=true;
+  slot.mesh.position.set(player.position.x,.08,player.position.z);
+  slot.mesh.scale.setScalar(.5);
+  slot.mesh.material.opacity=.82;
+}
+
+function updatePulses(dt){
+  pulseRings.forEach(function(pulse){
+    if(!pulse.active) return;
+
+    pulse.age+=dt;
+    var t=pulse.age/.7;
+
+    pulse.mesh.scale.setScalar(.5+t*4.6);
+    pulse.mesh.material.opacity=(1-t)*.72;
+
+    if(t>=1){
+      pulse.active=false;
+      pulse.mesh.visible=false;
+    }
+  });
+}
+
+function setStudentQuiet(student,duration){
+  var d=student.userData;
+
+  if(!d.quiet){
+    d.quiet=true;
+    state.score+=100*state.level;
+  }
+
+  d.quietTime=Math.max(d.quietTime,duration);
+}
+
+function performShh(dt){
+  if(state.breath<=1) return;
+
+  state.breath=clamp(state.breath-dt*31,0,100);
+  state.shushing=true;
+
+  var hit=0;
+  var radius=4.35+state.level*.08;
+
+  students.forEach(function(student){
+    var dx=student.position.x-player.position.x;
+    var dz=student.position.z-player.position.z;
+    var dist=Math.sqrt(dx*dx+dz*dz);
+
+    if(dist<radius){
+      var wasQuiet=student.userData.quiet;
+      setStudentQuiet(student,3.7+state.level*.08);
+      if(!wasQuiet) hit++;
+    }
+  });
+
+  if(hit>0){
+    state.noise=clamp(state.noise-hit*2.2,0,100);
+
+    if(hit>=2){
+      state.score+=hit*hit*35;
+      showCombo(hit);
+    }
+  }
+
+  if(!performShh.cooldown||performShh.cooldown<=0){
+    spawnPulse();
+    audio.shh();
+    performShh.cooldown=.42;
+  }
+}
+
+performShh.cooldown=0;
+
+function showCombo(number){
+  $("combo").textContent=
+    number>=7 ? "SILENZIO DEVASTANTE ×"+number :
+    number>=4 ? "SUPER SSSSSHHH ×"+number :
+    "COMBO SILENZIO ×"+number;
+
+  $("combo").classList.add("show");
+  state.comboTimer=1.3;
+}
+
+function quietCount(){
+  var count=0;
+
+  students.forEach(function(student){
+    if(student.userData.quiet) count++;
+  });
+
+  return count;
+}
+
+function resetStudents(){
+  students.forEach(function(student){
+    student.userData.quiet=false;
+    student.userData.quietTime=0;
+  });
+}
+
+function nextLevel(){
+  state.level++;
+  state.score+=1500*state.level;
+  state.noise=clamp(20+state.level*3,20,48);
+  state.breath=100;
+  resetStudents();
+  audio.success();
+
+  $("combo").textContent="SILENZIO TOTALE · LIVELLO "+state.level;
+  $("combo").classList.add("show");
+  state.comboTimer=2.1;
+  $("flash").classList.add("active");
+
+  setTimeout(function(){
+    $("flash").classList.remove("active");
+  },350);
+}
+
+function updateStudents(dt){
+  var time=state.time;
+
+  students.forEach(function(student,index){
+    var d=student.userData;
+
+    if(d.quiet){
+      d.quietTime-=dt;
+
+      if(d.quietTime<=0){
+        d.quiet=false;
+        d.quietTime=0;
+      }
+
+      student.rotation.z=damp(student.rotation.z,0,8,dt);
+      d.head.rotation.y=damp(d.head.rotation.y,0,7,dt);
+      d.mouth.scale.y=damp(d.mouth.scale.y,.15,8,dt);
+      d.arm1.rotation.z=damp(d.arm1.rotation.z,-.12,8,dt);
+      d.arm2.rotation.z=damp(d.arm2.rotation.z,.12,8,dt);
+    }else{
+      var phase=time*d.speed+d.chatter;
+      student.rotation.z=Math.sin(phase)*.035;
+      d.head.rotation.y=Math.sin(phase*.72)*.32;
+      d.mouth.scale.y=.55+Math.abs(Math.sin(phase*2.5))*.9;
+      d.arm1.rotation.z=-.25+Math.sin(phase*1.4)*.22;
+      d.arm2.rotation.z=.25+Math.cos(phase*1.1)*.22;
+      student.position.y=Math.abs(Math.sin(phase*1.7))*.025;
+    }
+
+    if(index%7===0&&!d.quiet){
+      student.rotation.y=Math.PI+Math.sin(time*.7+index)*.18;
+    }else{
+      student.rotation.y=damp(student.rotation.y,Math.PI,5,dt);
+    }
+  });
+}
+
+var obstacles=desks.map(function(desk){
+  return {
+    x:desk.position.x,
+    z:desk.position.z,
+    halfX:1.34,
+    halfZ:.98
+  };
+});
+
+function canMoveTo(x,z){
+  if(x<-11.5||x>11.5||z<-9.2||z>14.8) return false;
+
+  for(var i=0;i<obstacles.length;i++){
+    var o=obstacles[i];
+
+    if(
+      x>o.x-o.halfX &&
+      x<o.x+o.halfX &&
+      z>o.z-o.halfZ &&
+      z<o.z+o.halfZ
+    ){
+      return false;
+    }
+  }
+
+  if(x>-7.9&&x<-1.7&&z>-8.45&&z<-6.15) return false;
+  return true;
+}
+
+function updatePlayer(dt){
+  var moveX=(input.right?1:0)-(input.left?1:0)+input.joyX;
+  var moveZ=(input.down?1:0)-(input.up?1:0)+input.joyY;
+  var length=Math.sqrt(moveX*moveX+moveZ*moveZ);
+
+  if(length>1){
+    moveX/=length;
+    moveZ/=length;
+  }
+
+  var speed=5.2;
+  var vx=moveX*speed;
+  var vz=moveZ*speed;
+
+  player.userData.velocity.x=damp(player.userData.velocity.x,vx,12,dt);
+  player.userData.velocity.z=damp(player.userData.velocity.z,vz,12,dt);
+
+  var nextX=player.position.x+player.userData.velocity.x*dt;
+  var nextZ=player.position.z+player.userData.velocity.z*dt;
+
+  if(canMoveTo(nextX,player.position.z)){
+    player.position.x=nextX;
+  }else{
+    player.userData.velocity.x=0;
+  }
+
+  if(canMoveTo(player.position.x,nextZ)){
+    player.position.z=nextZ;
+  }else{
+    player.userData.velocity.z=0;
+  }
+
+  var moving=Math.abs(player.userData.velocity.x)+Math.abs(player.userData.velocity.z)>.25;
+
+  if(moving){
+    var targetRotation=Math.atan2(player.userData.velocity.x,player.userData.velocity.z);
+    var delta=targetRotation-player.rotation.y;
+    delta=Math.atan2(Math.sin(delta),Math.cos(delta));
+    player.rotation.y+=delta*(1-Math.exp(-10*dt));
+    player.userData.phase+=dt*9;
+
+    player.position.y=Math.abs(Math.sin(player.userData.phase))*.045;
+    player.userData.body.rotation.z=Math.sin(player.userData.phase)*.028;
+  }else{
+    player.position.y=damp(player.position.y,0,8,dt);
+    player.userData.body.rotation.z=damp(player.userData.body.rotation.z,0,8,dt);
+  }
+
+  var d=player.userData;
+
+  if(state.shushin

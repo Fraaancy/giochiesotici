@@ -1,0 +1,439 @@
+m:153px;
+    width:min(280px,66vw);
+    transform:translateX(-50%);
+  }
+
+  .controls-grid{
+    grid-template-columns:1fr;
+  }
+
+  .control{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+    padding:9px;
+  }
+
+  .control kbd{
+    margin:0;
+  }
+
+  .panel{
+    padding:25px 20px;
+    border-radius:25px;
+  }
+}
+
+@media(max-height:680px){
+  .panel{
+    padding-top:20px;
+    padding-bottom:20px;
+  }
+
+  .pills{
+    margin:12px 0;
+  }
+
+  .controls-grid{
+    margin:13px 0 7px;
+  }
+}
+
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    animation-duration:.01ms!important;
+    transition-duration:.01ms!important;
+  }
+}
+</style>
+</head>
+
+<body>
+<div id="stage"></div>
+<div id="grade"></div>
+<div id="flash" class="flash"></div>
+
+<div id="hud" class="hud" hidden>
+  <div class="topbar">
+    <div class="stats">
+      <div class="stat glass">
+        <small>Livello</small>
+        <strong id="levelText">1</strong>
+      </div>
+      <div class="stat glass">
+        <small>Punti</small>
+        <strong id="scoreText">0</strong>
+      </div>
+      <div class="stat glass">
+        <small>Zitti</small>
+        <strong><span id="quietText">0</span>/27</strong>
+      </div>
+    </div>
+
+    <div id="noiseBox" class="meter glass">
+      <div class="meter-head">
+        <span>Rumore della 3B</span>
+        <strong id="noiseText">0%</strong>
+      </div>
+      <div class="track">
+        <div id="noiseFill" class="fill"></div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button id="soundButton" class="icon-btn" aria-label="Attiva o disattiva audio">
+        <svg viewBox="0 0 24 24">
+          <path d="M11 5 6 9H3v6h3l5 4z"/>
+          <path d="M15 9a4 4 0 0 1 0 6"/>
+          <path d="M18 6a8 8 0 0 1 0 12"/>
+        </svg>
+      </button>
+      <button id="pauseButton" class="icon-btn" aria-label="Metti in pausa">
+        <svg viewBox="0 0 24 24">
+          <path d="M8 5v14M16 5v14"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <div id="objective" class="objective glass">
+    Avvicinati ai banchi e tieni premuto SPAZIO
+  </div>
+
+  <div class="bottom-hud">
+    <div class="breath glass">
+      <div class="meter-head">
+        <span>Fiato per il SSSSSHHH</span>
+        <strong id="breathText">100%</strong>
+      </div>
+      <div class="track">
+        <div id="breathFill" class="fill"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="combo" class="combo">TRIPLO SILENZIO ×3</div>
+</div>
+
+<div id="touchUI" class="touch-ui" hidden>
+  <div id="joystick" class="joystick">
+    <div id="knob" class="knob"></div>
+  </div>
+  <button id="touchShh" class="shh">SSSSSHHH</button>
+</div>
+
+<section id="intro" class="overlay">
+  <div class="panel">
+    <div class="eyebrow">Aula 3B · Edizione grafica V2</div>
+    <div class="logo">DOPPIA <span>V</span></div>
+
+    <p class="subtitle">
+      Vera Venturini entra in classe e trova ventisette alunni in pieno caos.
+      Attraversa i corridoi, avvicinati ai banchi e scatena il leggendario
+      <strong>SSSSSHHH</strong> prima che il rumore raggiunga il 100%.
+    </p>
+
+    <div class="pills">
+      <span class="pill">27 alunni animati</span>
+      <span class="pill">Illuminazione cinematografica</span>
+      <span class="pill">Effetti particellari</span>
+      <span class="pill">Controlli mobile</span>
+    </div>
+
+    <div class="controls-grid">
+      <div class="control">
+        <kbd>WASD / FRECCE</kbd>
+        <span>Muoviti nell'aula</span>
+      </div>
+      <div class="control">
+        <kbd>SPAZIO</kbd>
+        <span>Tieni premuto per zittire</span>
+      </div>
+      <div class="control">
+        <kbd>ESC / P</kbd>
+        <span>Metti in pausa</span>
+      </div>
+    </div>
+
+    <button id="playButton" class="primary">Entra nella 3B</button>
+    <p class="small">Personaggi, nomi e ambientazione sono di fantasia.</p>
+  </div>
+</section>
+
+<section id="pauseOverlay" class="overlay" hidden>
+  <div class="panel">
+    <div class="eyebrow">Intervallo non autorizzato</div>
+    <div class="logo" style="font-size:clamp(2.4rem,8vw,4.5rem)">PAUSA</div>
+    <p class="subtitle">La classe è immobile. Per il momento.</p>
+    <div class="button-row">
+      <button id="resumeButton" class="primary">Continua</button>
+      <button id="restartPauseButton" class="secondary">Ricomincia</button>
+    </div>
+  </div>
+</section>
+
+<section id="endOverlay" class="overlay" hidden>
+  <div class="panel">
+    <div class="eyebrow">La porta si è aperta</div>
+    <div id="endTitle" class="logo" style="font-size:clamp(2.3rem,8vw,4.7rem)">CAOS TOTALE</div>
+    <p id="endCopy" class="subtitle">La Dirigente ha sentito tutto il corridoio.</p>
+
+    <div class="result-grid">
+      <div class="result">
+        <small>Punti</small>
+        <strong id="endScore">0</strong>
+      </div>
+      <div class="result">
+        <small>Livello</small>
+        <strong id="endLevel">1</strong>
+      </div>
+      <div class="result">
+        <small>Record</small>
+        <strong id="endBest">0</strong>
+      </div>
+    </div>
+
+    <button id="restartButton" class="primary">Rientra in classe</button>
+  </div>
+</section>
+
+<script src="../assets/three.min.js"></script>
+<script>
+(function(){
+"use strict";
+
+if(!window.THREE){
+  document.getElementById("intro").innerHTML =
+    '<div class="panel"><div class="logo" style="font-size:3rem">ERRORE 3D</div><p class="subtitle">Il file assets/three.min.js non è stato trovato.</p></div>';
+  return;
+}
+
+var $ = function(id){ return document.getElementById(id); };
+var clamp = function(v,a,b){ return Math.max(a,Math.min(b,v)); };
+var lerp = function(a,b,t){ return a+(b-a)*t; };
+var damp = function(a,b,s,dt){ return lerp(a,b,1-Math.exp(-s*dt)); };
+var rand = function(a,b){ return a+Math.random()*(b-a); };
+var pick = function(a){ return a[Math.floor(Math.random()*a.length)]; };
+var TAU = Math.PI*2;
+var MOBILE = matchMedia("(pointer:coarse)").matches || innerWidth < 760;
+
+var stage = $("stage");
+var renderer = new THREE.WebGLRenderer({
+  antialias:!MOBILE,
+  powerPreference:"high-performance"
+});
+
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1,MOBILE ? 1.35 : 1.8));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = MOBILE ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.08;
+
+if(THREE.sRGBEncoding){
+  renderer.outputEncoding = THREE.sRGBEncoding;
+}
+
+stage.appendChild(renderer.domElement);
+
+var scene = new THREE.Scene();
+scene.background = new THREE.Color(0x111b2b);
+scene.fog = new THREE.FogExp2(0x142033,0.014);
+
+var camera = new THREE.PerspectiveCamera(
+  innerWidth < innerHeight ? 68 : 55,
+  innerWidth/innerHeight,
+  .1,
+  100
+);
+
+camera.position.set(0,7.2,-10.5);
+
+var clock = new THREE.Clock();
+var world = new THREE.Group();
+scene.add(world);
+
+var state = {
+  running:false,
+  paused:false,
+  ended:false,
+  level:1,
+  score:0,
+  best:Number(localStorage.getItem("doppia-v-v2-best") || 0),
+  noise:16,
+  breath:100,
+  time:0,
+  shushing:false,
+  muted:false,
+  comboTimer:0
+};
+
+var input = {
+  up:false,
+  down:false,
+  left:false,
+  right:false,
+  shh:false,
+  joyX:0,
+  joyY:0
+};
+
+var MAT = {
+  floor:new THREE.MeshStandardMaterial({color:0xb9b5a7,roughness:.5,metalness:.04}),
+  wall:new THREE.MeshStandardMaterial({color:0xc9cfcc,roughness:.92}),
+  wallLower:new THREE.MeshStandardMaterial({color:0x718c82,roughness:.85}),
+  wood:new THREE.MeshStandardMaterial({color:0x8b542f,roughness:.55}),
+  woodLight:new THREE.MeshStandardMaterial({color:0xc58a53,roughness:.55}),
+  metal:new THREE.MeshStandardMaterial({color:0x414b58,roughness:.38,metalness:.7}),
+  dark:new THREE.MeshStandardMaterial({color:0x17202d,roughness:.62}),
+  board:new THREE.MeshStandardMaterial({color:0x173f35,roughness:.82}),
+  paper:new THREE.MeshStandardMaterial({color:0xf1eadb,roughness:.95}),
+  glass:new THREE.MeshStandardMaterial({
+    color:0x9bdcff,
+    roughness:.18,
+    metalness:.05,
+    transparent:true,
+    opacity:.45
+  })
+};
+
+function box(w,h,d,material,x,y,z){
+  var mesh = new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);
+  mesh.position.set(x||0,y||0,z||0);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  return mesh;
+}
+
+function canvasTexture(width,height,draw){
+  var canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  var ctx = canvas.getContext("2d");
+  draw(ctx,width,height);
+  var texture = new THREE.CanvasTexture(canvas);
+
+  if(THREE.sRGBEncoding){
+    texture.encoding = THREE.sRGBEncoding;
+  }
+
+  texture.anisotropy = 4;
+  return texture;
+}
+
+function makeFloorTexture(){
+  return canvasTexture(512,512,function(ctx,w,h){
+    ctx.fillStyle="#bdb9ac";
+    ctx.fillRect(0,0,w,h);
+
+    var size=128;
+
+    for(var y=0;y<h;y+=size){
+      for(var x=0;x<w;x+=size){
+        ctx.fillStyle=((x/size+y/size)%2===0) ? "#c8c4b7" : "#aaa99f";
+        ctx.fillRect(x,y,size,size);
+        ctx.strokeStyle="rgba(60,65,68,.18)";
+        ctx.lineWidth=3;
+        ctx.strokeRect(x,y,size,size);
+      }
+    }
+
+    for(var i=0;i<5200;i++){
+      var colors=["rgba(44,48,52,.14)","rgba(255,255,255,.2)","rgba(111,83,61,.12)"];
+      ctx.fillStyle=colors[i%colors.length];
+      var s=Math.random()*2.4+.5;
+      ctx.fillRect(Math.random()*w,Math.random()*h,s,s);
+    }
+  });
+}
+
+function makeWallTexture(){
+  return canvasTexture(512,512,function(ctx,w,h){
+    ctx.fillStyle="#d8d7cf";
+    ctx.fillRect(0,0,w,h);
+
+    for(var i=0;i<6000;i++){
+      var a=Math.random()*.035;
+      ctx.fillStyle="rgba(30,42,48,"+a+")";
+      ctx.fillRect(Math.random()*w,Math.random()*h,1.5,1.5);
+    }
+
+    ctx.fillStyle="rgba(255,255,255,.08)";
+    ctx.fillRect(0,0,w,40);
+  });
+}
+
+function makeBoardTexture(){
+  return canvasTexture(1024,420,function(ctx,w,h){
+    ctx.fillStyle="#173f35";
+    ctx.fillRect(0,0,w,h);
+
+    for(var i=0;i<2800;i++){
+      ctx.fillStyle="rgba(255,255,255,"+(Math.random()*.035)+")";
+      ctx.fillRect(Math.random()*w,Math.random()*h,3,2);
+    }
+
+    ctx.font='700 66px "Space Grotesk",sans-serif';
+    ctx.textAlign="center";
+    ctx.fillStyle="rgba(255,255,255,.91)";
+    ctx.fillText("IL SILENZIO È D'ORO",w/2,100);
+
+    ctx.font='600 36px "Space Grotesk",sans-serif';
+    ctx.fillStyle="rgba(255,238,190,.8)";
+    ctx.fillText("Compito per casa: pagina 27",w/2,180);
+
+    ctx.strokeStyle="rgba(155,210,255,.66)";
+    ctx.lineWidth=5;
+    ctx.beginPath();
+    ctx.moveTo(170,280);
+    ctx.quadraticCurveTo(330,220,470,292);
+    ctx.quadraticCurveTo(630,360,850,255);
+    ctx.stroke();
+
+    ctx.font='700 40px "Space Grotesk",sans-serif';
+    ctx.fillStyle="rgba(255,255,255,.68)";
+    ctx.fillText("DOPPIA V",w/2,360);
+  });
+}
+
+MAT.floor.map = makeFloorTexture();
+MAT.floor.map.wrapS = MAT.floor.map.wrapT = THREE.RepeatWrapping;
+MAT.floor.map.repeat.set(10,12);
+
+MAT.wall.map = makeWallTexture();
+MAT.wall.map.wrapS = MAT.wall.map.wrapT = THREE.RepeatWrapping;
+MAT.wall.map.repeat.set(5,3);
+
+function createRoom(){
+  var floor = new THREE.Mesh(new THREE.PlaneGeometry(25,27),MAT.floor);
+  floor.rotation.x=-Math.PI/2;
+  floor.position.z=2.5;
+  floor.receiveShadow=true;
+  world.add(floor);
+
+  var ceiling = new THREE.Mesh(
+    new THREE.PlaneGeometry(25,27),
+    new THREE.MeshStandardMaterial({color:0xd8dce1,roughness:.92,side:THREE.DoubleSide})
+  );
+
+  ceiling.rotation.x=Math.PI/2;
+  ceiling.position.set(0,7.6,2.5);
+  world.add(ceiling);
+
+  var back=box(25,7.6,.25,MAT.wall,0,3.8,16);
+  var front=box(25,7.6,.25,MAT.wall,0,3.8,-11);
+  var left=box(.25,7.6,27,MAT.wall,-12.5,3.8,2.5);
+  var right=box(.25,7.6,27,MAT.wall,12.5,3.8,2.5);
+  world.add(back,front,left,right);
+
+  world.add(
+    box(24.7,2.25,.12,MAT.wallLower,0,1.12,15.82),
+    box(.12,2.25,26.5,MAT.wallLower,-12.32,1.12,2.5),
+    box(.12,2.25,26.5,MAT.wallLower,12.32,1.12,2.5)
+  );
+
+  var trimMat=new THREE.MeshStandardMaterial({color:0xa8614f,roughness:.7});
+  world.add(
+    box(24.8,.16,.18,trimMat,0,2.28,15.7),
+    box(.18,.16,26.6,trimM
