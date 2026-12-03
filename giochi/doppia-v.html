@@ -846,6 +846,39 @@ if(THREE.sRGBEncoding){
 
 stage.appendChild(renderer.domElement);
 
+/* portal-resize-fix
+ * Dentro un iframe (il player del portale) innerWidth/innerHeight al momento
+ * del load possono essere 0 o non definitivi: il canvas resterebbe vuoto.
+ * Misuriamo il contenitore reale e riallineiamo renderer e camera a ogni
+ * cambio di dimensione, non solo all'avvio.
+ */
+function syncViewport(){
+  var rect = stage.getBoundingClientRect();
+  var w = Math.max(1, Math.round(rect.width || innerWidth || 1));
+  var h = Math.max(1, Math.round(rect.height || innerHeight || 1));
+
+  renderer.setSize(w, h, false);
+  renderer.domElement.style.width = "100%";
+  renderer.domElement.style.height = "100%";
+
+  if(typeof camera !== "undefined" && camera){
+    camera.aspect = w / h;
+    camera.fov = w < h ? 68 : 55;
+    camera.updateProjectionMatrix();
+  }
+}
+
+if(typeof ResizeObserver === "function"){
+  new ResizeObserver(function(){ syncViewport(); }).observe(stage);
+}
+
+addEventListener("resize", syncViewport);
+addEventListener("pageshow", syncViewport);
+document.addEventListener("visibilitychange", function(){
+  if(!document.hidden) syncViewport();
+});
+
+
 var scene = new THREE.Scene();
 scene.background = new THREE.Color(0x111b2b);
 scene.fog = new THREE.FogExp2(0x142033,0.014);
@@ -858,6 +891,8 @@ var camera = new THREE.PerspectiveCamera(
 );
 
 camera.position.set(0,7.2,-10.5);
+
+syncViewport();
 
 var clock = new THREE.Clock();
 var world = new THREE.Group();

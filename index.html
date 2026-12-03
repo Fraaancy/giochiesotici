@@ -1407,12 +1407,33 @@
       try {
         const doc = frame.contentDocument;
         if (!doc || !doc.head) return;
-        if (doc.getElementById('portal-fullbleed')) return;
-        const style = doc.createElement('style');
-        style.id = 'portal-fullbleed';
-        style.textContent = FULL_BLEED_CSS;
-        doc.head.appendChild(style);
-        frame.contentWindow.dispatchEvent(new Event('resize'));
+
+        /* portal-selfsize
+         * I giochi che riempiono gia' la finestra da soli (canvas WebGL in
+         * position:fixed, come Doppia V) non vogliono il CSS full-bleed:
+         * forzerebbe un layout flex pensato per #game-wrapper, che da loro
+         * non esiste. A loro serve solo un resize, per far ricalcolare al
+         * renderer le dimensioni reali ora che l'iframe e' visibile.
+         */
+        const selfSizing = !doc.getElementById('game-wrapper');
+
+        if (!selfSizing && !doc.getElementById('portal-fullbleed')) {
+          const style = doc.createElement('style');
+          style.id = 'portal-fullbleed';
+          style.textContent = FULL_BLEED_CSS;
+          doc.head.appendChild(style);
+        }
+
+        /* Un resize subito e uno al frame successivo: il secondo arriva
+         * quando l'iframe ha gia' la sua dimensione definitiva.
+         */
+        const ping = () => {
+          try { frame.contentWindow.dispatchEvent(new Event('resize')); }
+          catch (_) { /* iframe gia' chiuso */ }
+        };
+        ping();
+        requestAnimationFrame(ping);
+        setTimeout(ping, 220);
       } catch (_) { /* cross-origin game: leave its own layout alone */ }
     }
 
