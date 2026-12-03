@@ -49,19 +49,5 @@
     "tech": "Boh",
     "novita": true,
     "inEvidenza": false
-  },  
-  {
-    "id": "doppia-vera",
-    "titolo": "Doppia Vera — L'Ora del Silenzio",
-    "file": "giochi/doppia-v---grafica-v2.html",
-    "descrizione": "Minigioco 3D: la prof Vera Venturini deve zittire 27 alunni con il suo SSSSSHHH, agitando le mani come per volare.",
-    "durata": "Potenzialmente infinito.",
-    "icona": "🤫",
-    "categoria": "3D Arcade",
-    "tech": "Three.js / WebGL",
-    "colori": ["#6366f1", "#a855f7", "rgba(99, 102, 241, 0.22)"],
-    "badge": "Nuovo in 3D",
-    "difficolta": "Media",
-    "novita": true,
   }
 ]
