@@ -1,0 +1,507 @@
+alueAtTime(.0001,now);
+    gain.gain.exponentialRampToValueAtTime(.26,now+.04);
+    gain.gain.exponentialRampToValueAtTime(.0001,now+.68);
+
+    src.connect(high);
+    high.connect(band);
+    band.connect(gain);
+    gain.connect(this.master);
+    src.start(now);
+    src.stop(now+.72);
+  },
+
+  tone:function(freq,duration,delay){
+    if(!this.ctx||state.muted) return;
+
+    var now=this.ctx.currentTime+(delay||0);
+    var osc=this.ctx.createOscillator();
+    var gain=this.ctx.createGain();
+
+    osc.type="triangle";
+    osc.frequency.value=freq;
+    gain.gain.setValueAtTime(.0001,now);
+    gain.gain.exponentialRampToValueAtTime(.12,now+.02);
+    gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
+
+    osc.connect(gain);
+    gain.connect(this.master);
+    osc.start(now);
+    osc.stop(now+duration+.05);
+  },
+
+  success:function(){
+    this.tone(620,.28,0);
+    this.tone(780,.3,.09);
+    this.tone(980,.34,.18);
+  },
+
+  lose:function(){
+    this.tone(280,.35,0);
+    this.tone(210,.45,.14);
+    this.tone(145,.6,.3);
+  }
+};
+
+function spawnPulse(){
+  var slot=null;
+
+  for(var i=0;i<pulseRings.length;i++){
+    if(!pulseRings[i].active){
+      slot=pulseRings[i];
+      break;
+    }
+  }
+
+  if(!slot) slot=pulseRings[0];
+
+  slot.active=true;
+  slot.age=0;
+  slot.mesh.visible=true;
+  slot.mesh.position.set(player.position.x,.08,player.position.z);
+  slot.mesh.scale.setScalar(.5);
+  slot.mesh.material.opacity=.82;
+}
+
+function updatePulses(dt){
+  pulseRings.forEach(function(pulse){
+    if(!pulse.active) return;
+
+    pulse.age+=dt;
+    var t=pulse.age/.7;
+
+    pulse.mesh.scale.setScalar(.5+t*4.6);
+    pulse.mesh.material.opacity=(1-t)*.72;
+
+    if(t>=1){
+      pulse.active=false;
+      pulse.mesh.visible=false;
+    }
+  });
+}
+
+function setStudentQuiet(student,duration){
+  var d=student.userData;
+
+  if(!d.quiet){
+    d.quiet=true;
+    state.score+=100*state.level;
+  }
+
+  d.quietTime=Math.max(d.quietTime,duration);
+}
+
+function performShh(dt){
+  if(state.breath<=1) return;
+
+  state.breath=clamp(state.breath-dt*31,0,100);
+  state.shushing=true;
+
+  var hit=0;
+  var radius=4.35+state.level*.08;
+
+  students.forEach(function(student){
+    var dx=student.position.x-player.position.x;
+    var dz=student.position.z-player.position.z;
+    var dist=Math.sqrt(dx*dx+dz*dz);
+
+    if(dist<radius){
+      var wasQuiet=student.userData.quiet;
+      setStudentQuiet(student,3.7+state.level*.08);
+      if(!wasQuiet) hit++;
+    }
+  });
+
+  if(hit>0){
+    state.noise=clamp(state.noise-hit*2.2,0,100);
+
+    if(hit>=2){
+      state.score+=hit*hit*35;
+      showCombo(hit);
+    }
+  }
+
+  if(!performShh.cooldown||performShh.cooldown<=0){
+    spawnPulse();
+    audio.shh();
+    performShh.cooldown=.42;
+  }
+}
+
+performShh.cooldown=0;
+
+function showCombo(number){
+  $("combo").textContent=
+    number>=7 ? "SILENZIO DEVASTANTE ×"+number :
+    number>=4 ? "SUPER SSSSSHHH ×"+number :
+    "COMBO SILENZIO ×"+number;
+
+  $("combo").classList.add("show");
+  state.comboTimer=1.3;
+}
+
+function quietCount(){
+  var count=0;
+
+  students.forEach(function(student){
+    if(student.userData.quiet) count++;
+  });
+
+  return count;
+}
+
+function resetStudents(){
+  students.forEach(function(student){
+    student.userData.quiet=false;
+    student.userData.quietTime=0;
+  });
+}
+
+function nextLevel(){
+  state.level++;
+  state.score+=1500*state.level;
+  state.noise=clamp(20+state.level*3,20,48);
+  state.breath=100;
+  resetStudents();
+  audio.success();
+
+  $("combo").textContent="SILENZIO TOTALE · LIVELLO "+state.level;
+  $("combo").classList.add("show");
+  state.comboTimer=2.1;
+  $("flash").classList.add("active");
+
+  setTimeout(function(){
+    $("flash").classList.remove("active");
+  },350);
+}
+
+function updateStudents(dt){
+  var time=state.time;
+
+  students.forEach(function(student,index){
+    var d=student.userData;
+
+    if(d.quiet){
+      d.quietTime-=dt;
+
+      if(d.quietTime<=0){
+        d.quiet=false;
+        d.quietTime=0;
+      }
+
+      student.rotation.z=damp(student.rotation.z,0,8,dt);
+      d.head.rotation.y=damp(d.head.rotation.y,0,7,dt);
+      d.mouth.scale.y=damp(d.mouth.scale.y,.15,8,dt);
+      d.arm1.rotation.z=damp(d.arm1.rotation.z,-.12,8,dt);
+      d.arm2.rotation.z=damp(d.arm2.rotation.z,.12,8,dt);
+    }else{
+      var phase=time*d.speed+d.chatter;
+      student.rotation.z=Math.sin(phase)*.035;
+      d.head.rotation.y=Math.sin(phase*.72)*.32;
+      d.mouth.scale.y=.55+Math.abs(Math.sin(phase*2.5))*.9;
+      d.arm1.rotation.z=-.25+Math.sin(phase*1.4)*.22;
+      d.arm2.rotation.z=.25+Math.cos(phase*1.1)*.22;
+      student.position.y=Math.abs(Math.sin(phase*1.7))*.025;
+    }
+
+    if(index%7===0&&!d.quiet){
+      student.rotation.y=Math.PI+Math.sin(time*.7+index)*.18;
+    }else{
+      student.rotation.y=damp(student.rotation.y,Math.PI,5,dt);
+    }
+  });
+}
+
+var obstacles=desks.map(function(desk){
+  return {
+    x:desk.position.x,
+    z:desk.position.z,
+    halfX:1.34,
+    halfZ:.98
+  };
+});
+
+function canMoveTo(x,z){
+  if(x<-11.5||x>11.5||z<-9.2||z>14.8) return false;
+
+  for(var i=0;i<obstacles.length;i++){
+    var o=obstacles[i];
+
+    if(
+      x>o.x-o.halfX &&
+      x<o.x+o.halfX &&
+      z>o.z-o.halfZ &&
+      z<o.z+o.halfZ
+    ){
+      return false;
+    }
+  }
+
+  if(x>-7.9&&x<-1.7&&z>-8.45&&z<-6.15) return false;
+  return true;
+}
+
+function updatePlayer(dt){
+  var moveX=(input.right?1:0)-(input.left?1:0)+input.joyX;
+  var moveZ=(input.down?1:0)-(input.up?1:0)+input.joyY;
+  var length=Math.sqrt(moveX*moveX+moveZ*moveZ);
+
+  if(length>1){
+    moveX/=length;
+    moveZ/=length;
+  }
+
+  var speed=5.2;
+  var vx=moveX*speed;
+  var vz=moveZ*speed;
+
+  player.userData.velocity.x=damp(player.userData.velocity.x,vx,12,dt);
+  player.userData.velocity.z=damp(player.userData.velocity.z,vz,12,dt);
+
+  var nextX=player.position.x+player.userData.velocity.x*dt;
+  var nextZ=player.position.z+player.userData.velocity.z*dt;
+
+  if(canMoveTo(nextX,player.position.z)){
+    player.position.x=nextX;
+  }else{
+    player.userData.velocity.x=0;
+  }
+
+  if(canMoveTo(player.position.x,nextZ)){
+    player.position.z=nextZ;
+  }else{
+    player.userData.velocity.z=0;
+  }
+
+  var moving=Math.abs(player.userData.velocity.x)+Math.abs(player.userData.velocity.z)>.25;
+
+  if(moving){
+    var targetRotation=Math.atan2(player.userData.velocity.x,player.userData.velocity.z);
+    var delta=targetRotation-player.rotation.y;
+    delta=Math.atan2(Math.sin(delta),Math.cos(delta));
+    player.rotation.y+=delta*(1-Math.exp(-10*dt));
+    player.userData.phase+=dt*9;
+
+    player.position.y=Math.abs(Math.sin(player.userData.phase))*.045;
+    player.userData.body.rotation.z=Math.sin(player.userData.phase)*.028;
+  }else{
+    player.position.y=damp(player.position.y,0,8,dt);
+    player.userData.body.rotation.z=damp(player.userData.body.rotation.z,0,8,dt);
+  }
+
+  var d=player.userData;
+
+  if(state.shushing){
+    var wave=Math.sin(state.time*18);
+    d.armL.rotation.z=damp(d.armL.rotation.z,-1.18+wave*.16,15,dt);
+    d.armR.rotation.z=damp(d.armR.rotation.z,1.18-wave*.16,15,dt);
+    d.armL.rotation.x=damp(d.armL.rotation.x,-.45,12,dt);
+    d.armR.rotation.x=damp(d.armR.rotation.x,-.45,12,dt);
+
+    d.handL.position.set(-.92+wave*.08,1.55,-.22);
+    d.handR.position.set(.92-wave*.08,1.55,-.22);
+  }else{
+    var walk=moving?Math.sin(d.phase)*.23:0;
+    d.armL.rotation.z=damp(d.armL.rotation.z,-.13+walk,8,dt);
+    d.armR.rotation.z=damp(d.armR.rotation.z,.13-walk,8,dt);
+    d.armL.rotation.x=damp(d.armL.rotation.x,0,8,dt);
+    d.armR.rotation.x=damp(d.armR.rotation.x,0,8,dt);
+    d.handL.position.x=damp(d.handL.position.x,-.53,9,dt);
+    d.handL.position.y=damp(d.handL.position.y,1.06,9,dt);
+    d.handL.position.z=damp(d.handL.position.z,-.02,9,dt);
+    d.handR.position.x=damp(d.handR.position.x,.53,9,dt);
+    d.handR.position.y=damp(d.handR.position.y,1.06,9,dt);
+    d.handR.position.z=damp(d.handR.position.z,-.02,9,dt);
+  }
+}
+
+function updateCamera(dt){
+  var portrait=innerWidth<innerHeight;
+  var offsetZ=portrait?-8.9:-10.8;
+  var height=portrait?8.5:7.1;
+
+  var targetX=player.position.x*.54;
+  var targetZ=player.position.z+offsetZ;
+
+  camera.position.x=damp(camera.position.x,targetX,3.8,dt);
+  camera.position.y=damp(camera.position.y,height,3.8,dt);
+  camera.position.z=damp(camera.position.z,targetZ,3.8,dt);
+
+  var look=new THREE.Vector3(
+    player.position.x*.66,
+    1.05,
+    player.position.z+2.4
+  );
+
+  camera.lookAt(look);
+}
+
+function updateParticles(dt){
+  dust.rotation.y+=dt*.006;
+  dust.position.y=Math.sin(state.time*.12)*.05;
+
+  shhParticles.position.set(player.position.x,.12,player.position.z);
+  shhParticles.material.opacity=state.shushing?.48:0;
+
+  if(state.shushing){
+    var arr=particleGeometry.attributes.position.array;
+
+    for(var i=0;i<particleCount;i++){
+      var x=arr[i*3];
+      var z=arr[i*3+2];
+      var length=Math.sqrt(x*x+z*z)||1;
+
+      arr[i*3]+=x/length*dt*1.9;
+      arr[i*3+2]+=z/length*dt*1.9;
+      arr[i*3+1]+=dt*.22;
+
+      if(length>4.6){
+        var a=Math.random()*TAU;
+        var r=rand(.2,1);
+        arr[i*3]=Math.cos(a)*r;
+        arr[i*3+1]=rand(.1,2.6);
+        arr[i*3+2]=Math.sin(a)*r;
+      }
+    }
+
+    particleGeometry.attributes.position.needsUpdate=true;
+  }
+}
+
+function updateGame(dt){
+  state.time+=dt;
+  state.shushing=false;
+
+  if(performShh.cooldown>0){
+    performShh.cooldown-=dt;
+  }
+
+  if(input.shh&&state.breath>0){
+    performShh(dt);
+  }else{
+    state.breath=clamp(state.breath+dt*17,0,100);
+  }
+
+  updatePlayer(dt);
+  updateStudents(dt);
+  updatePulses(dt);
+  updateParticles(dt);
+  updateCamera(dt);
+
+  var talking=27-quietCount();
+  var difficulty=1+state.level*.1;
+  state.noise+=dt*(1.1+talking*.075)*difficulty;
+
+  if(state.shushing){
+    state.noise-=dt*1.6;
+  }
+
+  state.noise=clamp(state.noise,0,100);
+  audio.setNoise(state.noise);
+
+  if(quietCount()===27){
+    nextLevel();
+  }
+
+  if(state.noise>=100){
+    endGame();
+  }
+
+  if(state.comboTimer>0){
+    state.comboTimer-=dt;
+
+    if(state.comboTimer<=0){
+      $("combo").classList.remove("show");
+    }
+  }
+
+  updateHUD();
+}
+
+function updateHUD(){
+  var quiet=quietCount();
+
+  $("levelText").textContent=state.level;
+  $("scoreText").textContent=Math.floor(state.score);
+  $("quietText").textContent=quiet;
+  $("noiseText").textContent=Math.round(state.noise)+"%";
+  $("breathText").textContent=Math.round(state.breath)+"%";
+  $("noiseFill").style.width=state.noise+"%";
+  $("breathFill").style.width=state.breath+"%";
+  $("noiseBox").classList.toggle("danger",state.noise>=78);
+
+  if(state.time>8){
+    $("objective").style.opacity="0";
+  }
+}
+
+function startGame(){
+  audio.init();
+  audio.resume();
+
+  state.running=true;
+  state.paused=false;
+  state.ended=false;
+  state.level=1;
+  state.score=0;
+  state.noise=16;
+  state.breath=100;
+  state.time=0;
+  state.comboTimer=0;
+
+  player.position.set(0,0,-7.5);
+  player.rotation.set(0,0,0);
+  resetStudents();
+
+  $("intro").hidden=true;
+  $("endOverlay").hidden=true;
+  $("pauseOverlay").hidden=true;
+  $("hud").hidden=false;
+  $("touchUI").hidden=!MOBILE;
+  $("objective").style.opacity=".88";
+
+  clock.getDelta();
+}
+
+function togglePause(force){
+  if(!state.running||state.ended) return;
+
+  state.paused=typeof force==="boolean"?force:!state.paused;
+  $("pauseOverlay").hidden=!state.paused;
+
+  if(!state.paused){
+    audio.resume();
+    clock.getDelta();
+  }
+}
+
+function endGame(){
+  if(state.ended) return;
+
+  state.ended=true;
+  state.running=false;
+  state.shushing=false;
+  input.shh=false;
+
+  state.best=Math.max(state.best,Math.floor(state.score));
+  localStorage.setItem("doppia-v-v2-best",state.best);
+
+  audio.lose();
+
+  $("endScore").textContent=Math.floor(state.score);
+  $("endLevel").textContent=state.level;
+  $("endBest").textContent=state.best;
+  $("endOverlay").hidden=false;
+  $("hud").hidden=true;
+  $("touchUI").hidden=true;
+}
+
+function animate(){
+  requestAnimationFrame(animate);
+
+  var dt=Math.min(clock.getDelta(),.04);
+
+  if(state.running&&!state.paused&&!state.ended){
+    updateGame(dt);
+  }else{
+    var idle=performance.now()*.001;
+    dust.rotatio

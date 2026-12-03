@@ -1,0 +1,477 @@
+(ctx,w,h){
+    ctx.fillStyle="#f8f5eb";
+    ctx.beginPath();
+    ctx.arc(w/2,h/2,116,0,TAU);
+    ctx.fill();
+
+    ctx.strokeStyle="#2b3440";
+    ctx.lineWidth=12;
+    ctx.stroke();
+
+    ctx.fillStyle="#28313c";
+    ctx.font='700 22px "Manrope",sans-serif';
+    ctx.textAlign="center";
+    ctx.textBaseline="middle";
+
+    for(var i=1;i<=12;i++){
+      var a=i/12*TAU-Math.PI/2;
+      ctx.fillText(i,w/2+Math.cos(a)*86,h/2+Math.sin(a)*86);
+    }
+
+    ctx.strokeStyle="#28313c";
+    ctx.lineCap="round";
+    ctx.lineWidth=8;
+    ctx.beginPath();
+    ctx.moveTo(w/2,h/2);
+    ctx.lineTo(w/2+42,h/2-22);
+    ctx.stroke();
+
+    ctx.lineWidth=6;
+    ctx.beginPath();
+    ctx.moveTo(w/2,h/2);
+    ctx.lineTo(w/2-8,h/2-58);
+    ctx.stroke();
+  });
+
+  var clockMesh=new THREE.Mesh(
+    new THREE.CircleGeometry(1.05,32),
+    new THREE.MeshBasicMaterial({map:clockFace})
+  );
+  clockMesh.position.set(-8.2,5.6,-10.39);
+  world.add(clockMesh);
+}
+
+function createDesk(x,z,index){
+  var group=new THREE.Group();
+  var top=box(2.2,.18,1.35,MAT.woodLight,0,1.35,0);
+  var shelf=box(1.9,.08,1.05,MAT.wood,0,.78,.08);
+
+  var legPositions=[
+    [-.92,.67,-.5],
+    [.92,.67,-.5],
+    [-.92,.67,.5],
+    [.92,.67,.5]
+  ];
+
+  group.add(top,shelf);
+
+  legPositions.forEach(function(p){
+    group.add(box(.1,1.3,.1,MAT.metal,p[0],p[1],p[2]));
+  });
+
+  var paper=box(.75,.025,.55,MAT.paper,-.25,1.47,.02);
+  paper.rotation.y=rand(-.14,.14);
+  group.add(paper);
+
+  var pen=new THREE.Mesh(
+    new THREE.CylinderGeometry(.025,.025,.5,7),
+    new THREE.MeshStandardMaterial({color:pick([0x355cc9,0xc94c67,0x319573]),roughness:.55})
+  );
+
+  pen.rotation.z=Math.PI/2;
+  pen.position.set(.5,1.5,.05);
+  group.add(pen);
+
+  var chairSeat=box(1.25,.16,1.05,MAT.dark,0,.75,.95);
+  var chairBack=box(1.25,1.05,.14,MAT.dark,0,1.26,1.4);
+  group.add(chairSeat,chairBack);
+
+  group.position.set(x,0,z);
+  group.userData.radius=1.08;
+  group.userData.index=index;
+  world.add(group);
+
+  return group;
+}
+
+var desks=[];
+var students=[];
+
+function sphere(radius,material){
+  var mesh=new THREE.Mesh(new THREE.SphereGeometry(radius,16,12),material);
+  mesh.castShadow=true;
+  mesh.receiveShadow=true;
+  return mesh;
+}
+
+function createStudent(x,z,index){
+  var group=new THREE.Group();
+  var skinColors=[0xf0bd91,0xd9996f,0x9b6045,0xf1c9a7,0xb87956];
+  var shirtColors=[0x486fc2,0xa94c64,0x4d987c,0xe08a43,0x6656a8,0x407b91];
+  var hairColors=[0x251b18,0x5a3624,0xc39562,0x17191f,0x773e2e];
+
+  var skin=new THREE.MeshStandardMaterial({
+    color:pick(skinColors),
+    roughness:.72
+  });
+
+  var shirt=new THREE.MeshStandardMaterial({
+    color:pick(shirtColors),
+    roughness:.75
+  });
+
+  var hair=new THREE.MeshStandardMaterial({
+    color:pick(hairColors),
+    roughness:.82
+  });
+
+  var torso=new THREE.Mesh(
+    new THREE.CapsuleGeometry(.35,.65,5,10),
+    shirt
+  );
+  torso.position.y=1.62;
+  torso.castShadow=true;
+
+  var head=sphere(.34,skin);
+  head.position.y=2.47;
+
+  var hairCap=new THREE.Mesh(
+    new THREE.SphereGeometry(.355,16,10,0,TAU,0,Math.PI*.54),
+    hair
+  );
+  hairCap.position.set(0,2.56,0);
+  hairCap.castShadow=true;
+
+  var nose=new THREE.Mesh(new THREE.ConeGeometry(.055,.16,7),skin);
+  nose.rotation.x=Math.PI/2;
+  nose.position.set(0,2.46,-.33);
+
+  var eyeMat=new THREE.MeshBasicMaterial({color:0x18202a});
+  var eye1=sphere(.025,eyeMat);
+  var eye2=sphere(.025,eyeMat);
+  eye1.position.set(-.105,2.52,-.315);
+  eye2.position.set(.105,2.52,-.315);
+
+  var mouth=new THREE.Mesh(
+    new THREE.TorusGeometry(.08,.018,6,16,Math.PI),
+    new THREE.MeshBasicMaterial({color:0x7c3041})
+  );
+  mouth.rotation.z=Math.PI;
+  mouth.position.set(0,2.34,-.326);
+
+  var arm1=new THREE.Mesh(new THREE.CapsuleGeometry(.09,.48,4,8),skin);
+  var arm2=arm1.clone();
+  arm1.position.set(-.43,1.68,-.04);
+  arm2.position.set(.43,1.68,-.04);
+  arm1.rotation.z=-.22;
+  arm2.rotation.z=.22;
+
+  var legMat=new THREE.MeshStandardMaterial({color:0x26364c,roughness:.8});
+  var leg1=new THREE.Mesh(new THREE.CapsuleGeometry(.11,.5,4,8),legMat);
+  var leg2=leg1.clone();
+  leg1.position.set(-.16,.84,.04);
+  leg2.position.set(.16,.84,.04);
+
+  group.add(torso,head,hairCap,nose,eye1,eye2,mouth,arm1,arm2,leg1,leg2);
+  group.position.set(x,0,z+.9);
+  group.rotation.y=Math.PI;
+  group.scale.setScalar(.91+Math.random()*.14);
+
+  group.userData={
+    quiet:false,
+    quietTime:0,
+    chatter:rand(0,TAU),
+    speed:rand(2.1,4.1),
+    baseY:0,
+    head:head,
+    mouth:mouth,
+    arm1:arm1,
+    arm2:arm2,
+    index:index
+  };
+
+  world.add(group);
+  students.push(group);
+  return group;
+}
+
+function createClass(){
+  var xs=[-7.3,-3.65,0,3.65,7.3];
+  var zs=[-3.6,.2,4,7.8,11.6];
+  var layout=[];
+
+  for(var r=0;r<5;r++){
+    for(var c=0;c<5;c++){
+      layout.push([xs[c],zs[r]]);
+    }
+  }
+
+  layout.push([-5.5,13.5]);
+  layout.push([5.5,13.5]);
+
+  layout.forEach(function(pos,index){
+    desks.push(createDesk(pos[0],pos[1],index));
+    createStudent(pos[0],pos[1],index);
+  });
+}
+
+function createTeacher(){
+  var group=new THREE.Group();
+
+  var skin=new THREE.MeshStandardMaterial({color:0xedbd9b,roughness:.66});
+  var blazer=new THREE.MeshStandardMaterial({color:0x3b3a74,roughness:.52});
+  var shirt=new THREE.MeshStandardMaterial({color:0xf0e9df,roughness:.82});
+  var skirt=new THREE.MeshStandardMaterial({color:0x242942,roughness:.58});
+  var hair=new THREE.MeshStandardMaterial({color:0x2c211e,roughness:.78});
+  var shoe=new THREE.MeshStandardMaterial({color:0x161923,roughness:.43});
+
+  var torso=new THREE.Mesh(new THREE.CapsuleGeometry(.43,.98,6,12),blazer);
+  torso.position.y=1.55;
+  torso.castShadow=true;
+
+  var shirtFront=box(.34,.85,.05,shirt,0,1.62,-.39);
+  shirtFront.rotation.x=.03;
+
+  var lower=new THREE.Mesh(new THREE.CylinderGeometry(.44,.58,.85,16),skirt);
+  lower.position.y=.84;
+  lower.castShadow=true;
+
+  var neck=new THREE.Mesh(new THREE.CylinderGeometry(.13,.15,.25,12),skin);
+  neck.position.y=2.24;
+
+  var head=sphere(.42,skin);
+  head.position.y=2.64;
+
+  var hairBack=sphere(.44,hair);
+  hairBack.scale.set(1.03,1.18,.78);
+  hairBack.position.set(0,2.73,.13);
+
+  var facePatch=sphere(.36,skin);
+  facePatch.scale.set(1,.95,.44);
+  facePatch.position.set(0,2.62,-.31);
+
+  var bun=sphere(.24,hair);
+  bun.position.set(0,2.97,.27);
+
+  var glassesMaterial=new THREE.MeshStandardMaterial({
+    color:0x202638,
+    metalness:.5,
+    roughness:.32
+  });
+
+  function glassesRing(x){
+    var ring=new THREE.Mesh(new THREE.TorusGeometry(.145,.018,8,20),glassesMaterial);
+    ring.position.set(x,2.68,-.405);
+    return ring;
+  }
+
+  var glass1=glassesRing(-.16);
+  var glass2=glassesRing(.16);
+  var bridge=box(.13,.025,.025,glassesMaterial,0,2.68,-.405);
+
+  var eyeMaterial=new THREE.MeshBasicMaterial({color:0x17212c});
+  var eye1=sphere(.029,eyeMaterial);
+  var eye2=sphere(.029,eyeMaterial);
+  eye1.position.set(-.16,2.69,-.413);
+  eye2.position.set(.16,2.69,-.413);
+
+  var nose=new THREE.Mesh(new THREE.ConeGeometry(.065,.2,8),skin);
+  nose.rotation.x=Math.PI/2;
+  nose.position.set(0,2.58,-.43);
+
+  var mouth=new THREE.Mesh(
+    new THREE.TorusGeometry(.09,.021,7,20,Math.PI),
+    new THREE.MeshBasicMaterial({color:0x9c4058})
+  );
+  mouth.rotation.z=Math.PI;
+  mouth.position.set(0,2.46,-.424);
+
+  var armMaterial=blazer;
+  var armL=new THREE.Mesh(new THREE.CapsuleGeometry(.13,.76,6,10),armMaterial);
+  var armR=armL.clone();
+  armL.position.set(-.53,1.6,-.02);
+  armR.position.set(.53,1.6,-.02);
+
+  var handL=sphere(.15,skin);
+  var handR=sphere(.15,skin);
+  handL.position.set(-.53,1.06,-.02);
+  handR.position.set(.53,1.06,-.02);
+
+  var legMaterial=new THREE.MeshStandardMaterial({color:0xd5b18f,roughness:.72});
+  var legL=new THREE.Mesh(new THREE.CapsuleGeometry(.11,.58,5,8),legMaterial);
+  var legR=legL.clone();
+  legL.position.set(-.2,.25,0);
+  legR.position.set(.2,.25,0);
+
+  var shoeL=box(.28,.15,.47,shoe,-.2,.05,-.08);
+  var shoeR=box(.28,.15,.47,shoe,.2,.05,-.08);
+
+  group.add(
+    torso,shirtFront,lower,neck,head,hairBack,facePatch,bun,
+    glass1,glass2,bridge,eye1,eye2,nose,mouth,
+    armL,armR,handL,handR,legL,legR,shoeL,shoeR
+  );
+
+  group.position.set(0,0,-7.5);
+  group.userData={
+    armL:armL,
+    armR:armR,
+    handL:handL,
+    handR:handR,
+    body:torso,
+    phase:0,
+    velocity:new THREE.Vector3()
+  };
+
+  world.add(group);
+  return group;
+}
+
+createRoom();
+createClass();
+var player=createTeacher();
+
+var dustGeometry=new THREE.BufferGeometry();
+var dustCount=MOBILE?90:180;
+var dustPositions=new Float32Array(dustCount*3);
+
+for(var i=0;i<dustCount;i++){
+  dustPositions[i*3]=rand(-12,12);
+  dustPositions[i*3+1]=rand(.2,7.2);
+  dustPositions[i*3+2]=rand(-10,15.5);
+}
+
+dustGeometry.setAttribute("position",new THREE.BufferAttribute(dustPositions,3));
+
+var dust=new THREE.Points(
+  dustGeometry,
+  new THREE.PointsMaterial({
+    color:0xffe9c1,
+    size:.035,
+    transparent:true,
+    opacity:.35,
+    depthWrite:false
+  })
+);
+
+scene.add(dust);
+
+var pulseMaterial=new THREE.MeshBasicMaterial({
+  color:0x76eaff,
+  transparent:true,
+  opacity:0,
+  side:THREE.DoubleSide,
+  depthWrite:false,
+  blending:THREE.AdditiveBlending
+});
+
+var pulseRings=[];
+
+for(i=0;i<4;i++){
+  var ring=new THREE.Mesh(
+    new THREE.RingGeometry(.92,1.04,64),
+    pulseMaterial.clone()
+  );
+  ring.rotation.x=-Math.PI/2;
+  ring.visible=false;
+  scene.add(ring);
+  pulseRings.push({mesh:ring,age:0,active:false});
+}
+
+var particleGeometry=new THREE.BufferGeometry();
+var particleCount=MOBILE?80:150;
+var particlePositions=new Float32Array(particleCount*3);
+particleGeometry.setAttribute("position",new THREE.BufferAttribute(particlePositions,3));
+
+var shhParticles=new THREE.Points(
+  particleGeometry,
+  new THREE.PointsMaterial({
+    color:0x8eedff,
+    size:.095,
+    transparent:true,
+    opacity:0,
+    blending:THREE.AdditiveBlending,
+    depthWrite:false
+  })
+);
+
+scene.add(shhParticles);
+
+function resetParticles(){
+  for(var i=0;i<particleCount;i++){
+    var a=Math.random()*TAU;
+    var r=Math.random()*4;
+    particlePositions[i*3]=Math.cos(a)*r;
+    particlePositions[i*3+1]=rand(.1,2.8);
+    particlePositions[i*3+2]=Math.sin(a)*r;
+  }
+  particleGeometry.attributes.position.needsUpdate=true;
+}
+
+resetParticles();
+
+var audio={
+  ctx:null,
+  master:null,
+  noiseBuffer:null,
+  chatterGain:null,
+  initialized:false,
+
+  init:function(){
+    if(this.initialized) return;
+
+    var AudioContext=window.AudioContext||window.webkitAudioContext;
+    if(!AudioContext) return;
+
+    this.ctx=new AudioContext();
+    this.master=this.ctx.createGain();
+    this.master.gain.value=.6;
+    this.master.connect(this.ctx.destination);
+
+    var length=this.ctx.sampleRate*2;
+    this.noiseBuffer=this.ctx.createBuffer(1,length,this.ctx.sampleRate);
+    var data=this.noiseBuffer.getChannelData(0);
+
+    for(var i=0;i<length;i++){
+      data[i]=Math.random()*2-1;
+    }
+
+    var chatter=this.ctx.createBufferSource();
+    chatter.buffer=this.noiseBuffer;
+    chatter.loop=true;
+
+    var filter=this.ctx.createBiquadFilter();
+    filter.type="bandpass";
+    filter.frequency.value=760;
+    filter.Q.value=.55;
+
+    this.chatterGain=this.ctx.createGain();
+    this.chatterGain.gain.value=.018;
+
+    chatter.connect(filter);
+    filter.connect(this.chatterGain);
+    this.chatterGain.connect(this.master);
+    chatter.start();
+
+    this.initialized=true;
+  },
+
+  resume:function(){
+    if(this.ctx&&this.ctx.state==="suspended") this.ctx.resume();
+  },
+
+  setNoise:function(value){
+    if(this.chatterGain&&!state.muted){
+      this.chatterGain.gain.value=.005+value/100*.055;
+    }
+  },
+
+  shh:function(){
+    if(!this.ctx||state.muted) return;
+
+    var now=this.ctx.currentTime;
+    var src=this.ctx.createBufferSource();
+    src.buffer=this.noiseBuffer;
+
+    var high=this.ctx.createBiquadFilter();
+    high.type="highpass";
+    high.frequency.value=1100;
+
+    var band=this.ctx.createBiquadFilter();
+    band.type="bandpass";
+    band.frequency.setValueAtTime(1800,now);
+    band.frequency.exponentialRampToValueAtTime(4100,now+.5);
+    band.Q.value=.7;
+
+    var gain=this.ctx.createGain();
+    gain.gain.setV

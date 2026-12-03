@@ -1,0 +1,9 @@
+html_chars=56836
+inline_scripts=2
+node_check_0=0
+
+
+node_check_1=0
+
+
+three_apis=ACESFilmicToneMapping,AdditiveBlending,BoxGeometry,BufferAttribute,BufferGeometry,CanvasTexture,CapsuleGeometry,CircleGeometry,Clock,Color,ConeGeometry,CylinderGeometry,DirectionalLight,DoubleSide,FogExp2,Group,HemisphereLight,Mesh,MeshBasicMaterial,MeshStandardMaterial,PCFShadowMap,PCFSoftShadowMap,PerspectiveCamera,PlaneGeometry,PointLight,Points,PointsMaterial,RepeatWrapping,RingGeometry,Scene,SphereGeometry,TorusGeometry,Vector3,WebGLRenderer,sRGBEncoding

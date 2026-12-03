@@ -1,0 +1,149 @@
+n.y+=dt*.004;
+
+    students.forEach(function(student,index){
+      if(!state.running){
+        student.rotation.z=Math.sin(idle*1.2+index)*.015;
+      }
+    });
+
+    if(!state.running){
+      camera.position.x=Math.sin(idle*.12)*1.2;
+      camera.lookAt(0,1.2,3.5);
+    }
+  }
+
+  renderer.render(scene,camera);
+}
+
+function setKey(code,value){
+  if(code==="KeyW"||code==="ArrowUp") input.up=value;
+  if(code==="KeyS"||code==="ArrowDown") input.down=value;
+  if(code==="KeyA"||code==="ArrowLeft") input.left=value;
+  if(code==="KeyD"||code==="ArrowRight") input.right=value;
+  if(code==="Space") input.shh=value;
+}
+
+addEventListener("keydown",function(event){
+  if([
+    "KeyW","KeyA","KeyS","KeyD",
+    "ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"
+  ].indexOf(event.code)>=0){
+    event.preventDefault();
+  }
+
+  setKey(event.code,true);
+
+  if((event.code==="Escape"||event.code==="KeyP")&&!event.repeat){
+    togglePause();
+  }
+
+  if(event.code==="KeyM"&&!event.repeat){
+    toggleSound();
+  }
+});
+
+addEventListener("keyup",function(event){
+  setKey(event.code,false);
+});
+
+addEventListener("blur",function(){
+  if(state.running&&!state.ended){
+    togglePause(true);
+  }
+});
+
+function toggleSound(){
+  state.muted=!state.muted;
+
+  if(audio.master){
+    audio.master.gain.value=state.muted?0:.6;
+  }
+
+  $("soundButton").style.opacity=state.muted?".45":"1";
+}
+
+$("playButton").addEventListener("click",startGame);
+$("restartButton").addEventListener("click",startGame);
+$("restartPauseButton").addEventListener("click",startGame);
+$("resumeButton").addEventListener("click",function(){ togglePause(false); });
+$("pauseButton").addEventListener("click",function(){ togglePause(); });
+$("soundButton").addEventListener("click",toggleSound);
+
+var touchShh=$("touchShh");
+
+function pressShh(event){
+  event.preventDefault();
+  input.shh=true;
+  audio.resume();
+}
+
+function releaseShh(event){
+  if(event) event.preventDefault();
+  input.shh=false;
+}
+
+touchShh.addEventListener("pointerdown",pressShh);
+touchShh.addEventListener("pointerup",releaseShh);
+touchShh.addEventListener("pointercancel",releaseShh);
+touchShh.addEventListener("pointerleave",releaseShh);
+
+var joystick=$("joystick");
+var knob=$("knob");
+var activePointer=null;
+
+function updateJoystick(event){
+  var rect=joystick.getBoundingClientRect();
+  var cx=rect.left+rect.width/2;
+  var cy=rect.top+rect.height/2;
+  var dx=event.clientX-cx;
+  var dy=event.clientY-cy;
+  var max=rect.width*.31;
+  var length=Math.sqrt(dx*dx+dy*dy);
+
+  if(length>max){
+    dx=dx/length*max;
+    dy=dy/length*max;
+  }
+
+  knob.style.transform="translate("+dx+"px,"+dy+"px)";
+  input.joyX=dx/max;
+  input.joyY=dy/max;
+}
+
+joystick.addEventListener("pointerdown",function(event){
+  event.preventDefault();
+  activePointer=event.pointerId;
+  joystick.setPointerCapture(event.pointerId);
+  updateJoystick(event);
+});
+
+joystick.addEventListener("pointermove",function(event){
+  if(event.pointerId===activePointer){
+    updateJoystick(event);
+  }
+});
+
+function resetJoystick(event){
+  if(activePointer===null) return;
+  if(event&&event.pointerId!==activePointer) return;
+
+  activePointer=null;
+  input.joyX=0;
+  input.joyY=0;
+  knob.style.transform="translate(0,0)";
+}
+
+joystick.addEventListener("pointerup",resetJoystick);
+joystick.addEventListener("pointercancel",resetJoystick);
+
+addEventListener("resize",function(){
+  camera.aspect=innerWidth/innerHeight;
+  camera.fov=innerWidth<innerHeight?68:55;
+  camera.updateProjectionMatrix();
+
+  renderer.setSize(innerWidth,innerHeight);
+  renderer.setPixelRatio(Math.min(devicePixelRatio||1,MOBILE?1.35:1.8));
+});
+
+animate();
+})();
