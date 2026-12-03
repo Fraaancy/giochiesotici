@@ -119,7 +119,7 @@
       border-radius: inherit;
     }
 
-    /* Riflesso vetroso interno iOS-style + tinta leggera sopra la lente */
+    /* Fallback CSS (quando il motore ottico non è disponibile): vetro smerigliato classico */
     .lg-tint-layer {
       position: absolute;
       inset: 0;
@@ -140,11 +140,42 @@
       -webkit-backdrop-filter: blur(18px) saturate(170%);
     }
 
-    /* Quando createGlass è attivo, disattiva il blur CSS per lasciare la lente pura e nitida */
+    /*
+     * Motore ottico attivo: niente gradiente bianco "glassmorphism" sopra la lente.
+     * Solo una tinta scura leggerissima, un bordo da mezzo pixel e una luce sottile in alto,
+     * come il vetro di iOS: il centro resta piatto e limpido, la rifrazione si vede.
+     */
     html.has-lg-engine .lg-tint-layer {
       backdrop-filter: none;
       -webkit-backdrop-filter: none;
+      background: rgba(12, 16, 36, 0.16);
+      box-shadow:
+        inset 0 0 0 0.5px rgba(255, 255, 255, 0.24),
+        inset 0 1px 1px rgba(255, 255, 255, 0.20),
+        inset 0 -10px 24px rgba(255, 255, 255, 0.04);
     }
+
+    /* Vibrancy: Apple satura i colori che passano attraverso il vetro */
+    html.has-lg-engine .lg-bg-copy {
+      filter: saturate(1.8) brightness(1.06);
+    }
+
+    /* Riflesso morbido che segue il mouse su card, featured e chip */
+    .lg-tint-layer::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: radial-gradient(
+        220px circle at var(--mx, 30%) var(--my, 0%),
+        rgba(255, 255, 255, 0.12),
+        transparent 60%
+      );
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    [data-lg-radius]:hover .lg-tint-layer::after { opacity: 1; }
 
     /* Layer <lg-panel> per le barre flottanti (sopra DOM dinamico) */
     .lg-layer {
@@ -771,6 +802,70 @@
       pointer-events: none;
     }
 
+    /* Schermata di caricamento separata dall'iframe: resta fluida mentre il gioco si avvia. */
+    .frame-loader {
+      z-index: 3;
+      overflow: hidden;
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 0.28s ease, visibility 0.28s ease;
+      background:
+        radial-gradient(680px 420px at 50% 44%, rgba(99, 102, 241, 0.22), transparent 68%),
+        #05070e;
+    }
+
+    .frame-loader.is-hidden {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    .loading-card {
+      display: grid;
+      justify-items: center;
+      gap: 14px;
+      min-width: min(320px, calc(100vw - 40px));
+      padding: 28px 30px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 26px;
+      background: rgba(13, 17, 38, 0.78);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.18),
+        0 24px 70px rgba(0, 0, 0, 0.5);
+      text-align: center;
+    }
+
+    .loading-spinner {
+      width: 42px;
+      height: 42px;
+      border: 3px solid rgba(255, 255, 255, 0.16);
+      border-top-color: #a5b4fc;
+      border-right-color: #f472b6;
+      border-radius: 50%;
+      animation: playerSpin 0.8s linear infinite;
+      box-shadow: 0 0 26px rgba(99, 102, 241, 0.25);
+    }
+
+    .loading-card strong {
+      font-family: var(--disp);
+      font-size: 1.05rem;
+      color: #fff;
+    }
+
+    .loading-card span {
+      max-width: 30ch;
+      color: var(--muted);
+      font-size: 0.84rem;
+    }
+
+    @keyframes playerSpin { to { transform: rotate(360deg); } }
+
+    #frame {
+      opacity: 0;
+      transition: opacity 0.24s ease;
+    }
+
+    #player.is-ready #frame { opacity: 1; }
+
     iframe {
       position: relative;
       z-index: 1;
@@ -941,7 +1036,7 @@
 <body>
   <header class="search-dock">
     <div class="search-box">
-      <lg-panel class="lg-layer" aria-hidden="true" radius="29" blur="0"></lg-panel>
+      <lg-panel class="lg-layer" aria-hidden="true" radius="capsule" backdrop="#arcade-stage" refraction="22" bezel="0.55" curvature="3" chroma="0.05" blur="2" specular="0.7" specular-width="1.4" light-angle="-120"></lg-panel>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
       </svg>
@@ -960,7 +1055,7 @@
           <h1>Giochi orribili <span class="grad">con persone orribili.</span></h1>
           <p>Un insieme per niente curato di minigiochi creati a causa dell'elevata disoccupazione.</p>
           <div class="hero-stats">
-            <div class="stat-chip" data-lg-radius="18" data-lg-refraction="34" data-lg-bezel="0.7" data-lg-blur="0">
+            <div class="stat-chip" data-lg-radius="18">
               <div class="lg-wrap" aria-hidden="true">
                 <div class="lg-lens-stage"><div class="lg-bg-copy"></div></div>
                 <div class="lg-tint-layer"></div>
@@ -968,7 +1063,7 @@
               <strong id="stat-total">0</strong>
               <span>Giochi disponibili</span>
             </div>
-            <div class="stat-chip" data-lg-radius="18" data-lg-refraction="34" data-lg-bezel="0.7" data-lg-blur="0">
+            <div class="stat-chip" data-lg-radius="18">
               <div class="lg-wrap" aria-hidden="true">
                 <div class="lg-lens-stage"><div class="lg-bg-copy"></div></div>
                 <div class="lg-tint-layer"></div>
@@ -995,20 +1090,26 @@
 
   <div id="player" role="dialog" aria-modal="true" aria-labelledby="ptitle" hidden>
     <div class="frame-wrap">
-      <div class="frame-loader">Caricamento del gioco...</div>
+      <div class="frame-loader" role="status" aria-live="polite">
+        <div class="loading-card">
+          <div class="loading-spinner" aria-hidden="true"></div>
+          <strong id="loading-title">Caricamento del gioco</strong>
+          <span>Sto preparando tutto. Il gioco partirà appena è pronto.</span>
+        </div>
+      </div>
       <iframe id="frame" title="Gioco" allow="fullscreen;autoplay;gamepad" allowfullscreen sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-pointer-lock"></iframe>
     </div>
 
     <div id="pdock-wrap" class="player-dock-wrap">
       <button id="ptoggle" class="dock-toggle" type="button" aria-expanded="false" aria-controls="pdock" aria-label="Mostra barra di uscita">
-        <lg-panel class="lg-layer" aria-hidden="true" radius="999" blur="1"></lg-panel>
+        <lg-panel class="lg-layer" aria-hidden="true" radius="capsule" refraction="22" bezel="0.55" curvature="3" chroma="0.05" blur="2" specular="0.7" specular-width="1.4" light-angle="-120"></lg-panel>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="m18 15-6-6-6 6"/>
         </svg>
       </button>
 
       <div id="pdock" class="player-dock">
-        <lg-panel class="lg-layer" aria-hidden="true" radius="999" blur="1"></lg-panel>
+        <lg-panel class="lg-layer" aria-hidden="true" radius="capsule" refraction="22" bezel="0.55" curvature="3" chroma="0.05" blur="2" specular="0.7" specular-width="1.4" light-angle="-120"></lg-panel>
         <strong id="ptitle" class="player-dock-title">Gioco</strong>
         <button id="pclose" class="dock-btn-exit" type="button">✕ Esci</button>
       </div>
@@ -1086,9 +1187,34 @@
       });
     }
 
+    /*
+     * Ottica stile iOS.
+     * Su iPhone il bordo curvo del vetro è sottile (15-25 px) e il centro è piatto e limpido:
+     * per questo lo spessore del bordo è in px fissi e viene convertito in "bezel"
+     * (frazione di metà lato corto) in base alla dimensione reale dell'elemento.
+     * Chroma basso (poca frangia arcobaleno), luce da in alto a sinistra, riflesso morbido.
+     */
+    function iosOptics(host, rect) {
+      const minSide = Math.min(rect.width, rect.height);
+      const big = minSide > 160;          // card e featured vs chip piccoli
+      const rimPx = big ? 22 : 14;        // spessore del bordo curvo in px
+      return {
+        fit: true,
+        radius: Number(host.dataset.lgRadius) || 24,
+        bezel: Math.min(0.9, rimPx / (minSide / 2)),
+        refraction: big ? 28 : 18,
+        curvature: 3,
+        ior: 1.45,
+        chroma: 0.06,
+        blur: big ? 2.5 : 1,
+        specular: 0.7,
+        specularWidth: 1.4,
+        lightAngle: -120
+      };
+    }
+
     function mountAllLenses(root = document) {
       if (!root) return;
-      const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
       root.querySelectorAll('[data-lg-radius]').forEach(host => {
         const lensEl = host.querySelector('.lg-lens-stage');
         const bgCopy = host.querySelector('.lg-bg-copy');
@@ -1096,24 +1222,14 @@
 
         alignBgCopy(host, bgCopy);
 
-        if (!createGlassFn || reduced || lensRegistry.has(lensEl)) return;
+        // Il vetro è statico, non un'animazione: resta attivo anche con "movimento ridotto"
+        // (su Windows basta avere spento "Effetti di animazione" e altrimenti sparirebbe tutto).
+        if (!createGlassFn || lensRegistry.has(lensEl)) return;
         const rect = lensEl.getBoundingClientRect();
         if (!rect.width || !rect.height) return;
 
         try {
-          const inst = createGlassFn(lensEl, {
-            fit: true,
-            radius: Number(host.dataset.lgRadius) || 24,
-            refraction: Number(host.dataset.lgRefraction) || 40,
-            bezel: Number(host.dataset.lgBezel) || 0.65,
-            curvature: 4.5,
-            ior: 1.55,
-            chroma: 0.36,
-            blur: host.dataset.lgBlur !== undefined ? Number(host.dataset.lgBlur) : 0.4,
-            specular: 0.96,
-            specularWidth: 2.2,
-            lightAngle: -55
-          });
+          const inst = createGlassFn(lensEl, iosOptics(host, rect));
           lensRegistry.set(lensEl, inst);
         } catch (_) {}
       });
@@ -1148,7 +1264,7 @@
 
       if (!games.length) {
         slot.innerHTML = `
-          <div class="featured-card" data-lg-radius="28" data-lg-refraction="42" data-lg-bezel="0.62" data-lg-blur="0.4">
+          <div class="featured-card" data-lg-radius="28">
             <div class="lg-wrap" aria-hidden="true">
               <div class="lg-lens-stage"><div class="lg-bg-copy"></div></div>
               <div class="lg-tint-layer"></div>
@@ -1165,7 +1281,7 @@
       const feat = games.find(g => g.inEvidenza) || games[0];
       const [c1, c2] = feat.colori || PALETTE[0];
       slot.innerHTML = `
-        <article class="featured-card" style="--feat-color: ${c1}55" data-lg-radius="28" data-lg-refraction="42" data-lg-bezel="0.62" data-lg-blur="0.4">
+        <article class="featured-card" style="--feat-color: ${c1}55" data-lg-radius="28">
           <div class="lg-wrap" aria-hidden="true">
             <div class="lg-lens-stage"><div class="lg-bg-copy"></div></div>
             <div class="lg-tint-layer"></div>
@@ -1228,7 +1344,7 @@
         const isPlayed = playedSet.has(g.id);
 
         return `
-          <li class="game-card" data-game-id="${esc(g.id)}" style="--card-a:${a};--card-b:${b};--card-glow:${glow}" data-lg-radius="24" data-lg-refraction="40" data-lg-bezel="0.62" data-lg-blur="0.4">
+          <li class="game-card" data-game-id="${esc(g.id)}" style="--card-a:${a};--card-b:${b};--card-glow:${glow}" data-lg-radius="24">
             <div class="lg-wrap" aria-hidden="true">
               <div class="lg-lens-stage"><div class="lg-bg-copy"></div></div>
               <div class="lg-tint-layer"></div>
@@ -1342,14 +1458,14 @@
       }
     });
 
-    // Subtle pointer glow on cards
-    $('album').addEventListener('pointermove', e => {
-      const card = e.target.closest('.game-card');
-      if (!card) return;
-      const r = card.getBoundingClientRect();
-      card.style.setProperty('--mx', `${e.clientX - r.left}px`);
-      card.style.setProperty('--my', `${e.clientY - r.top}px`);
-    });
+    // Luce che segue il mouse su tutti gli elementi di vetro (card, featured, chip)
+    document.addEventListener('pointermove', e => {
+      const host = e.target.closest?.('[data-lg-radius]');
+      if (!host) return;
+      const r = host.getBoundingClientRect();
+      host.style.setProperty('--mx', `${e.clientX - r.left}px`);
+      host.style.setProperty('--my', `${e.clientY - r.top}px`);
+    }, { passive: true });
 
     const previewTimers = new WeakMap();
     const previewFrames = new WeakMap();
@@ -1444,6 +1560,100 @@
       renderCatalog();
     });
 
+    /*
+     * Transizione di caricamento: si anima solo una card leggera, mai l'iframe.
+     * Il gioco resta invisibile finché non emette load, poi compare con una dissolvenza.
+     */
+    const openGameWithoutTransition = openGame;
+    const closeGameWithoutTransition = closeGame;
+    let playerTransition = null;
+    let playerIsClosing = false;
+    let playerLoadToken = 0;
+    let loaderSafetyTimer = 0;
+
+    function cancelPlayerTransition() {
+      if (playerTransition) {
+        playerTransition.cancel();
+        playerTransition = null;
+      }
+    }
+
+    function showPlayerLoader(game) {
+      const player = $('player');
+      player.classList.remove('is-ready');
+      player.querySelector('.frame-loader').classList.remove('is-hidden');
+      const title = $('loading-title');
+      if (title) title.textContent = game?.titolo ? `Caricamento di ${game.titolo}` : 'Caricamento del gioco';
+    }
+
+    function revealLoadedGame(token) {
+      if (token !== playerLoadToken || $('player').hidden || playerIsClosing) return;
+      clearTimeout(loaderSafetyTimer);
+      const player = $('player');
+      player.classList.add('is-ready');
+      player.querySelector('.frame-loader').classList.add('is-hidden');
+    }
+
+    openGame = function(game) {
+      if (!game) return;
+      playerIsClosing = false;
+      cancelPlayerTransition();
+      const token = ++playerLoadToken;
+
+      showPlayerLoader(game);
+      openGameWithoutTransition(game);
+
+      // Se un gioco non segnala il caricamento, dopo 8 secondi lo mostriamo comunque.
+      clearTimeout(loaderSafetyTimer);
+      loaderSafetyTimer = setTimeout(() => revealLoadedGame(token), 8000);
+
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const loaderCard = $('player').querySelector('.loading-card');
+      playerTransition = loaderCard.animate([
+        { opacity: 0, transform: 'translateY(14px) scale(0.97)' },
+        { opacity: 1, transform: 'translateY(0) scale(1)' }
+      ], {
+        duration: 260,
+        easing: 'cubic-bezier(.16, 1, .3, 1)'
+      });
+      playerTransition.finished.catch(() => {}).finally(() => { playerTransition = null; });
+    };
+
+    closeGame = function() {
+      const player = $('player');
+      if (player.hidden || playerIsClosing) return;
+
+      playerIsClosing = true;
+      ++playerLoadToken;
+      clearTimeout(loaderSafetyTimer);
+      cancelPlayerTransition();
+      setDockOpen(false);
+
+      const finishClose = () => {
+        cancelPlayerTransition();
+        playerIsClosing = false;
+        player.classList.remove('is-ready');
+        player.querySelector('.frame-loader').classList.remove('is-hidden');
+        closeGameWithoutTransition();
+      };
+
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        finishClose();
+        return;
+      }
+
+      // Solo opacity + transform (niente blur o clip-path): restano fluidi anche con il gioco attivo.
+      playerTransition = player.animate([
+        { opacity: 1, transform: 'translateY(0) scale(1)' },
+        { opacity: 0, transform: 'translateY(12px) scale(0.985)' }
+      ], {
+        duration: 220,
+        easing: 'cubic-bezier(.4, 0, 1, 1)',
+        fill: 'forwards'
+      });
+      playerTransition.finished.then(finishClose).catch(finishClose);
+    };
+
     $('ptoggle').addEventListener('click', () => {
       setDockOpen(!$('pdock-wrap').classList.contains('is-open'));
     });
@@ -1452,6 +1662,7 @@
 
     $('frame').addEventListener('load', () => {
       makeFullBleed($('frame'));
+      if ($('frame').src && $('frame').src !== 'about:blank') revealLoadedGame(playerLoadToken);
     });
 
     addEventListener('keydown', e => {
