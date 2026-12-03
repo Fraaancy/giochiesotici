@@ -1,0 +1,33 @@
+name: Applica animazioni player
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [fix/desktop-liquid-glass]
+    paths:
+      - scripts/add-player-transitions.py
+      - .github/workflows/apply-player-transitions.yml
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fix/desktop-liquid-glass
+      - name: Applica la patch
+        run: python scripts/add-player-transitions.py
+      - name: Salva index.html aggiornato
+        run: |
+          if git diff --quiet; then
+            echo "Nessuna modifica da salvare"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git commit -m "Aggiungi animazioni di entrata e uscita dai giochi"
+          git push
