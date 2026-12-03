@@ -1,5 +1,6 @@
 from pathlib import Path
 
+# Patch: schermata di caricamento fluida tra catalogo e gioco.
 path = Path('index.html')
 text = path.read_text(encoding='utf-8')
 
@@ -33,8 +34,6 @@ css = r'''    /* Schermata di caricamento separata dall'iframe: resta fluida men
       box-shadow:
         inset 0 1px 0 rgba(255, 255, 255, 0.18),
         0 24px 70px rgba(0, 0, 0, 0.5);
-      backdrop-filter: blur(18px) saturate(150%);
-      -webkit-backdrop-filter: blur(18px) saturate(150%);
       text-align: center;
     }
 
@@ -92,13 +91,14 @@ elif 'id="loading-title"' not in text:
 
 start = text.find('    /* Transizione cinematografica tra catalogo e player.')
 end_marker = "    $('ptoggle').addEventListener('click', () => {"
-end = text.find(end_marker, start)
-if start == -1 or end == -1:
-    raise SystemExit('Blocco animazioni non trovato')
+if start != -1:
+    end = text.find(end_marker, start)
+    if end == -1:
+        raise SystemExit('Fine blocco animazioni non trovata')
 
-new_js = r'''    /*
-     * La transizione anima solo un overlay leggero. L'iframe viene mostrato dopo il suo
-     * evento load, così il lavoro pesante del gioco non interrompe l'animazione iniziale.
+    new_js = r'''    /*
+     * Transizione di caricamento: si anima solo una card leggera, mai l'iframe.
+     * Il gioco resta invisibile finché non emette load, poi compare con una dissolvenza.
      */
     const openGameWithoutTransition = openGame;
     const closeGameWithoutTransition = closeGame;
@@ -116,10 +116,9 @@ new_js = r'''    /*
 
     function showPlayerLoader(game) {
       const player = $('player');
-      const loader = player.querySelector('.frame-loader');
-      const title = $('loading-title');
       player.classList.remove('is-ready');
-      loader.classList.remove('is-hidden');
+      player.querySelector('.frame-loader').classList.remove('is-hidden');
+      const title = $('loading-title');
       if (title) title.textContent = game?.titolo ? `Caricamento di ${game.titolo}` : 'Caricamento del gioco';
     }
 
@@ -127,9 +126,8 @@ new_js = r'''    /*
       if (token !== playerLoadToken || $('player').hidden || playerIsClosing) return;
       clearTimeout(loaderSafetyTimer);
       const player = $('player');
-      const loader = player.querySelector('.frame-loader');
       player.classList.add('is-ready');
-      loader.classList.add('is-hidden');
+      player.querySelector('.frame-loader').classList.add('is-hidden');
     }
 
     openGame = function(game) {
@@ -138,10 +136,10 @@ new_js = r'''    /*
       cancelPlayerTransition();
       const token = ++playerLoadToken;
 
-      openGameWithoutTransition(game);
       showPlayerLoader(game);
+      openGameWithoutTransition(game);
 
-      // Se un gioco non emette correttamente load, non lascia il visitatore bloccato.
+      // Se un gioco non segnala il caricamento, dopo 8 secondi lo mostriamo comunque.
       clearTimeout(loaderSafetyTimer);
       loaderSafetyTimer = setTimeout(() => revealLoadedGame(token), 8000);
 
@@ -152,13 +150,9 @@ new_js = r'''    /*
         { opacity: 1, transform: 'translateY(0) scale(1)' }
       ], {
         duration: 260,
-        easing: 'cubic-bezier(.16, 1, .3, 1)',
-        fill: 'both'
+        easing: 'cubic-bezier(.16, 1, .3, 1)'
       });
-      playerTransition.finished.catch(() => {}).finally(() => {
-        if (playerTransition) playerTransition.cancel();
-        playerTransition = null;
-      });
+      playerTransition.finished.catch(() => {}).finally(() => { playerTransition = null; });
     };
 
     closeGame = function() {
@@ -184,26 +178,28 @@ new_js = r'''    /*
         return;
       }
 
-      // Niente blur o clip-path: opacity + transform restano sulla GPU e non fanno scattare l'iframe.
+      // Solo opacity + transform (niente blur o clip-path): restano fluidi anche con il gioco attivo.
       playerTransition = player.animate([
         { opacity: 1, transform: 'translateY(0) scale(1)' },
         { opacity: 0, transform: 'translateY(12px) scale(0.985)' }
       ], {
         duration: 220,
         easing: 'cubic-bezier(.4, 0, 1, 1)',
-        fill: 'both'
+        fill: 'forwards'
       });
       playerTransition.finished.then(finishClose).catch(finishClose);
     };
 
 '''
-text = text[:start] + new_js + text[end:]
+    text = text[:start] + new_js + text[end:]
+elif 'let playerLoadToken = 0;' not in text:
+    raise SystemExit('Blocco animazioni non trovato')
 
 old_frame_load = "    $('frame').addEventListener('load', () => {\n      makeFullBleed($('frame'));\n    });"
-new_frame_load = "    $('frame').addEventListener('load', () => {\n      makeFullBleed($('frame'));\n      revealLoadedGame(playerLoadToken);\n    });"
+new_frame_load = "    $('frame').addEventListener('load', () => {\n      makeFullBleed($('frame'));\n      if ($('frame').src && $('frame').src !== 'about:blank') revealLoadedGame(playerLoadToken);\n    });"
 if old_frame_load in text:
     text = text.replace(old_frame_load, new_frame_load, 1)
-elif 'revealLoadedGame(playerLoadToken);' not in text:
+elif 'revealLoadedGame(playerLoadToken)' not in text:
     raise SystemExit('Listener load iframe non trovato')
 
 path.write_text(text, encoding='utf-8')
