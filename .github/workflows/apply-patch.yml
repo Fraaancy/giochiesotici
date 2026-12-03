@@ -1,0 +1,26 @@
+name: Applica patch
+on:
+  workflow_dispatch:
+  push:
+    branches: [update]
+    paths:
+      - 'scripts/improve-player-loading.py'
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: update
+      - run: python scripts/improve-player-loading.py
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git diff --quiet; then
+            git add index.html
+            git commit -m "Transizione di caricamento fluida tra catalogo e gioco"
+            git push
+          fi
