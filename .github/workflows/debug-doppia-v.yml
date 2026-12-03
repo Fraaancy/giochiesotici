@@ -1,26 +1,23 @@
-name: Diagnostica temporanea Doppia V
+name: Correggi temporaneamente Doppia V
 on:
   push:
     branches: [update]
     paths:
       - '.github/workflows/debug-doppia-v.yml'
-      - 'scripts/debug-doppia-v.py'
+      - 'scripts/fix-doppia-v.py'
 permissions:
   contents: write
 jobs:
-  diagnose:
+  fix:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           ref: update
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - run: python scripts/debug-doppia-v.py
+      - run: python scripts/fix-doppia-v.py
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add scripts/doppia-v-debug
-          git commit -m "Genera diagnostica Doppia V" || exit 0
+          git add index.html giochi/doppia-v.html
+          git commit -m "Correggi la schermata bianca di Doppia V" || exit 0
           git push origin update
